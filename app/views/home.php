@@ -9,6 +9,7 @@
     <main>
         <h1><?= htmlspecialchars($title) ?></h1>
         <p>Template Flight PHP prêt avec SQLite.</p>
+        <p><a href="/livres">Consulter le catalogue</a></p>
     </main>
 </body>
 </html>
