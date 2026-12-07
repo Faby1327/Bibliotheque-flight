@@ -2,7 +2,14 @@
 
 require_once __DIR__ . '/../config/database.php';
 
+if (defined('DB_PATH') && file_exists(DB_PATH)) {
+    if (!unlink(DB_PATH)) {
+        throw new RuntimeException('Impossible de supprimer la base existante : ' . DB_PATH);
+    }
+}
+
 $database = Database::getInstance()->getConnection();
+
 $files = [
     'database/schema.sql' => __DIR__ . '/schema.sql',
     'database/seed.sql' => __DIR__ . '/seed.sql',

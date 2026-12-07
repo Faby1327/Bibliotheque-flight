@@ -13,4 +13,18 @@ class LivresController
             'livres' => $this->livre->lister(),
         ]);
     }
+
+    public function detail(string $id): void
+    {
+        $livre = $this->livre->trouverParId((int) $id);
+
+        if ($livre === null) {
+            Flight::response()->status(404);
+        }
+
+        Flight::render('livre-detail', [
+            'title' => $livre === null ? 'Livre introuvable' : $livre['titre'],
+            'livre' => $livre,
+        ]);
+    }
 }
