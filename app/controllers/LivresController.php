@@ -24,6 +24,8 @@ class LivresController
             'livres' => $this->livre->getAll($livresParPage, ($page - 1) * $livresParPage),
             'page' => $page,
             'nombrePages' => $nombrePages,
+            'message' => $this->takeFlash('message'),
+            'error' => $this->takeFlash('error'),
         ]);
     }
 
@@ -38,6 +40,140 @@ class LivresController
         Flight::render('livre-detail', [
             'title' => $livre === null ? 'Livre introuvable' : $livre['titre'],
             'livre' => $livre,
+            'message' => $this->takeFlash('message'),
+            'error' => $this->takeFlash('error'),
         ]);
+    }
+
+    public function createForm(): void
+    {
+        Flight::render('livre-form', [
+            'title' => 'Ajouter un livre',
+            'livre' => null,
+            'categories' => $this->livre->getCategories(),
+            'errors' => $this->takeFlash('errors') ?? [],
+            'old' => $this->takeFlash('old') ?? [],
+        ]);
+    }
+
+    public function editForm(string $id): void
+    {
+        $livre = $this->livre->getById((int) $id);
+
+        if ($livre === null) {
+            Flight::response()->status(404);
+            Flight::render('livre-detail', [
+                'title' => 'Livre introuvable',
+                'livre' => null,
+                'message' => null,
+                'error' => null,
+            ]);
+            return;
+        }
+
+        Flight::render('livre-form', [
+            'title' => 'Modifier ' . $livre['titre'],
+            'livre' => $livre,
+            'categories' => $this->livre->getCategories(),
+            'errors' => $this->takeFlash('errors') ?? [],
+            'old' => $this->takeFlash('old') ?? $livre,
+        ]);
+    }
+
+    public function store(): void
+    {
+        $data = $this->readForm();
+        $errors = $this->validate($data);
+
+        if ($errors !== []) {
+            $this->setFlash('errors', $errors);
+            $this->setFlash('old', $data);
+            Flight::redirect('/livres/nouveau');
+            return;
+        }
+
+        $id = $this->livre->create($data);
+        $this->setFlash('message', 'Le livre a ete ajoute avec succes.');
+        Flight::redirect('/livres/' . $id);
+    }
+
+    public function update(string $id): void
+    {
+        $livreId = (int) $id;
+        $data = $this->readForm();
+        $errors = $this->validate($data);
+
+        if ($errors !== []) {
+            $this->setFlash('errors', $errors);
+            $this->setFlash('old', $data);
+            Flight::redirect('/livres/' . $livreId . '/modifier');
+            return;
+        }
+
+        if (!$this->livre->update($livreId, $data)) {
+            $this->setFlash('error', 'Impossible de modifier ce livre.');
+        } else {
+            $this->setFlash('message', 'Le livre a ete modifie avec succes.');
+        }
+
+        Flight::redirect('/livres/' . $livreId);
+    }
+
+    public function delete(string $id): void
+    {
+        if ($this->livre->delete((int) $id)) {
+            $this->setFlash('message', 'Le livre a ete supprime avec succes.');
+        } else {
+            $this->setFlash('error', 'Ce livre est introuvable ou ne peut pas etre supprime.');
+        }
+
+        Flight::redirect('/livres');
+    }
+
+    private function readForm(): array
+    {
+        $request = Flight::request();
+
+        return [
+            'titre' => trim((string) ($request->data->titre ?? '')),
+            'auteur' => trim((string) ($request->data->auteur ?? '')),
+            'description' => trim((string) ($request->data->description ?? '')),
+            'categorie_id' => filter_var(
+                $request->data->categorie_id ?? null,
+                FILTER_VALIDATE_INT
+            ),
+        ];
+    }
+
+    private function validate(array $data): array
+    {
+        $errors = [];
+
+        if ($data['titre'] === '') {
+            $errors['titre'] = 'Le titre est obligatoire.';
+        }
+        if ($data['auteur'] === '') {
+            $errors['auteur'] = 'L\'auteur est obligatoire.';
+        }
+        if ($data['categorie_id'] === false || $data['categorie_id'] === null) {
+            $errors['categorie_id'] = 'Choisissez une categorie.';
+        } elseif (!in_array($data['categorie_id'], array_column($this->livre->getCategories(), 'id'), true)) {
+            $errors['categorie_id'] = 'La categorie choisie est invalide.';
+        }
+
+        return $errors;
+    }
+
+    private function setFlash(string $key, mixed $value): void
+    {
+        $_SESSION[$key] = $value;
+    }
+
+    private function takeFlash(string $key): mixed
+    {
+        $value = $_SESSION[$key] ?? null;
+        unset($_SESSION[$key]);
+
+        return $value;
     }
 }
