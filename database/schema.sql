@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS utilisateurs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom TEXT NOT NULL,
     email TEXT NOT NULL UNIQUE,
+    password_hash TEXT,
     role TEXT NOT NULL DEFAULT 'utilisateur',
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

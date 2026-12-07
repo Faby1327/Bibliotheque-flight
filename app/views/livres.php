@@ -26,6 +26,19 @@
 <body>
     <main>
         <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
+        <nav>
+            <a href="/">Accueil</a>
+            <?php if (!empty($_SESSION['auth_user'])): ?>
+                <span>Connecté : <?= htmlspecialchars($_SESSION['auth_user']['nom'], ENT_QUOTES, 'UTF-8') ?></span>
+                <form method="post" action="/deconnexion" style="display: inline">
+                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                    <button type="submit">Se déconnecter</button>
+                </form>
+            <?php else: ?>
+                <a href="/connexion">Se connecter</a>
+                <a href="/inscription">Créer un compte</a>
+            <?php endif; ?>
+        </nav>
 
         <form class="filters" method="get" action="/livres">
             <label>
