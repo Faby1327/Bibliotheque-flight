@@ -98,13 +98,6 @@ class Livre
         return [$conditions === [] ? '' : ' WHERE ' . implode(' AND ', $conditions), $parameters];
     }
 
-    public function getCategories(): array
-    {
-        return $this->connection
-            ->query('SELECT id, nom FROM categories ORDER BY nom ASC')
-            ->fetchAll();
-    }
-
     public function create(array $data): int
     {
         $statement = $this->connection->prepare(
