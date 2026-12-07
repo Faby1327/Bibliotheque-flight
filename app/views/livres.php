@@ -6,8 +6,8 @@
     <title><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></title>
     <style>
         body { margin: 0; color: #202a35; font: 16px/1.5 sans-serif; }
-        main { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
-        h1 { margin-bottom: 24px; }
+        main { max-width: 1080px; margin: 48px auto; padding: 0 24px; }
+        h1 { margin: 0 0 22px; }
         .table-wrap { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; text-align: left; }
         th, td { padding: 12px 14px; border-bottom: 1px solid #d8dee5; }
@@ -15,16 +15,27 @@
         .button { display: inline-block; padding: 6px 12px; color: #fff; background: #176b5b; text-decoration: none; }
         .button:hover { background: #105244; }
         .button-secondary { background: #506170; }
-        .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; }
         .message { padding: 10px 14px; margin-bottom: 20px; border-left: 4px solid #176b5b; background: #edf7f4; }
         .error { padding: 10px 14px; margin-bottom: 20px; border-left: 4px solid #b42318; background: #fff1f0; }
         .pagination { display: flex; gap: 8px; align-items: center; margin-top: 20px; }
         .pagination a, .pagination span { padding: 6px 10px; border: 1px solid #d8dee5; color: #202a35; text-decoration: none; }
         .pagination [aria-current="page"] { color: #fff; background: #176b5b; border-color: #176b5b; }
-        .filters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 20px; }
-        .filters label { display: grid; gap: 4px; }
-        .filters input, .filters select, .filters button { min-height: 38px; padding: 6px 10px; font: inherit; }
-        .filters button { border: 0; color: #fff; background: #176b5b; cursor: pointer; }
+        .site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin: 22px 0 28px; padding: 0 0 18px; border-bottom: 1px solid #d8dee5; }
+        .site-nav form { margin: 0; }
+        .site-nav .identity { margin-left: auto; }
+        .filters { display: flex; flex-wrap: wrap; align-items: end; gap: 16px 20px; margin-bottom: 26px; padding: 18px; background: #f3f6f7; border: 1px solid #d8dee5; }
+        .filters label { display: grid; flex: 1 1 150px; gap: 7px; min-width: 140px; font-weight: 600; }
+        .filters label:first-child { flex: 2 1 230px; }
+        .filters input, .filters select { box-sizing: border-box; width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid #aeb8c2; background: #fff; font: inherit; }
+        .filters button { min-height: 42px; padding: 8px 14px; border: 0; color: #fff; background: #176b5b; font: inherit; cursor: pointer; }
+        .filters > a { padding: 9px 4px; }
+        @media (max-width: 600px) {
+            main { margin: 28px auto; padding: 0 16px; }
+            .site-nav .identity { margin-left: 0; }
+            .filters { padding: 14px; }
+            .filters label, .filters label:first-child { flex-basis: 100%; }
+        }
     </style>
 </head>
 <body>
@@ -41,11 +52,11 @@
         <?php if (!empty($error)): ?>
             <p class="error"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
         <?php endif; ?>
-        <nav>
+        <nav class="site-nav">
             <a href="/">Accueil</a>
             <?php if (!empty($_SESSION['auth_user'])): ?>
-                <span>Connecté : <?= htmlspecialchars($_SESSION['auth_user']['nom'], ENT_QUOTES, 'UTF-8') ?></span>
-                <form method="post" action="/deconnexion" style="display: inline">
+            <span class="identity">Connecté : <?= htmlspecialchars($_SESSION['auth_user']['nom'], ENT_QUOTES, 'UTF-8') ?></span>
+            <form method="post" action="/deconnexion">
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                     <button type="submit">Se déconnecter</button>
                 </form>
