@@ -21,6 +21,10 @@
         .pagination { display: flex; gap: 8px; align-items: center; margin-top: 20px; }
         .pagination a, .pagination span { padding: 6px 10px; border: 1px solid #d8dee5; color: #202a35; text-decoration: none; }
         .pagination [aria-current="page"] { color: #fff; background: #176b5b; border-color: #176b5b; }
+        .filters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 20px; }
+        .filters label { display: grid; gap: 4px; }
+        .filters input, .filters select, .filters button { min-height: 38px; padding: 6px 10px; font: inherit; }
+        .filters button { border: 0; color: #fff; background: #176b5b; cursor: pointer; }
     </style>
 </head>
 <body>
@@ -38,8 +42,43 @@
             <p class="error"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
         <?php endif; ?>
 
+        <form class="filters" method="get" action="/livres">
+            <label>
+                Recherche
+                <input type="search" name="q" value="<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>" placeholder="Titre, auteur, description">
+            </label>
+            <label>
+                Catégorie
+                <select name="category">
+                    <option value="">Toutes</option>
+                    <?php foreach ($categories as $category): ?>
+                        <option value="<?= (int) $category['id'] ?>" <?= $categoryId === (int) $category['id'] ? 'selected' : '' ?>>
+                            <?= htmlspecialchars($category['nom'], ENT_QUOTES, 'UTF-8') ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+            <label>
+                Trier par
+                <select name="sort">
+                    <option value="titre" <?= $sort === 'titre' ? 'selected' : '' ?>>Titre</option>
+                    <option value="auteur" <?= $sort === 'auteur' ? 'selected' : '' ?>>Auteur</option>
+                    <option value="categorie" <?= $sort === 'categorie' ? 'selected' : '' ?>>Catégorie</option>
+                </select>
+            </label>
+            <label>
+                Ordre
+                <select name="direction">
+                    <option value="asc" <?= $direction === 'asc' ? 'selected' : '' ?>>Croissant</option>
+                    <option value="desc" <?= $direction === 'desc' ? 'selected' : '' ?>>Décroissant</option>
+                </select>
+            </label>
+            <button type="submit">Appliquer</button>
+            <a href="/livres">Réinitialiser</a>
+        </form>
+
         <?php if ($livres === []): ?>
-            <p>Aucun livre n'est disponible pour le moment.</p>
+            <p>Aucun livre ne correspond à ces critères.</p>
         <?php else: ?>
             <div class="table-wrap">
                 <table>
@@ -64,19 +103,30 @@
                 </table>
             </div>
             <?php if ($nombrePages > 1): ?>
+                <?php
+                $pageLink = static function (int $targetPage) use ($search, $categoryId, $sort, $direction): string {
+                    return '/livres?' . http_build_query([
+                        'q' => $search,
+                        'category' => $categoryId,
+                        'sort' => $sort,
+                        'direction' => $direction,
+                        'page' => $targetPage,
+                    ]);
+                };
+                ?>
                 <nav class="pagination" aria-label="Pagination du catalogue">
                     <?php if ($page > 1): ?>
-                        <a href="/livres?page=<?= $page - 1 ?>" aria-label="Page précédente">Précédent</a>
+                        <a href="<?= htmlspecialchars($pageLink($page - 1), ENT_QUOTES, 'UTF-8') ?>" aria-label="Page précédente">Précédent</a>
                     <?php endif; ?>
                     <?php for ($numeroPage = 1; $numeroPage <= $nombrePages; $numeroPage++): ?>
                         <?php if ($numeroPage === $page): ?>
                             <span aria-current="page"><?= $numeroPage ?></span>
                         <?php else: ?>
-                            <a href="/livres?page=<?= $numeroPage ?>"><?= $numeroPage ?></a>
+                            <a href="<?= htmlspecialchars($pageLink($numeroPage), ENT_QUOTES, 'UTF-8') ?>"><?= $numeroPage ?></a>
                         <?php endif; ?>
                     <?php endfor; ?>
                     <?php if ($page < $nombrePages): ?>
-                        <a href="/livres?page=<?= $page + 1 ?>" aria-label="Page suivante">Suivant</a>
+                        <a href="<?= htmlspecialchars($pageLink($page + 1), ENT_QUOTES, 'UTF-8') ?>" aria-label="Page suivante">Suivant</a>
                     <?php endif; ?>
                 </nav>
             <?php endif; ?>
