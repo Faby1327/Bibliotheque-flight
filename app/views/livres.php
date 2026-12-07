@@ -14,6 +14,10 @@
         th { background: #f1f5f7; }
         .button { display: inline-block; padding: 6px 12px; color: #fff; background: #176b5b; text-decoration: none; }
         .button:hover { background: #105244; }
+        .button-secondary { background: #506170; }
+        .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .message { padding: 10px 14px; margin-bottom: 20px; border-left: 4px solid #176b5b; background: #edf7f4; }
+        .error { padding: 10px 14px; margin-bottom: 20px; border-left: 4px solid #b42318; background: #fff1f0; }
         .pagination { display: flex; gap: 8px; align-items: center; margin-top: 20px; }
         .pagination a, .pagination span { padding: 6px 10px; border: 1px solid #d8dee5; color: #202a35; text-decoration: none; }
         .pagination [aria-current="page"] { color: #fff; background: #176b5b; border-color: #176b5b; }
@@ -22,6 +26,17 @@
 <body>
     <main>
         <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
+        <div class="toolbar">
+            <span><?= (int) $nombrePages ?> page<?= $nombrePages > 1 ? 's' : '' ?></span>
+            <a class="button" href="/livres/nouveau">Ajouter un livre</a>
+        </div>
+
+        <?php if (!empty($message)): ?>
+            <p class="message"><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></p>
+        <?php endif; ?>
+        <?php if (!empty($error)): ?>
+            <p class="error"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
+        <?php endif; ?>
 
         <?php if ($livres === []): ?>
             <p>Aucun livre n'est disponible pour le moment.</p>
@@ -42,7 +57,7 @@
                                 <td><?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?></td>
                                 <td><?= htmlspecialchars($livre['auteur'], ENT_QUOTES, 'UTF-8') ?></td>
                                 <td><?= htmlspecialchars($livre['categorie'], ENT_QUOTES, 'UTF-8') ?></td>
-                                <td><a class="button" href="/livres/<?= (int) $livre['id'] ?>">Voir</a></td>
+                                <td><a class="button button-secondary" href="/livres/<?= (int) $livre['id'] ?>">Voir</a></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
