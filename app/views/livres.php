@@ -14,6 +14,9 @@
         th { background: #f1f5f7; }
         .button { display: inline-block; padding: 6px 12px; color: #fff; background: #176b5b; text-decoration: none; }
         .button:hover { background: #105244; }
+        .pagination { display: flex; gap: 8px; align-items: center; margin-top: 20px; }
+        .pagination a, .pagination span { padding: 6px 10px; border: 1px solid #d8dee5; color: #202a35; text-decoration: none; }
+        .pagination [aria-current="page"] { color: #fff; background: #176b5b; border-color: #176b5b; }
     </style>
 </head>
 <body>
@@ -45,6 +48,23 @@
                     </tbody>
                 </table>
             </div>
+            <?php if ($nombrePages > 1): ?>
+                <nav class="pagination" aria-label="Pagination du catalogue">
+                    <?php if ($page > 1): ?>
+                        <a href="/livres?page=<?= $page - 1 ?>" aria-label="Page précédente">Précédent</a>
+                    <?php endif; ?>
+                    <?php for ($numeroPage = 1; $numeroPage <= $nombrePages; $numeroPage++): ?>
+                        <?php if ($numeroPage === $page): ?>
+                            <span aria-current="page"><?= $numeroPage ?></span>
+                        <?php else: ?>
+                            <a href="/livres?page=<?= $numeroPage ?>"><?= $numeroPage ?></a>
+                        <?php endif; ?>
+                    <?php endfor; ?>
+                    <?php if ($page < $nombrePages): ?>
+                        <a href="/livres?page=<?= $page + 1 ?>" aria-label="Page suivante">Suivant</a>
+                    <?php endif; ?>
+                </nav>
+            <?php endif; ?>
         <?php endif; ?>
     </main>
 </body>

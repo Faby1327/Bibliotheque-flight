@@ -8,15 +8,28 @@ class LivresController
 
     public function index(): void
     {
+        $livresParPage = 3;
+        $pageDemandee = filter_var(
+            Flight::request()->query->page,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
+        $page = $pageDemandee === false ? 1 : $pageDemandee;
+        $nombreLivres = $this->livre->getCount();
+        $nombrePages = max(1, (int) ceil($nombreLivres / $livresParPage));
+        $page = min($page, $nombrePages);
+
         Flight::render('livres', [
             'title' => 'Catalogue des livres',
-            'livres' => $this->livre->lister(),
+            'livres' => $this->livre->getAll($livresParPage, ($page - 1) * $livresParPage),
+            'page' => $page,
+            'nombrePages' => $nombrePages,
         ]);
     }
 
     public function detail(string $id): void
     {
-        $livre = $this->livre->trouverParId((int) $id);
+        $livre = $this->livre->getById((int) $id);
 
         if ($livre === null) {
             Flight::response()->status(404);
