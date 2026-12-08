@@ -8,6 +8,10 @@ class LivresController
 
     public function index(): void
     {
+        if (!AccessControl::requireAuthenticated()) {
+            return;
+        }
+
         $query = Flight::request()->query;
         $searchValue = $query->q ?? '';
         $search = is_string($searchValue) ? trim($searchValue) : '';
@@ -55,6 +59,10 @@ class LivresController
 
     public function detail(string $id): void
     {
+        if (!AccessControl::requireAuthenticated()) {
+            return;
+        }
+
         $livre = $this->livre->getById((int) $id);
 
         if ($livre === null) {
@@ -71,17 +79,26 @@ class LivresController
 
     public function createForm(): void
     {
+        if (!AccessControl::requireLibrarian()) {
+            return;
+        }
+
         Flight::render('livre-form', [
             'title' => 'Ajouter un livre',
             'livre' => null,
             'categories' => $this->livre->getCategories(),
             'errors' => $this->takeFlash('errors') ?? [],
             'old' => $this->takeFlash('old') ?? [],
+            'error' => $this->takeFlash('error'),
         ]);
     }
 
     public function editForm(string $id): void
     {
+        if (!AccessControl::requireLibrarian()) {
+            return;
+        }
+
         $livre = $this->livre->getById((int) $id);
 
         if ($livre === null) {
@@ -101,11 +118,16 @@ class LivresController
             'categories' => $this->livre->getCategories(),
             'errors' => $this->takeFlash('errors') ?? [],
             'old' => $this->takeFlash('old') ?? $livre,
+            'error' => $this->takeFlash('error'),
         ]);
     }
 
     public function store(): void
     {
+        if (!AccessControl::requireLibrarian()) {
+            return;
+        }
+
         $data = $this->readForm();
         $errors = $this->validate($data);
 
@@ -123,6 +145,10 @@ class LivresController
 
     public function update(string $id): void
     {
+        if (!AccessControl::requireLibrarian()) {
+            return;
+        }
+
         $livreId = (int) $id;
         $data = $this->readForm();
         $errors = $this->validate($data);
@@ -145,6 +171,10 @@ class LivresController
 
     public function delete(string $id): void
     {
+        if (!AccessControl::requireLibrarian()) {
+            return;
+        }
+
         if ($this->livre->delete((int) $id)) {
             $this->setFlash('message', 'Le livre a ete supprime avec succes.');
         } else {

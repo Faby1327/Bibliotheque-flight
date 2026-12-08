@@ -46,13 +46,15 @@
                     <dd><?= htmlspecialchars($livre['description'], ENT_QUOTES, 'UTF-8') ?></dd>
                 <?php endif; ?>
             </dl>
-            <div class="actions">
-                <a class="button" href="/livres/<?= (int) $livre['id'] ?>/modifier">Modifier</a>
-                <form method="post" action="/livres/<?= (int) $livre['id'] ?>/supprimer"
-                      onsubmit="return confirm('Confirmer la suppression de ce livre ?');">
-                    <button class="button button-danger" type="submit">Supprimer</button>
-                </form>
-            </div>
+            <?php if (($_SESSION['auth_user']['role'] ?? null) === 'bibliothecaire'): ?>
+                <div class="actions">
+                    <a class="button" href="/livres/<?= (int) $livre['id'] ?>/modifier">Modifier</a>
+                    <form method="post" action="/livres/<?= (int) $livre['id'] ?>/supprimer"
+                          onsubmit="return confirm('Confirmer la suppression de ce livre ?');">
+                        <button class="button button-danger" type="submit">Supprimer</button>
+                    </form>
+                </div>
+            <?php endif; ?>
         <?php endif; ?>
         <a class="button button-secondary" href="/livres">Retour au catalogue</a>
     </main>

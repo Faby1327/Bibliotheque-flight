@@ -20,6 +20,9 @@
 <body>
     <main>
         <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
+        <?php if (!empty($error)): ?>
+            <p class="error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
+        <?php endif; ?>
 
         <?php
         $action = $livre === null
