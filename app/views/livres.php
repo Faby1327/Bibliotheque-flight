@@ -43,7 +43,9 @@
         <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
         <div class="toolbar">
             <span><?= (int) $nombrePages ?> page<?= $nombrePages > 1 ? 's' : '' ?></span>
+            <?php if (($_SESSION['auth_user']['role'] ?? null) === 'bibliothecaire'): ?>
             <a class="button" href="/livres/nouveau">Ajouter un livre</a>
+            <?php endif; ?>
         </div>
 
         <?php if (!empty($message)): ?>
@@ -55,8 +57,8 @@
         <nav class="site-nav">
             <a href="/">Accueil</a>
             <?php if (!empty($_SESSION['auth_user'])): ?>
-            <span class="identity">Connecté : <?= htmlspecialchars($_SESSION['auth_user']['nom'], ENT_QUOTES, 'UTF-8') ?></span>
-            <form method="post" action="/deconnexion">
+                <span class="identity">Connecté : <?= htmlspecialchars($_SESSION['auth_user']['nom'], ENT_QUOTES, 'UTF-8') ?></span>
+                <form method="post" action="/deconnexion">
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                     <button type="submit">Se déconnecter</button>
                 </form>

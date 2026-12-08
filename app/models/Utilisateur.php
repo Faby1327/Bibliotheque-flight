@@ -26,13 +26,14 @@ class Utilisateur
     public function create(string $nom, string $email, string $passwordHash): int
     {
         $statement = $this->connection->prepare(
-            'INSERT INTO utilisateurs (nom, email, password_hash)
-             VALUES (:nom, :email, :password_hash)'
+            'INSERT INTO utilisateurs (nom, email, password_hash, role)
+             VALUES (:nom, :email, :password_hash, :role)'
         );
         $statement->execute([
             'nom' => $nom,
             'email' => $email,
             'password_hash' => $passwordHash,
+            'role' => 'utilisateur',
         ]);
 
         return (int) $this->connection->lastInsertId();
