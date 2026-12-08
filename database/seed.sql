@@ -15,6 +15,10 @@ INSERT INTO livres (titre, auteur, description, couverture_base64, categorie_id)
     ('L’Étranger', 'Albert Camus', 'Un roman majeur de la littérature française.', NULL, 2),
     ('Dracula', 'Bram Stoker', 'Un classique du roman gothique.', NULL, 1);
 
-INSERT OR IGNORE INTO utilisateurs (nom, email, role) VALUES
-    ('Alice Rakoto', 'alice@example.com', 'bibliothecaire'),
-    ('Bob Randria', 'bob@example.com', 'utilisateur');
+INSERT INTO utilisateurs (nom, email, password_hash, role) VALUES
+    (
+        'Admin',
+        'admin@gmail.com',
+        '$2y$10$g5P4oAMtj8VeD4AxK5utXOL.zxKjKBmOJyHQz7uqYsp6E9LmZ9msG',
+        'bibliothecaire'
+    );
