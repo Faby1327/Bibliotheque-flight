@@ -22,3 +22,4 @@ INSERT INTO utilisateurs (nom, email, password_hash, role) VALUES
         '$2y$10$EDv0yJ3wkSixKiT20NXC8uvB7BkBqRB0Jc7q0AjYwM.0kr7Tjdj22',
         'admin'
     );
+
