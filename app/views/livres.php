@@ -43,7 +43,7 @@
         <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
         <div class="toolbar">
             <span><?= (int) $nombrePages ?> page<?= $nombrePages > 1 ? 's' : '' ?></span>
-            <?php if (($_SESSION['auth_user']['role'] ?? null) === 'bibliothecaire'): ?>
+            <?php if (($_SESSION['auth_user']['role'] ?? null) === 'admin'): ?>
             <a class="button" href="/livres/nouveau">Ajouter un livre</a>
             <?php endif; ?>
         </div>
@@ -90,6 +90,7 @@
                     <option value="titre" <?= $sort === 'titre' ? 'selected' : '' ?>>Titre</option>
                     <option value="auteur" <?= $sort === 'auteur' ? 'selected' : '' ?>>Auteur</option>
                     <option value="categorie" <?= $sort === 'categorie' ? 'selected' : '' ?>>Catégorie</option>
+                    <option value="prix" <?= $sort === 'prix' ? 'selected' : '' ?>>Prix</option>
                 </select>
             </label>
             <label>
@@ -113,6 +114,7 @@
                             <th scope="col">Titre</th>
                             <th scope="col">Auteur</th>
                             <th scope="col">Catégorie</th>
+                            <th scope="col">Prix</th>
                             <th scope="col">Détail</th>
                         </tr>
                     </thead>
@@ -122,6 +124,7 @@
                                 <td><?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?></td>
                                 <td><?= htmlspecialchars($livre['auteur'], ENT_QUOTES, 'UTF-8') ?></td>
                                 <td><?= htmlspecialchars($livre['categorie'], ENT_QUOTES, 'UTF-8') ?></td>
+                                <td><?= number_format((int) $livre['prix'], 0, ',', ' ') ?> Ar</td>
                                 <td><a class="button button-secondary" href="/livres/<?= (int) $livre['id'] ?>">Voir</a></td>
                             </tr>
                         <?php endforeach; ?>

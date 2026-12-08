@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS livres (
     titre TEXT NOT NULL,
     auteur TEXT NOT NULL,
     description TEXT,
+    prix INTEGER NOT NULL DEFAULT 0 CHECK (prix >= 0),
     couverture_base64 TEXT,
     categorie_id INTEGER NOT NULL,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -22,7 +23,7 @@ CREATE TABLE IF NOT EXISTS utilisateurs (
     nom TEXT NOT NULL,
     email TEXT NOT NULL UNIQUE,
     password_hash TEXT,
-    role TEXT NOT NULL DEFAULT 'utilisateur',
+    role TEXT NOT NULL DEFAULT 'membre',
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 

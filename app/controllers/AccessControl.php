@@ -12,13 +12,13 @@ class AccessControl
         return false;
     }
 
-    public static function requireLibrarian(): bool
+    public static function requireAdmin(): bool
     {
         if (!self::requireAuthenticated()) {
             return false;
         }
 
-        if (($_SESSION['auth_user']['role'] ?? null) === 'bibliothecaire') {
+        if (($_SESSION['auth_user']['role'] ?? null) === 'admin') {
             return true;
         }
 

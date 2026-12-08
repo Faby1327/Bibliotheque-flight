@@ -22,7 +22,7 @@ class LivresController
         );
         $categoryId = $categoryInput === false ? null : $categoryInput;
         $sortInput = $query->sort ?? 'titre';
-        $sort = in_array($sortInput, ['titre', 'auteur', 'categorie'], true) ? $sortInput : 'titre';
+        $sort = in_array($sortInput, ['titre', 'auteur', 'categorie', 'prix'], true) ? $sortInput : 'titre';
         $direction = strtolower((string) ($query->direction ?? 'asc')) === 'desc' ? 'desc' : 'asc';
         $livresParPage = 3;
         $pageDemandee = filter_var(
@@ -36,7 +36,7 @@ class LivresController
         $page = min($page, $nombrePages);
 
         Flight::render('livres', [
-            'title' => 'Catalogue des livres',
+            'title' => 'Catalogue de la librairie',
             'livres' => $this->livre->getAll(
                 $search,
                 $categoryId,
@@ -79,7 +79,7 @@ class LivresController
 
     public function createForm(): void
     {
-        if (!AccessControl::requireLibrarian()) {
+        if (!AccessControl::requireAdmin()) {
             return;
         }
 
@@ -95,7 +95,7 @@ class LivresController
 
     public function editForm(string $id): void
     {
-        if (!AccessControl::requireLibrarian()) {
+        if (!AccessControl::requireAdmin()) {
             return;
         }
 
@@ -124,7 +124,7 @@ class LivresController
 
     public function store(): void
     {
-        if (!AccessControl::requireLibrarian()) {
+        if (!AccessControl::requireAdmin()) {
             return;
         }
 
@@ -145,7 +145,7 @@ class LivresController
 
     public function update(string $id): void
     {
-        if (!AccessControl::requireLibrarian()) {
+        if (!AccessControl::requireAdmin()) {
             return;
         }
 
@@ -171,7 +171,7 @@ class LivresController
 
     public function delete(string $id): void
     {
-        if (!AccessControl::requireLibrarian()) {
+        if (!AccessControl::requireAdmin()) {
             return;
         }
 
@@ -192,6 +192,7 @@ class LivresController
             'titre' => trim((string) ($request->data->titre ?? '')),
             'auteur' => trim((string) ($request->data->auteur ?? '')),
             'description' => trim((string) ($request->data->description ?? '')),
+            'prix' => trim((string) ($request->data->prix ?? '')),
             'categorie_id' => filter_var(
                 $request->data->categorie_id ?? null,
                 FILTER_VALIDATE_INT
@@ -208,6 +209,9 @@ class LivresController
         }
         if ($data['auteur'] === '') {
             $errors['auteur'] = 'L\'auteur est obligatoire.';
+        }
+        if (!preg_match('/^\d+$/D', $data['prix'])) {
+            $errors['prix'] = 'Saisissez un prix entier en ariary, positif ou nul.';
         }
         if ($data['categorie_id'] === false || $data['categorie_id'] === null) {
             $errors['categorie_id'] = 'Choisissez une categorie.';

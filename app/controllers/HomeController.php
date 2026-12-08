@@ -9,7 +9,7 @@ class HomeController
         }
 
         Flight::render('home', [
-            'title' => 'Nouveau projet Flight',
+            'title' => 'Librairie',
         ]);
     }
 }
