@@ -22,6 +22,19 @@ class Utilisateur
         return $utilisateur === false ? null : $utilisateur;
     }
 
+    public function getById(int $id): ?array
+    {
+        $statement = $this->connection->prepare(
+            'SELECT id, nom, email, role
+             FROM utilisateurs
+             WHERE id = :id'
+        );
+        $statement->execute(['id' => $id]);
+        $utilisateur = $statement->fetch();
+
+        return $utilisateur === false ? null : $utilisateur;
+    }
+
     public function create(string $nom, string $email, string $passwordHash): int
     {
         $statement = $this->connection->prepare(

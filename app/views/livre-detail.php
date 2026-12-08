@@ -56,6 +56,10 @@
                         <button class="button button-danger" type="submit">Supprimer</button>
                     </form>
                 </div>
+            <?php elseif (($_SESSION['auth_user']['role'] ?? null) === 'membre'): ?>
+                <div class="actions">
+                    <a class="button" href="/commandes/nouvelle?livre_id=<?= (int) $livre['id'] ?>">Commander ce livre</a>
+                </div>
             <?php endif; ?>
         <?php endif; ?>
         <a class="button button-secondary" href="/livres">Retour au catalogue</a>

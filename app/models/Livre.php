@@ -69,6 +69,13 @@ class Livre
             ->fetchAll();
     }
 
+    public function getOrderableBooks(): array
+    {
+        return $this->connection
+            ->query('SELECT id, titre, prix FROM livres ORDER BY titre ASC')
+            ->fetchAll();
+    }
+
     public function getCount(?string $search, ?int $categoryId): int
     {
         [$where, $parameters] = $this->buildFilters($search, $categoryId);

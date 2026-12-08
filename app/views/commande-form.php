@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></title>
+    <style>
+        body { margin: 0; color: #202a35; font: 16px/1.5 sans-serif; }
+        main { max-width: 800px; margin: 40px auto; padding: 0 20px; }
+        h1 { margin-bottom: 24px; }
+        .line { display: grid; grid-template-columns: minmax(0, 1fr) 140px auto; gap: 12px; align-items: end; margin-bottom: 14px; }
+        label { display: grid; gap: 6px; font-weight: 600; }
+        select, input { box-sizing: border-box; width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid #aeb8c2; font: inherit; }
+        .button { display: inline-block; min-height: 42px; box-sizing: border-box; padding: 8px 14px; border: 0; color: #fff; background: #176b5b; text-decoration: none; font: inherit; cursor: pointer; }
+        .button:hover { background: #105244; }
+        .button-secondary { background: #506170; }
+        .button-secondary:hover { background: #3e4c58; }
+        .button-danger { background: #b42318; }
+        .button-danger:hover { background: #912018; }
+        .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+        .error { padding: 10px 14px; border-left: 4px solid #b42318; background: #fff1f0; }
+        @media (max-width: 600px) {
+            .line { grid-template-columns: 1fr 100px; }
+            .line .remove-line { grid-column: 1 / -1; justify-self: start; }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
+
+        <?php if ($error !== null): ?>
+            <p class="error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
+        <?php endif; ?>
+
+        <?php if ($books === []): ?>
+            <p>Aucun livre n’est disponible pour une commande.</p>
+            <a class="button button-secondary" href="/livres">Retour au catalogue</a>
+        <?php else: ?>
+            <form method="post" action="/commandes" id="order-form">
+                <div id="order-lines">
+                    <?php foreach ($lines as $index => $line): ?>
+                        <div class="line">
+                            <label>
+                                Livre
+                                <select name="lignes[<?= (int) $index ?>][livre_id]" required>
+                                    <option value="">Choisir un livre</option>
+                                    <?php foreach ($books as $book): ?>
+                                        <option value="<?= (int) $book['id'] ?>"
+                                            <?= (int) ($line['livre_id'] ?? 0) === (int) $book['id'] ? 'selected' : '' ?>>
+                                            <?= htmlspecialchars($book['titre'], ENT_QUOTES, 'UTF-8') ?>
+                                            — <?= number_format((int) $book['prix'], 0, ',', ' ') ?> Ar
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </label>
+                            <label>
+                                Quantité
+                                <input type="number" name="lignes[<?= (int) $index ?>][quantite]"
+                                       min="1" max="999" step="1"
+                                       value="<?= htmlspecialchars((string) ($line['quantite'] ?? 1), ENT_QUOTES, 'UTF-8') ?>" required>
+                            </label>
+                            <button class="button button-danger remove-line" type="button">Retirer</button>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+
+                <div class="actions">
+                    <button class="button button-secondary" id="add-line" type="button">+ Ajouter un livre</button>
+                    <button class="button" type="submit">Envoyer la commande</button>
+                    <a class="button button-secondary" href="/livres">Annuler</a>
+                </div>
+            </form>
+
+            <template id="order-line-template">
+                <div class="line">
+                    <label>
+                        Livre
+                        <select required>
+                            <option value="">Choisir un livre</option>
+                            <?php foreach ($books as $book): ?>
+                                <option value="<?= (int) $book['id'] ?>">
+                                    <?= htmlspecialchars($book['titre'], ENT_QUOTES, 'UTF-8') ?>
+                                    — <?= number_format((int) $book['prix'], 0, ',', ' ') ?> Ar
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+                    <label>
+                        Quantité
+                        <input type="number" min="1" max="999" step="1" value="1" required>
+                    </label>
+                    <button class="button button-danger remove-line" type="button">Retirer</button>
+                </div>
+            </template>
+            <script>
+                const linesContainer = document.getElementById('order-lines');
+                const addLineButton = document.getElementById('add-line');
+                const lineTemplate = document.getElementById('order-line-template');
+                const maxLines = 20;
+
+                function updateLines() {
+                    const lines = linesContainer.querySelectorAll('.line');
+                    lines.forEach((line, index) => {
+                        line.querySelector('select').name = `lignes[${index}][livre_id]`;
+                        line.querySelector('input').name = `lignes[${index}][quantite]`;
+                        line.querySelector('.remove-line').disabled = lines.length === 1;
+                    });
+                    addLineButton.disabled = lines.length >= maxLines;
+                }
+
+                addLineButton.addEventListener('click', () => {
+                    if (linesContainer.children.length >= maxLines) {
+                        return;
+                    }
+                    linesContainer.append(lineTemplate.content.cloneNode(true));
+                    updateLines();
+                });
+
+                linesContainer.addEventListener('click', (event) => {
+                    if (event.target instanceof Element && event.target.closest('.remove-line')) {
+                        event.target.closest('.line').remove();
+                        updateLines();
+                    }
+                });
+
+                updateLines();
+            </script>
+        <?php endif; ?>
+    </main>
+</body>
+</html>
