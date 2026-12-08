@@ -22,6 +22,71 @@ class Commande
         return $statement->fetchAll();
     }
 
+    public function getAllForAdmin(): array
+    {
+        return $this->connection->query(
+            "SELECT commandes.id, commandes.statut, commandes.total_ar, commandes.created_at,
+                    utilisateurs.nom AS membre_nom, utilisateurs.email AS membre_email,
+                    COALESCE((
+                        SELECT GROUP_CONCAT(commande_lignes.titre_livre || ' x ' || commande_lignes.quantite, ', ')
+                        FROM commande_lignes
+                        WHERE commande_lignes.commande_id = commandes.id
+                    ), '') AS articles
+             FROM commandes
+             INNER JOIN utilisateurs ON utilisateurs.id = commandes.membre_id
+             ORDER BY CASE commandes.statut WHEN 'draft' THEN 0 ELSE 1 END,
+                      commandes.created_at DESC, commandes.id DESC"
+        )->fetchAll();
+    }
+
+    public function getForAdminById(int $orderId): ?array
+    {
+        $statement = $this->connection->prepare(
+            'SELECT commandes.id, commandes.membre_id, commandes.statut,
+                    commandes.total_ar, commandes.created_at,
+                    utilisateurs.nom AS membre_nom, utilisateurs.email AS membre_email
+             FROM commandes
+             INNER JOIN utilisateurs ON utilisateurs.id = commandes.membre_id
+             WHERE commandes.id = :id'
+        );
+        $statement->execute(['id' => $orderId]);
+        $commande = $statement->fetch();
+
+        if ($commande === false) {
+            return null;
+        }
+
+        $linesStatement = $this->connection->prepare(
+            'SELECT titre_livre, quantite, prix_unitaire_ar
+             FROM commande_lignes
+             WHERE commande_id = :commande_id
+             ORDER BY id ASC'
+        );
+        $linesStatement->execute(['commande_id' => $orderId]);
+        $commande['lignes'] = $linesStatement->fetchAll();
+
+        return $commande;
+    }
+
+    public function updateStatus(int $orderId, string $status): bool
+    {
+        if (!in_array($status, ['validated', 'cancelled'], true)) {
+            return false;
+        }
+
+        $statement = $this->connection->prepare(
+            "UPDATE commandes
+             SET statut = :statut
+             WHERE id = :id AND statut = 'draft'"
+        );
+        $statement->execute([
+            'id' => $orderId,
+            'statut' => $status,
+        ]);
+
+        return $statement->rowCount() === 1;
+    }
+
     public function getForMemberById(int $memberId, int $orderId): ?array
     {
         $statement = $this->connection->prepare(

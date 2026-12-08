@@ -50,20 +50,31 @@ class CommandeController
 
     public function detail(string $id): void
     {
-        if (!AccessControl::requireMember()) {
-            return;
+        $isAdmin = ($_SESSION['auth_user']['role'] ?? null) === 'admin';
+        if ($isAdmin) {
+            if (!AccessControl::requireAdmin()) {
+                return;
+            }
+            $commande = $this->commande->getForAdminById((int) $id);
+        } else {
+            if (!AccessControl::requireMember()) {
+                return;
+            }
+            $commande = $this->commande->getForMemberById(
+                (int) $_SESSION['auth_user']['id'],
+                (int) $id
+            );
         }
-
-        $commande = $this->commande->getForMemberById(
-            (int) $_SESSION['auth_user']['id'],
-            (int) $id
-        );
 
         if ($commande === null) {
             Flight::response()->status(404);
             Flight::render('commande/detail', [
                 'title' => 'Commande introuvable',
                 'commande' => null,
+                'isAdmin' => $isAdmin,
+                'csrfToken' => $this->csrfToken(),
+                'message' => $this->takeFlash('message'),
+                'error' => $this->takeFlash('error'),
             ]);
             return;
         }
@@ -71,6 +82,10 @@ class CommandeController
         Flight::render('commande/detail', [
             'title' => 'Détail de la commande #' . (int) $commande['id'],
             'commande' => $commande,
+            'isAdmin' => $isAdmin,
+            'csrfToken' => $this->csrfToken(),
+            'message' => $this->takeFlash('message'),
+            'error' => $this->takeFlash('error'),
         ]);
     }
 
@@ -154,5 +169,75 @@ class CommandeController
         unset($_SESSION[$key]);
 
         return is_string($message) ? $message : null;
+    }
+
+    public function adminIndex(): void
+    {
+        if (!AccessControl::requireAdmin()) {
+            return;
+        }
+
+        Flight::render('commande/admin-index', [
+            'title' => 'Gestion des commandes',
+            'commandes' => $this->commande->getAllForAdmin(),
+            'csrfToken' => $this->csrfToken(),
+            'message' => $this->takeFlash('message'),
+            'error' => $this->takeFlash('error'),
+        ]);
+    }
+
+    public function validateForAdmin(string $id): void
+    {
+        $this->changeStatusForAdmin((int) $id, 'validated');
+    }
+
+    public function cancelForAdmin(string $id): void
+    {
+        $this->changeStatusForAdmin((int) $id, 'cancelled');
+    }
+
+    private function changeStatusForAdmin(int $orderId, string $status): void
+    {
+        if (!AccessControl::requireAdmin()) {
+            return;
+        }
+
+        $request = Flight::request()->data;
+        $token = $request->csrf_token;
+        $returnTo = $request->return_to;
+        $detailPath = '/commandes/' . $orderId;
+        if (
+            !is_string($token)
+            || !isset($_SESSION['csrf_token'])
+            || !hash_equals($_SESSION['csrf_token'], $token)
+            || !is_string($returnTo)
+            || !in_array($returnTo, ['/admin/commandes', $detailPath], true)
+        ) {
+            $this->setFlash('error', 'Action impossible. Rechargez la page puis réessayez.');
+            Flight::redirect('/admin/commandes');
+            return;
+        }
+
+        if ($this->commande->updateStatus($orderId, $status)) {
+            $this->setFlash('message', 'Le statut de la commande a été mis à jour.');
+        } else {
+            $this->setFlash('error', 'La commande n’a pas pu être mise à jour.');
+        }
+
+        Flight::redirect($returnTo);
+    }
+
+    private function csrfToken(): string
+    {
+        if (!isset($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
+
+        return $_SESSION['csrf_token'];
+    }
+
+    private function setFlash(string $key, string $message): void
+    {
+        $_SESSION[$key] = $message;
     }
 }

@@ -9,6 +9,12 @@
     <main>
         <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
         <p>Bienvenue dans votre librairie.</p>
+        <nav>
+            <a href="/">Accueil</a>
+            <?php if (($_SESSION['auth_user']['role'] ?? null) === 'admin'): ?>
+                <a href="/admin/commandes">Commandes</a>
+            <?php endif; ?>
+        </nav>
         <p><a href="/livres">Consulter le catalogue de livres</a></p>
         <?php if (!empty($_SESSION['auth_user'])): ?>
             <p>Connecté en tant que <?= htmlspecialchars($_SESSION['auth_user']['nom'], ENT_QUOTES, 'UTF-8') ?></p>
