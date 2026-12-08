@@ -27,7 +27,7 @@ class CommandeController
                 ? null
                 : $requestedBookId;
 
-        Flight::render('commande-form', [
+        Flight::render('commande/form', [
             'title' => 'Passer une commande',
             'books' => $books,
             'lines' => [['livre_id' => $selectedBookId, 'quantite' => 1]],
@@ -41,7 +41,7 @@ class CommandeController
             return;
         }
 
-        Flight::render('commandes', [
+        Flight::render('commande/index', [
             'title' => 'Mes commandes',
             'commandes' => $this->commande->getAllForMember((int) $_SESSION['auth_user']['id']),
             'message' => $this->takeFlash('message'),
@@ -61,14 +61,14 @@ class CommandeController
 
         if ($commande === null) {
             Flight::response()->status(404);
-            Flight::render('commande-detail', [
+            Flight::render('commande/detail', [
                 'title' => 'Commande introuvable',
                 'commande' => null,
             ]);
             return;
         }
 
-        Flight::render('commande-detail', [
+        Flight::render('commande/detail', [
             'title' => 'Détail de la commande #' . (int) $commande['id'],
             'commande' => $commande,
         ]);
@@ -140,7 +140,7 @@ class CommandeController
     private function renderForm(array $lines, string $error, int $status): void
     {
         Flight::response()->status($status);
-        Flight::render('commande-form', [
+        Flight::render('commande/form', [
             'title' => 'Passer une commande',
             'books' => $this->livre->getOrderableBooks(),
             'lines' => $lines,

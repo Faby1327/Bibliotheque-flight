@@ -16,7 +16,7 @@ class AuthController
             return;
         }
 
-        Flight::render('connexion', [
+        Flight::render('auth/connexion', [
             'title' => 'Connexion',
             'csrfToken' => $this->csrfToken(),
             'error' => $this->takeFlash('auth_error'),
@@ -65,7 +65,7 @@ class AuthController
             return;
         }
 
-        Flight::render('inscription', [
+        Flight::render('auth/inscription', [
             'title' => 'Inscription',
             'csrfToken' => $this->csrfToken(),
             'error' => $this->takeFlash('auth_error'),

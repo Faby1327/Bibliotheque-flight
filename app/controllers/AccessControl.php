@@ -42,7 +42,7 @@ class AccessControl
         }
 
         Flight::response()->status(403);
-        Flight::render('forbidden', ['title' => 'Accès interdit']);
+        Flight::render('auth/forbidden', ['title' => 'Accès interdit']);
         return false;
     }
 
@@ -57,7 +57,7 @@ class AccessControl
         }
 
         Flight::response()->status(403);
-        Flight::render('forbidden', ['title' => 'Accès interdit']);
+        Flight::render('auth/forbidden', ['title' => 'Accès interdit']);
         return false;
     }
 }

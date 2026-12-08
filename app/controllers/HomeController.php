@@ -8,7 +8,7 @@ class HomeController
             return;
         }
 
-        Flight::render('home', [
+        Flight::render('home/index', [
             'title' => 'Librairie',
         ]);
     }

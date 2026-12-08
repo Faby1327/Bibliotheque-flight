@@ -35,7 +35,7 @@ class LivresController
         $nombrePages = max(1, (int) ceil($nombreLivres / $livresParPage));
         $page = min($page, $nombrePages);
 
-        Flight::render('livres', [
+        Flight::render('livre/index', [
             'title' => 'Catalogue de la librairie',
             'livres' => $this->livre->getAll(
                 $search,
@@ -69,7 +69,7 @@ class LivresController
             Flight::response()->status(404);
         }
 
-        Flight::render('livre-detail', [
+        Flight::render('livre/detail', [
             'title' => $livre === null ? 'Livre introuvable' : $livre['titre'],
             'livre' => $livre,
             'message' => $this->takeFlash('message'),
@@ -83,7 +83,7 @@ class LivresController
             return;
         }
 
-        Flight::render('livre-form', [
+        Flight::render('livre/form', [
             'title' => 'Ajouter un livre',
             'livre' => null,
             'categories' => $this->livre->getCategories(),
@@ -103,7 +103,7 @@ class LivresController
 
         if ($livre === null) {
             Flight::response()->status(404);
-            Flight::render('livre-detail', [
+            Flight::render('livre/detail', [
                 'title' => 'Livre introuvable',
                 'livre' => null,
                 'message' => null,
@@ -112,7 +112,7 @@ class LivresController
             return;
         }
 
-        Flight::render('livre-form', [
+        Flight::render('livre/form', [
             'title' => 'Modifier ' . $livre['titre'],
             'livre' => $livre,
             'categories' => $this->livre->getCategories(),
