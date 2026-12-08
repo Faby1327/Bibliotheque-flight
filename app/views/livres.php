@@ -15,6 +15,7 @@
         .button { display: inline-block; padding: 6px 12px; color: #fff; background: #176b5b; text-decoration: none; }
         .button:hover { background: #105244; }
         .button-secondary { background: #506170; }
+        .actions { display: flex; flex-wrap: wrap; gap: 8px; }
         .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; }
         .message { padding: 10px 14px; margin-bottom: 20px; border-left: 4px solid #176b5b; background: #edf7f4; }
         .error { padding: 10px 14px; margin-bottom: 20px; border-left: 4px solid #b42318; background: #fff1f0; }
@@ -115,7 +116,7 @@
                             <th scope="col">Auteur</th>
                             <th scope="col">Catégorie</th>
                             <th scope="col">Prix</th>
-                            <th scope="col">Détail</th>
+                            <th scope="col">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -125,7 +126,14 @@
                                 <td><?= htmlspecialchars($livre['auteur'], ENT_QUOTES, 'UTF-8') ?></td>
                                 <td><?= htmlspecialchars($livre['categorie'], ENT_QUOTES, 'UTF-8') ?></td>
                                 <td><?= number_format((int) $livre['prix'], 0, ',', ' ') ?> Ar</td>
-                                <td><a class="button button-secondary" href="/livres/<?= (int) $livre['id'] ?>">Voir</a></td>
+                                <td>
+                                    <div class="actions">
+                                        <a class="button button-secondary" href="/livres/<?= (int) $livre['id'] ?>">Voir</a>
+                                        <?php if (($_SESSION['auth_user']['role'] ?? null) === 'membre'): ?>
+                                            <a class="button" href="/commandes/nouvelle?livre_id=<?= (int) $livre['id'] ?>">Commander</a>
+                                        <?php endif; ?>
+                                    </div>
+                                </td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>

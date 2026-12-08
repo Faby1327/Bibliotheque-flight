@@ -57,6 +57,13 @@ Les nouveaux comptes créés par inscription ont le rôle `membre`. L'administra
 peut gérer les livres. Ces identifiants sont destinés au développement local :
 changez le mot de passe avant tout déploiement.
 
+## Commandes
+
+Un membre peut cliquer sur **Commander** depuis le catalogue ou le détail d'un
+livre, ajouter plusieurs livres et quantités, puis envoyer sa commande. Elle est
+créée au statut `draft`. Les prix sont relus depuis la base au moment de l'envoi ;
+le total en ariary est calculé par les déclencheurs SQLite.
+
 ## Base de données
 
 La base SQLite locale se trouve dans `database/app.sqlite`. Le schéma est défini dans `database/schema.sql` et les données de départ dans

@@ -3,6 +3,7 @@
 $controllers = $controllers ?? [];
 $homeController = $controllers['homeCtrl'] ?? new HomeController();
 $livresController = $controllers['livresCtrl'] ?? new LivresController(new Livre());
+$commandeController = $controllers['commandeCtrl'] ?? new CommandeController(new Commande(), new Livre());
 $authController = $controllers['authCtrl'] ?? new AuthController(new Utilisateur());
 
 Flight::route('GET /', [$homeController, 'index']);
@@ -13,6 +14,8 @@ Flight::route('GET /livres/@id:[0-9]+/modifier', [$livresController, 'editForm']
 Flight::route('POST /livres', [$livresController, 'store']);
 Flight::route('POST /livres/@id:[0-9]+/modifier', [$livresController, 'update']);
 Flight::route('POST /livres/@id:[0-9]+/supprimer', [$livresController, 'delete']);
+Flight::route('GET /commandes/nouvelle', [$commandeController, 'createForm']);
+Flight::route('POST /commandes', [$commandeController, 'store']);
 Flight::route('GET /connexion', [$authController, 'loginForm']);
 Flight::route('POST /connexion', [$authController, 'login']);
 Flight::route('GET /inscription', [$authController, 'registerForm']);
