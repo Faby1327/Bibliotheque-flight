@@ -35,6 +35,45 @@ class CommandeController
         ]);
     }
 
+    public function index(): void
+    {
+        if (!AccessControl::requireMember()) {
+            return;
+        }
+
+        Flight::render('commandes', [
+            'title' => 'Mes commandes',
+            'commandes' => $this->commande->getAllForMember((int) $_SESSION['auth_user']['id']),
+            'message' => $this->takeFlash('message'),
+        ]);
+    }
+
+    public function detail(string $id): void
+    {
+        if (!AccessControl::requireMember()) {
+            return;
+        }
+
+        $commande = $this->commande->getForMemberById(
+            (int) $_SESSION['auth_user']['id'],
+            (int) $id
+        );
+
+        if ($commande === null) {
+            Flight::response()->status(404);
+            Flight::render('commande-detail', [
+                'title' => 'Commande introuvable',
+                'commande' => null,
+            ]);
+            return;
+        }
+
+        Flight::render('commande-detail', [
+            'title' => 'Détail de la commande #' . (int) $commande['id'],
+            'commande' => $commande,
+        ]);
+    }
+
     public function store(): void
     {
         if (!AccessControl::requireMember()) {
@@ -95,7 +134,7 @@ class CommandeController
         }
 
         $_SESSION['message'] = 'Votre commande #' . $orderId . ' a été envoyée.';
-        Flight::redirect('/livres');
+        Flight::redirect('/commandes');
     }
 
     private function renderForm(array $lines, string $error, int $status): void
@@ -107,5 +146,13 @@ class CommandeController
             'lines' => $lines,
             'error' => $error,
         ]);
+    }
+
+    private function takeFlash(string $key): ?string
+    {
+        $message = $_SESSION[$key] ?? null;
+        unset($_SESSION[$key]);
+
+        return is_string($message) ? $message : null;
     }
 }

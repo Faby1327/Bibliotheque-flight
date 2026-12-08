@@ -62,7 +62,10 @@ changez le mot de passe avant tout déploiement.
 Un membre peut cliquer sur **Commander** depuis le catalogue ou le détail d'un
 livre, ajouter plusieurs livres et quantités, puis envoyer sa commande. Elle est
 créée au statut `draft`. Les prix sont relus depuis la base au moment de l'envoi ;
-le total en ariary est calculé par les déclencheurs SQLite.
+le total en ariary est calculé par les déclencheurs SQLite. Le membre peut
+consulter l'historique de ses commandes depuis **Mes commandes**.
+La liste affiche les commandes principales ; chaque commande ouvre une page
+séparée avec ses lignes détaillées.
 
 ## Base de données
 

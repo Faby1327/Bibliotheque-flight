@@ -9,6 +9,48 @@ class Commande
         $this->connection = Database::getInstance()->getConnection();
     }
 
+    public function getAllForMember(int $memberId): array
+    {
+        $statement = $this->connection->prepare(
+            'SELECT id, statut, total_ar, created_at
+             FROM commandes
+             WHERE commandes.membre_id = :membre_id
+             ORDER BY created_at DESC, id DESC'
+        );
+        $statement->execute(['membre_id' => $memberId]);
+
+        return $statement->fetchAll();
+    }
+
+    public function getForMemberById(int $memberId, int $orderId): ?array
+    {
+        $statement = $this->connection->prepare(
+            'SELECT id, statut, total_ar, created_at
+             FROM commandes
+             WHERE id = :id AND membre_id = :membre_id'
+        );
+        $statement->execute([
+            'id' => $orderId,
+            'membre_id' => $memberId,
+        ]);
+        $commande = $statement->fetch();
+
+        if ($commande === false) {
+            return null;
+        }
+
+        $linesStatement = $this->connection->prepare(
+            'SELECT titre_livre, quantite, prix_unitaire_ar
+             FROM commande_lignes
+             WHERE commande_id = :commande_id
+             ORDER BY id ASC'
+        );
+        $linesStatement->execute(['commande_id' => $orderId]);
+        $commande['lignes'] = $linesStatement->fetchAll();
+
+        return $commande;
+    }
+
     public function createDraft(int $memberId, array $lines): int
     {
         $this->connection->beginTransaction();
