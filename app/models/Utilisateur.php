@@ -7,7 +7,6 @@ class Utilisateur
     public function __construct()
     {
         $this->connection = Database::getInstance()->getConnection();
-        $this->ensurePasswordHashColumn();
     }
 
     public function getByEmail(string $email): ?array
@@ -33,21 +32,10 @@ class Utilisateur
             'nom' => $nom,
             'email' => $email,
             'password_hash' => $passwordHash,
-            'role' => 'utilisateur',
+            'role' => 'membre',
         ]);
 
         return (int) $this->connection->lastInsertId();
     }
 
-    private function ensurePasswordHashColumn(): void
-    {
-        $columns = $this->connection->query('PRAGMA table_info(utilisateurs)')->fetchAll();
-        if ($columns === []) {
-            return;
-        }
-
-        if (!in_array('password_hash', array_column($columns, 'name'), true)) {
-            $this->connection->exec('ALTER TABLE utilisateurs ADD COLUMN password_hash TEXT');
-        }
-    }
 }

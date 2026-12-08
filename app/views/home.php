@@ -3,13 +3,13 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= htmlspecialchars($title) ?></title>
+    <title><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></title>
 </head>
 <body>
     <main>
-        <h1><?= htmlspecialchars($title) ?></h1>
-        <p>Template Flight PHP prêt avec SQLite.</p>
-        <p><a href="/livres">Consulter le catalogue</a></p>
+        <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
+        <p>Bienvenue dans votre librairie.</p>
+        <p><a href="/livres">Consulter le catalogue de livres</a></p>
         <?php if (!empty($_SESSION['auth_user'])): ?>
             <p>Connecté en tant que <?= htmlspecialchars($_SESSION['auth_user']['nom'], ENT_QUOTES, 'UTF-8') ?></p>
             <form method="post" action="/deconnexion">

@@ -52,6 +52,15 @@
             <?php endif; ?>
 
             <label>
+                Prix (Ar)
+                <input type="number" name="prix" min="0" step="1"
+                       value="<?= htmlspecialchars((string) ($old['prix'] ?? '0'), ENT_QUOTES, 'UTF-8') ?>" required>
+            </label>
+            <?php if (!empty($errors['prix'])): ?>
+                <p class="error"><?= htmlspecialchars($errors['prix'], ENT_QUOTES, 'UTF-8') ?></p>
+            <?php endif; ?>
+
+            <label>
                 Catégorie
                 <select name="categorie_id" required>
                     <option value="">Choisir une catégorie</option>

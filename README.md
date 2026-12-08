@@ -1,0 +1,71 @@
+# Librairie Flight
+
+Application web de gestion d'une librairie, développée en PHP avec Flight et SQLite.
+
+## Prérequis
+
+- PHP 8.0 ou supérieur
+- Extensions PHP `PDO` et `pdo_sqlite`
+- Composer
+
+Pour vérifier que l'extension SQLite est activée :
+
+```bash
+php -m | grep -i sqlite
+```
+
+La commande doit afficher `pdo_sqlite`.
+
+## Installation
+
+Depuis la racine du projet :
+
+```bash
+composer install
+```
+
+## Initialiser la base de données
+
+```bash
+php database/init.php
+```
+
+La commande crée `database/app.sqlite` avec le schéma et les données de démonstration.
+**Elle supprime et recrée la base si elle existe déjà : toutes les données locales
+(comptes, livres et autres changements) seront perdues.** Ne la relancez pas pour
+un simple démarrage si vous souhaitez conserver vos données.
+
+## Lancer l'application
+
+Depuis la racine du projet :
+
+```bash
+php -S 127.0.0.1:8000 -t public
+```
+
+Ouvrez ensuite [http://localhost:8000](http://localhost:8000). Arrêtez le serveur
+avec `Ctrl+C`.
+
+## Compte de démonstration
+
+Après l'initialisation, le compte administrateur est :
+
+- E-mail : `admin@gmail.com`
+- Mot de passe : `12345678`
+
+Les nouveaux comptes créés par inscription ont le rôle `membre`. L'administrateur
+peut gérer les livres. Ces identifiants sont destinés au développement local :
+changez le mot de passe avant tout déploiement.
+
+## Base de données
+
+La base SQLite locale se trouve dans `database/app.sqlite`. Le schéma est défini dans `database/schema.sql` et les données de départ dans
+`database/seed.sql`.
+
+Pour consulter les tables depuis la racine du projet, si la CLI SQLite est installée :
+
+```bash
+sqlite3 database/app.sqlite
+```
+
+

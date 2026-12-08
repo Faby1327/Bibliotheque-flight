@@ -41,12 +41,14 @@
                 <dd><?= htmlspecialchars($livre['auteur'], ENT_QUOTES, 'UTF-8') ?></dd>
                 <dt>Catégorie</dt>
                 <dd><?= htmlspecialchars($livre['categorie'], ENT_QUOTES, 'UTF-8') ?></dd>
+                <dt>Prix</dt>
+                <dd><?= number_format((int) $livre['prix'], 0, ',', ' ') ?> Ar</dd>
                 <?php if (!empty($livre['description'])): ?>
                     <dt>Description</dt>
                     <dd><?= htmlspecialchars($livre['description'], ENT_QUOTES, 'UTF-8') ?></dd>
                 <?php endif; ?>
             </dl>
-            <?php if (($_SESSION['auth_user']['role'] ?? null) === 'bibliothecaire'): ?>
+            <?php if (($_SESSION['auth_user']['role'] ?? null) === 'admin'): ?>
                 <div class="actions">
                     <a class="button" href="/livres/<?= (int) $livre['id'] ?>/modifier">Modifier</a>
                     <form method="post" action="/livres/<?= (int) $livre['id'] ?>/supprimer"

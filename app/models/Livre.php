@@ -23,12 +23,13 @@ class Livre
             'titre' => 'livres.titre',
             'auteur' => 'livres.auteur',
             'categorie' => 'categories.nom',
+            'prix' => 'livres.prix',
         ];
         $sortColumn = $columns[$sort] ?? $columns['titre'];
         $sortDirection = strtolower($direction) === 'desc' ? 'DESC' : 'ASC';
 
         $statement = $this->connection->prepare(
-            'SELECT livres.id, livres.titre, livres.auteur, livres.description,
+            'SELECT livres.id, livres.titre, livres.auteur, livres.description, livres.prix,
                     categories.nom AS categorie
              FROM livres
              INNER JOIN categories ON categories.id = livres.categorie_id
@@ -49,7 +50,7 @@ class Livre
     public function getById(int $id): ?array
     {
         $statement = $this->connection->prepare(
-            'SELECT livres.id, livres.titre, livres.auteur, livres.description,
+            'SELECT livres.id, livres.titre, livres.auteur, livres.description, livres.prix,
                     livres.categorie_id, categories.nom AS categorie
              FROM livres
              INNER JOIN categories ON categories.id = livres.categorie_id
@@ -101,14 +102,15 @@ class Livre
     public function create(array $data): int
     {
         $statement = $this->connection->prepare(
-            'INSERT INTO livres (titre, auteur, description, categorie_id)
-             VALUES (:titre, :auteur, :description, :categorie_id)'
+            'INSERT INTO livres (titre, auteur, description, categorie_id, prix)
+             VALUES (:titre, :auteur, :description, :categorie_id, :prix)'
         );
         $statement->execute([
             'titre' => $data['titre'],
             'auteur' => $data['auteur'],
             'description' => $data['description'] !== '' ? $data['description'] : null,
             'categorie_id' => $data['categorie_id'],
+            'prix' => $data['prix'],
         ]);
 
         return (int) $this->connection->lastInsertId();
@@ -119,7 +121,7 @@ class Livre
         $statement = $this->connection->prepare(
             'UPDATE livres
              SET titre = :titre, auteur = :auteur, description = :description,
-                 categorie_id = :categorie_id
+                 categorie_id = :categorie_id, prix = :prix
              WHERE id = :id'
         );
 
@@ -129,6 +131,7 @@ class Livre
             'auteur' => $data['auteur'],
             'description' => $data['description'] !== '' ? $data['description'] : null,
             'categorie_id' => $data['categorie_id'],
+            'prix' => $data['prix'],
         ]);
     }
 
@@ -139,4 +142,5 @@ class Livre
 
         return $statement->rowCount() === 1;
     }
+
 }
