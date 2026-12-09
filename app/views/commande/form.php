@@ -19,6 +19,7 @@
         .button-danger:hover { background: #912018; }
         .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
         .error { padding: 10px 14px; border-left: 4px solid #b42318; background: #fff1f0; }
+        .field-error { margin: 0; color: #b42318; font-size: 14px; font-weight: 400; }
         @media (max-width: 600px) {
             .line { grid-template-columns: 1fr 100px; }
             .line .remove-line { grid-column: 1 / -1; justify-self: start; }
@@ -40,10 +41,13 @@
             <form method="post" action="/commandes" id="order-form">
                 <div id="order-lines">
                     <?php foreach ($lines as $index => $line): ?>
+                        <?php $lineError = $lineErrors[$index] ?? []; ?>
                         <div class="line">
                             <label>
                                 Livre
-                                <select name="lignes[<?= (int) $index ?>][livre_id]" required>
+                                <select name="lignes[<?= (int) $index ?>][livre_id]"
+                                        aria-invalid="<?= isset($lineError['livre_id']) ? 'true' : 'false' ?>"
+                                        <?= isset($lineError['livre_id']) ? 'aria-describedby="book-error-' . (int) $index . '"' : '' ?> required>
                                     <option value="">Choisir un livre</option>
                                     <?php foreach ($books as $book): ?>
                                         <option value="<?= (int) $book['id'] ?>"
@@ -53,12 +57,24 @@
                                         </option>
                                     <?php endforeach; ?>
                                 </select>
+                                <?php if (isset($lineError['livre_id'])): ?>
+                                    <span class="field-error" id="book-error-<?= (int) $index ?>" role="alert">
+                                        <?= htmlspecialchars($lineError['livre_id'], ENT_QUOTES, 'UTF-8') ?>
+                                    </span>
+                                <?php endif; ?>
                             </label>
                             <label>
                                 Quantité
                                 <input type="number" name="lignes[<?= (int) $index ?>][quantite]"
                                        min="1" max="999" step="1"
-                                       value="<?= htmlspecialchars((string) ($line['quantite'] ?? 1), ENT_QUOTES, 'UTF-8') ?>" required>
+                                       value="<?= htmlspecialchars((string) ($line['quantite'] ?? 1), ENT_QUOTES, 'UTF-8') ?>"
+                                       aria-invalid="<?= isset($lineError['quantite']) ? 'true' : 'false' ?>"
+                                       <?= isset($lineError['quantite']) ? 'aria-describedby="quantity-error-' . (int) $index . '"' : '' ?> required>
+                                <?php if (isset($lineError['quantite'])): ?>
+                                    <span class="field-error" id="quantity-error-<?= (int) $index ?>" role="alert">
+                                        <?= htmlspecialchars($lineError['quantite'], ENT_QUOTES, 'UTF-8') ?>
+                                    </span>
+                                <?php endif; ?>
                             </label>
                             <button class="button button-danger remove-line" type="button">Retirer</button>
                         </div>
