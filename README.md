@@ -66,6 +66,10 @@ le total en ariary est calculé par les déclencheurs SQLite. Le membre peut
 consulter l'historique de ses commandes depuis **Mes commandes**.
 La liste affiche les commandes principales ; chaque commande ouvre une page
 séparée avec ses lignes détaillées.
+Chaque formulaire possède une clé unique. La session du membre mémorise les
+commandes envoyées afin qu'une répétition du même formulaire pendant cette
+session ne crée pas une deuxième commande. Cette protection ne s'applique pas
+après l'expiration de la session ni depuis une autre session ou un autre appareil.
 
 ## Base de données
 

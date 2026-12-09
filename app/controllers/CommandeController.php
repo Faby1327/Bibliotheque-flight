@@ -33,6 +33,7 @@ class CommandeController
             'lines' => [['livre_id' => $selectedBookId, 'quantite' => 1]],
             'lineErrors' => [],
             'error' => null,
+            'idempotencyKey' => bin2hex(random_bytes(32)),
         ]);
     }
 
@@ -81,16 +82,38 @@ class CommandeController
             return;
         }
 
+        $memberId = (int) $_SESSION['auth_user']['id'];
+        if (!isset($_SESSION['commande_submissions']) || !is_array($_SESSION['commande_submissions'])) {
+            $_SESSION['commande_submissions'] = [];
+        }
+
         $submittedLines = Flight::request()->data->lignes;
+        $idempotencyKey = Flight::request()->data->cle_idempotence;
         $lines = [];
         $lineErrors = [];
         $error = null;
+
+        if (!is_string($idempotencyKey) || preg_match('/\A[a-f0-9]{64}\z/D', $idempotencyKey) !== 1) {
+            $idempotencyKey = bin2hex(random_bytes(32));
+            $error = 'Le formulaire a expiré. Vérifiez les informations puis réessayez.';
+        } else {
+            $previousSubmission = $_SESSION['commande_submissions'][$idempotencyKey] ?? null;
+            if (
+                is_array($previousSubmission)
+                && (int) ($previousSubmission['member_id'] ?? 0) === $memberId
+                && (int) ($previousSubmission['order_id'] ?? 0) > 0
+            ) {
+                $_SESSION['message'] = 'Votre commande #' . (int) $previousSubmission['order_id'] . ' a déjà été envoyée.';
+                Flight::redirect('/commandes');
+                return;
+            }
+        }
 
         if (!is_array($submittedLines) || $submittedLines === []) {
             $submittedLines = [];
             $lines[] = ['livre_id' => null, 'quantite' => 1];
             $lineErrors[0]['livre_id'] = 'Choisissez au moins un livre pour la commande.';
-        } elseif (count($submittedLines) > self::MAX_LINES) {
+        } elseif (count($submittedLines) > self::MAX_LINES && $error === null) {
             $error = 'Une commande ne peut pas contenir plus de ' . self::MAX_LINES . ' lignes.';
             $submittedLines = array_slice($submittedLines, 0, self::MAX_LINES);
         }
@@ -154,27 +177,35 @@ class CommandeController
                 $lines === [] ? [['livre_id' => null, 'quantite' => 1]] : $lines,
                 $lineErrors,
                 $error,
+                $idempotencyKey,
                 422
             );
             return;
         }
 
         try {
-            $orderId = $this->commande->createDraft(
-                (int) $_SESSION['auth_user']['id'],
-                $lines
-            );
+            $orderId = $this->commande->createDraft($memberId, $lines);
         } catch (InvalidArgumentException $exception) {
             $lineErrors[0]['livre_id'] = $exception->getMessage();
-            $this->renderForm($lines, $lineErrors, null, 422);
+            $this->renderForm($lines, $lineErrors, null, $idempotencyKey, 422);
             return;
         }
 
+        $_SESSION['commande_submissions'][$idempotencyKey] = [
+            'member_id' => $memberId,
+            'order_id' => $orderId,
+        ];
         $_SESSION['message'] = 'Votre commande #' . $orderId . ' a été envoyée.';
         Flight::redirect('/commandes');
     }
 
-    private function renderForm(array $lines, array $lineErrors, ?string $error, int $status): void
+    private function renderForm(
+        array $lines,
+        array $lineErrors,
+        ?string $error,
+        string $idempotencyKey,
+        int $status
+    ): void
     {
         Flight::response()->status($status);
         Flight::render('commande/form', [
@@ -183,6 +214,7 @@ class CommandeController
             'lines' => $lines,
             'lineErrors' => $lineErrors,
             'error' => $error,
+            'idempotencyKey' => $idempotencyKey,
         ]);
     }
 

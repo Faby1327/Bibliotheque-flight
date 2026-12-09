@@ -39,6 +39,8 @@
             <a class="button button-secondary" href="/livres">Retour au catalogue</a>
         <?php else: ?>
             <form method="post" action="/commandes" id="order-form">
+                <input type="hidden" name="cle_idempotence"
+                       value="<?= htmlspecialchars($idempotencyKey, ENT_QUOTES, 'UTF-8') ?>">
                 <div id="order-lines">
                     <?php foreach ($lines as $index => $line): ?>
                         <?php $lineError = $lineErrors[$index] ?? []; ?>
@@ -83,7 +85,7 @@
 
                 <div class="actions">
                     <button class="button button-secondary" id="add-line" type="button">+ Ajouter un livre</button>
-                    <button class="button" type="submit">Envoyer la commande</button>
+                    <button class="button" id="submit-order" type="submit">Envoyer la commande</button>
                     <a class="button button-secondary" href="/livres">Annuler</a>
                 </div>
             </form>
@@ -113,6 +115,8 @@
                 const linesContainer = document.getElementById('order-lines');
                 const addLineButton = document.getElementById('add-line');
                 const lineTemplate = document.getElementById('order-line-template');
+                const orderForm = document.getElementById('order-form');
+                const submitOrderButton = document.getElementById('submit-order');
                 const maxLines = 20;
 
                 function updateLines() {
@@ -138,6 +142,11 @@
                         event.target.closest('.line').remove();
                         updateLines();
                     }
+                });
+
+                orderForm.addEventListener('submit', () => {
+                    submitOrderButton.disabled = true;
+                    submitOrderButton.textContent = 'Envoi en cours…';
                 });
 
                 updateLines();
