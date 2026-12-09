@@ -58,6 +58,9 @@
         <nav class="site-nav">
             <a href="/">Accueil</a>
             <?php if (!empty($_SESSION['auth_user'])): ?>
+                <?php if (($_SESSION['auth_user']['role'] ?? null) === 'admin'): ?>
+                    <a href="/admin/commandes">Gestion des commandes</a>
+                <?php endif; ?>
                 <?php if (($_SESSION['auth_user']['role'] ?? null) === 'membre'): ?>
                     <a href="/commandes">Mes commandes</a>
                 <?php endif; ?>

@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS commandes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     membre_id INTEGER NOT NULL,
     statut TEXT NOT NULL DEFAULT 'draft'
-        CHECK (statut IN ('draft', 'validated', 'delivered', 'cancelled')),
+        CHECK (statut IN ('draft', 'validated', 'delivered', 'cancelled', 'rejected')),
     total_ar INTEGER NOT NULL DEFAULT 0 CHECK (total_ar >= 0),
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (membre_id) REFERENCES utilisateurs(id) ON DELETE RESTRICT

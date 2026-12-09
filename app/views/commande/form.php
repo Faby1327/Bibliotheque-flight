@@ -34,13 +34,18 @@
             <p class="error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
         <?php endif; ?>
 
-        <?php if ($books === []): ?>
+        <?php if ($books === [] && !$allowEmptyLines): ?>
             <p>Aucun livre n’est disponible pour une commande.</p>
             <a class="button button-secondary" href="/livres">Retour au catalogue</a>
         <?php else: ?>
-            <form method="post" action="/commandes" id="order-form">
-                <input type="hidden" name="cle_idempotence"
-                       value="<?= htmlspecialchars($idempotencyKey, ENT_QUOTES, 'UTF-8') ?>">
+            <?php if ($allowEmptyLines): ?>
+                <p>Vous pouvez ajouter, modifier ou retirer des lignes. Les lignes retirées seront supprimées définitivement à l’enregistrement.</p>
+            <?php endif; ?>
+            <form method="post" action="<?= htmlspecialchars($formAction, ENT_QUOTES, 'UTF-8') ?>" id="order-form">
+                <?php if ($idempotencyKey !== null): ?>
+                    <input type="hidden" name="cle_idempotence"
+                           value="<?= htmlspecialchars($idempotencyKey, ENT_QUOTES, 'UTF-8') ?>">
+                <?php endif; ?>
                 <div id="order-lines">
                     <?php foreach ($lines as $index => $line): ?>
                         <?php $lineError = $lineErrors[$index] ?? []; ?>
@@ -118,15 +123,17 @@
                 const orderForm = document.getElementById('order-form');
                 const submitOrderButton = document.getElementById('submit-order');
                 const maxLines = 20;
+                const allowEmptyLines = <?= $allowEmptyLines ? 'true' : 'false' ?>;
+                const canAddLines = <?= $books !== [] ? 'true' : 'false' ?>;
 
                 function updateLines() {
                     const lines = linesContainer.querySelectorAll('.line');
                     lines.forEach((line, index) => {
                         line.querySelector('select').name = `lignes[${index}][livre_id]`;
                         line.querySelector('input').name = `lignes[${index}][quantite]`;
-                        line.querySelector('.remove-line').disabled = lines.length === 1;
+                        line.querySelector('.remove-line').disabled = lines.length === 1 && !allowEmptyLines;
                     });
-                    addLineButton.disabled = lines.length >= maxLines;
+                    addLineButton.disabled = lines.length >= maxLines || !canAddLines;
                 }
 
                 addLineButton.addEventListener('click', () => {
@@ -139,6 +146,9 @@
 
                 linesContainer.addEventListener('click', (event) => {
                     if (event.target instanceof Element && event.target.closest('.remove-line')) {
+                        if (!window.confirm('Retirer cette ligne de la commande ?')) {
+                            return;
+                        }
                         event.target.closest('.line').remove();
                         updateLines();
                     }

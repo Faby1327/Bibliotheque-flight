@@ -65,11 +65,19 @@ créée au statut `draft`. Les prix sont relus depuis la base au moment de l'env
 le total en ariary est calculé par les déclencheurs SQLite. Le membre peut
 consulter l'historique de ses commandes depuis **Mes commandes**.
 La liste affiche les commandes principales ; chaque commande ouvre une page
-séparée avec ses lignes détaillées.
+séparée avec ses lignes détaillées. Tant qu'une commande est en brouillon, son
+membre peut modifier ses lignes, en ajouter ou en retirer ; les lignes retirées
+sont supprimées définitivement à l'enregistrement. Les prix du brouillon sont
+actualisés depuis le catalogue lors de son enregistrement.
 Chaque formulaire possède une clé unique. La session du membre mémorise les
 commandes envoyées afin qu'une répétition du même formulaire pendant cette
 session ne crée pas une deuxième commande. Cette protection ne s'applique pas
 après l'expiration de la session ni depuis une autre session ou un autre appareil.
+Le membre peut retirer une commande encore en `draft` ; son statut devient
+`cancelled`. Dans **Gestion des commandes**, l'admin peut valider (`validated`)
+ou refuser (`rejected`) les brouillons. Une commande qui a reçu une décision ne
+peut plus être modifiée par ces actions.
+
 
 ## Base de données
 

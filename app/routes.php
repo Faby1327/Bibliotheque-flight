@@ -16,8 +16,15 @@ Flight::route('POST /livres/@id:[0-9]+/modifier', [$livresController, 'update'])
 Flight::route('POST /livres/@id:[0-9]+/supprimer', [$livresController, 'delete']);
 Flight::route('GET /commandes', [$commandeController, 'index']);
 Flight::route('GET /commandes/nouvelle', [$commandeController, 'createForm']);
+Flight::route('POST /commandes/@id:[0-9]+/annuler', [$commandeController, 'cancelDraft']);
+Flight::route('GET /commandes/@id:[0-9]+/modifier', [$commandeController, 'editForm']);
 Flight::route('GET /commandes/@id:[0-9]+', [$commandeController, 'detail']);
 Flight::route('POST /commandes', [$commandeController, 'store']);
+Flight::route('POST /commandes/@id:[0-9]+/modifier', [$commandeController, 'updateDraft']);
+Flight::route('GET /admin/commandes', [$commandeController, 'adminIndex']);
+Flight::route('GET /admin/commandes/@id:[0-9]+', [$commandeController, 'adminDetail']);
+Flight::route('POST /admin/commandes/@id:[0-9]+/valider', [$commandeController, 'validateDraft']);
+Flight::route('POST /admin/commandes/@id:[0-9]+/refuser', [$commandeController, 'rejectDraft']);
 Flight::route('GET /connexion', [$authController, 'loginForm']);
 Flight::route('POST /connexion', [$authController, 'login']);
 Flight::route('GET /inscription', [$authController, 'registerForm']);

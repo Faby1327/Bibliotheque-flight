@@ -34,6 +34,8 @@ class CommandeController
             'lineErrors' => [],
             'error' => null,
             'idempotencyKey' => bin2hex(random_bytes(32)),
+            'formAction' => '/commandes',
+            'allowEmptyLines' => false,
         ]);
     }
 
@@ -47,6 +49,25 @@ class CommandeController
             'title' => 'Mes commandes',
             'commandes' => $this->commande->getAllForMember((int) $_SESSION['auth_user']['id']),
             'message' => $this->takeFlash('message'),
+            'detailBase' => '/commandes',
+            'emptyMessage' => 'Vous n’avez pas encore passé de commande.',
+            'adminMode' => false,
+        ]);
+    }
+
+    public function adminIndex(): void
+    {
+        if (!AccessControl::requireAdmin()) {
+            return;
+        }
+
+        Flight::render('commande/index', [
+            'title' => 'Gestion des commandes',
+            'commandes' => $this->commande->getAllForAdmin(),
+            'message' => $this->takeFlash('message'),
+            'detailBase' => '/admin/commandes',
+            'emptyMessage' => 'Aucune commande à afficher.',
+            'adminMode' => true,
         ]);
     }
 
@@ -66,6 +87,9 @@ class CommandeController
             Flight::render('commande/detail', [
                 'title' => 'Commande introuvable',
                 'commande' => null,
+                'message' => $this->takeFlash('message'),
+                'isAdmin' => false,
+                'backUrl' => '/commandes',
             ]);
             return;
         }
@@ -73,10 +97,142 @@ class CommandeController
         Flight::render('commande/detail', [
             'title' => 'Détail de la commande #' . (int) $commande['id'],
             'commande' => $commande,
+            'message' => $this->takeFlash('message'),
+            'isAdmin' => false,
+            'backUrl' => '/commandes',
         ]);
     }
 
+    public function adminDetail(string $id): void
+    {
+        if (!AccessControl::requireAdmin()) {
+            return;
+        }
+
+        $commande = $this->commande->getForAdminById((int) $id);
+        if ($commande === null) {
+            Flight::response()->status(404);
+            Flight::render('commande/detail', [
+                'title' => 'Commande introuvable',
+                'commande' => null,
+                'message' => $this->takeFlash('message'),
+                'isAdmin' => true,
+                'backUrl' => '/admin/commandes',
+            ]);
+            return;
+        }
+
+        Flight::render('commande/detail', [
+            'title' => 'Détail de la commande #' . (int) $commande['id'],
+            'commande' => $commande,
+            'message' => $this->takeFlash('message'),
+            'isAdmin' => true,
+            'backUrl' => '/admin/commandes',
+        ]);
+    }
+
+    public function cancelDraft(string $id): void
+    {
+        if (!AccessControl::requireMember()) {
+            return;
+        }
+
+        $orderId = (int) $id;
+        $cancelled = $this->commande->cancelDraft(
+            (int) $_SESSION['auth_user']['id'],
+            $orderId
+        );
+        $_SESSION['message'] = $cancelled
+            ? 'Votre demande a été retirée avant validation.'
+            : 'Cette commande est introuvable ou ne peut plus être annulée.';
+
+        Flight::redirect($cancelled ? '/commandes/' . $orderId : '/commandes');
+    }
+
+    public function validateDraft(string $id): void
+    {
+        $this->decideDraft((int) $id, 'validated');
+    }
+
+    public function rejectDraft(string $id): void
+    {
+        $this->decideDraft((int) $id, 'rejected');
+    }
+
+    private function decideDraft(int $orderId, string $status): void
+    {
+        if (!AccessControl::requireAdmin()) {
+            return;
+        }
+
+        $changed = $this->commande->decideDraft($orderId, $status);
+        $_SESSION['message'] = $changed
+            ? ($status === 'validated'
+                ? 'La commande a été validée.'
+                : 'La commande a été refusée.')
+            : 'Cette commande est introuvable ou a déjà reçu une décision.';
+
+        Flight::redirect('/admin/commandes/' . $orderId);
+    }
+
+    public function editForm(string $id): void
+    {
+        if (!AccessControl::requireMember()) {
+            return;
+        }
+
+        $commande = $this->commande->getForMemberById(
+            (int) $_SESSION['auth_user']['id'],
+            (int) $id
+        );
+
+        if ($commande === null) {
+            Flight::response()->status(404);
+            Flight::render('commande/detail', [
+                'title' => 'Commande introuvable',
+                'commande' => null,
+                'message' => null,
+                'isAdmin' => false,
+                'backUrl' => '/commandes',
+            ]);
+            return;
+        }
+
+        if ($commande['statut'] !== 'draft') {
+            $_SESSION['message'] = 'Seules les commandes en brouillon peuvent être modifiées.';
+            Flight::redirect('/commandes/' . (int) $commande['id']);
+            return;
+        }
+
+        $lines = array_map(
+            static fn (array $line): array => [
+                'livre_id' => $line['livre_id'],
+                'quantite' => $line['quantite'],
+            ],
+            $commande['lignes']
+        );
+
+        $this->renderForm(
+            $lines === [] ? [['livre_id' => null, 'quantite' => 1]] : $lines,
+            [],
+            null,
+            null,
+            200,
+            (int) $commande['id']
+        );
+    }
+
     public function store(): void
+    {
+        $this->saveDraft(null);
+    }
+
+    public function updateDraft(string $id): void
+    {
+        $this->saveDraft((int) $id);
+    }
+
+    private function saveDraft(?int $orderId): void
     {
         if (!AccessControl::requireMember()) {
             return;
@@ -87,30 +243,58 @@ class CommandeController
             $_SESSION['commande_submissions'] = [];
         }
 
-        $submittedLines = Flight::request()->data->lignes;
-        $idempotencyKey = Flight::request()->data->cle_idempotence;
-        $lines = [];
-        $lineErrors = [];
-        $error = null;
-
-        if (!is_string($idempotencyKey) || preg_match('/\A[a-f0-9]{64}\z/D', $idempotencyKey) !== 1) {
-            $idempotencyKey = bin2hex(random_bytes(32));
-            $error = 'Le formulaire a expiré. Vérifiez les informations puis réessayez.';
-        } else {
-            $previousSubmission = $_SESSION['commande_submissions'][$idempotencyKey] ?? null;
-            if (
-                is_array($previousSubmission)
-                && (int) ($previousSubmission['member_id'] ?? 0) === $memberId
-                && (int) ($previousSubmission['order_id'] ?? 0) > 0
-            ) {
-                $_SESSION['message'] = 'Votre commande #' . (int) $previousSubmission['order_id'] . ' a déjà été envoyée.';
-                Flight::redirect('/commandes');
+        if ($orderId !== null) {
+            $commande = $this->commande->getForMemberById($memberId, $orderId);
+            if ($commande === null) {
+                Flight::response()->status(404);
+                Flight::render('commande/detail', [
+                    'title' => 'Commande introuvable',
+                    'commande' => null,
+                    'message' => null,
+                    'isAdmin' => false,
+                    'backUrl' => '/commandes',
+                ]);
+                return;
+            }
+            if ($commande['statut'] !== 'draft') {
+                $_SESSION['message'] = 'Seules les commandes en brouillon peuvent être modifiées.';
+                Flight::redirect('/commandes/' . $orderId);
                 return;
             }
         }
 
-        if (!is_array($submittedLines) || $submittedLines === []) {
+        $submittedLines = Flight::request()->data->lignes;
+        $idempotencyKey = null;
+        $lines = [];
+        $lineErrors = [];
+        $error = null;
+
+        if ($orderId === null) {
+            $idempotencyKey = Flight::request()->data->cle_idempotence;
+            if (!is_string($idempotencyKey) || preg_match('/\A[a-f0-9]{64}\z/D', $idempotencyKey) !== 1) {
+                $idempotencyKey = bin2hex(random_bytes(32));
+                $error = 'Le formulaire a expiré. Vérifiez les informations puis réessayez.';
+            } else {
+                $previousSubmission = $_SESSION['commande_submissions'][$idempotencyKey] ?? null;
+                if (
+                    is_array($previousSubmission)
+                    && (int) ($previousSubmission['member_id'] ?? 0) === $memberId
+                    && (int) ($previousSubmission['order_id'] ?? 0) > 0
+                ) {
+                    $_SESSION['message'] = 'Votre commande #' . (int) $previousSubmission['order_id'] . ' a déjà été envoyée.';
+                    Flight::redirect('/commandes');
+                    return;
+                }
+            }
+        }
+
+        if ($orderId !== null && ($submittedLines === null || $submittedLines === [])) {
             $submittedLines = [];
+        } elseif (!is_array($submittedLines)) {
+            $submittedLines = [];
+            $lines[] = ['livre_id' => null, 'quantite' => 1];
+            $lineErrors[0]['livre_id'] = 'Choisissez au moins un livre pour la commande.';
+        } elseif ($submittedLines === []) {
             $lines[] = ['livre_id' => null, 'quantite' => 1];
             $lineErrors[0]['livre_id'] = 'Choisissez au moins un livre pour la commande.';
         } elseif (count($submittedLines) > self::MAX_LINES && $error === null) {
@@ -178,43 +362,60 @@ class CommandeController
                 $lineErrors,
                 $error,
                 $idempotencyKey,
-                422
+                422,
+                $orderId
             );
             return;
         }
 
         try {
-            $orderId = $this->commande->createDraft($memberId, $lines);
+            if ($orderId === null) {
+                $orderId = $this->commande->createDraft($memberId, $lines);
+            } elseif (!$this->commande->replaceDraftLines($memberId, $orderId, $lines)) {
+                $_SESSION['message'] = 'Le brouillon n’existe plus ou n’est plus modifiable.';
+                Flight::redirect('/commandes');
+                return;
+            }
         } catch (InvalidArgumentException $exception) {
             $lineErrors[0]['livre_id'] = $exception->getMessage();
-            $this->renderForm($lines, $lineErrors, null, $idempotencyKey, 422);
+            $this->renderForm($lines, $lineErrors, null, $idempotencyKey, 422, $orderId);
             return;
         }
 
-        $_SESSION['commande_submissions'][$idempotencyKey] = [
-            'member_id' => $memberId,
-            'order_id' => $orderId,
-        ];
-        $_SESSION['message'] = 'Votre commande #' . $orderId . ' a été envoyée.';
-        Flight::redirect('/commandes');
+        if ($idempotencyKey !== null) {
+            $_SESSION['commande_submissions'][$idempotencyKey] = [
+                'member_id' => $memberId,
+                'order_id' => $orderId,
+            ];
+        }
+
+        $_SESSION['message'] = $idempotencyKey === null
+            ? 'Votre brouillon a été modifié.'
+            : 'Votre commande #' . $orderId . ' a été envoyée.';
+        Flight::redirect($idempotencyKey === null ? '/commandes/' . $orderId : '/commandes');
     }
 
     private function renderForm(
         array $lines,
         array $lineErrors,
         ?string $error,
-        string $idempotencyKey,
-        int $status
+        ?string $idempotencyKey,
+        int $status,
+        ?int $orderId = null
     ): void
     {
         Flight::response()->status($status);
         Flight::render('commande/form', [
-            'title' => 'Passer une commande',
+            'title' => $orderId === null ? 'Passer une commande' : 'Modifier le brouillon',
             'books' => $this->livre->getOrderableBooks(),
             'lines' => $lines,
             'lineErrors' => $lineErrors,
             'error' => $error,
             'idempotencyKey' => $idempotencyKey,
+            'formAction' => $orderId === null
+                ? '/commandes'
+                : '/commandes/' . $orderId . '/modifier',
+            'allowEmptyLines' => $orderId !== null,
         ]);
     }
 

@@ -32,7 +32,7 @@
         <?php endif; ?>
 
         <?php if ($commandes === []): ?>
-            <p>Vous n’avez pas encore passé de commande.</p>
+            <p><?= htmlspecialchars($emptyMessage, ENT_QUOTES, 'UTF-8') ?></p>
         <?php else: ?>
             <?php foreach ($commandes as $commande): ?>
                 <?php
@@ -41,12 +41,13 @@
                     'validated' => 'Validée',
                     'delivered' => 'Livrée',
                     'cancelled' => 'Annulée',
+                    'rejected' => 'Refusée par l’admin',
                 ];
                 ?>
                 <section class="order" aria-labelledby="commande-<?= (int) $commande['id'] ?>">
                     <div class="order-header">
                         <h2 id="commande-<?= (int) $commande['id'] ?>">
-                            <a class="order-link" href="/commandes/<?= (int) $commande['id'] ?>">
+                            <a class="order-link" href="<?= htmlspecialchars($detailBase, ENT_QUOTES, 'UTF-8') ?>/<?= (int) $commande['id'] ?>">
                                 Commande #<?= (int) $commande['id'] ?>
                             </a>
                         </h2>
@@ -57,8 +58,12 @@
                     </div>
                     <div class="order-summary">
                         <p class="total">Total : <?= number_format((int) $commande['total_ar'], 0, ',', ' ') ?> Ar</p>
+                        <?php if ($adminMode): ?>
+                            <p><?= htmlspecialchars($commande['membre_nom'], ENT_QUOTES, 'UTF-8') ?>
+                                — <?= htmlspecialchars($commande['membre_email'], ENT_QUOTES, 'UTF-8') ?></p>
+                        <?php endif; ?>
                     </div>
-                    <a class="order-link" href="/commandes/<?= (int) $commande['id'] ?>">Voir le détail de la commande</a>
+                    <a class="order-link" href="<?= htmlspecialchars($detailBase, ENT_QUOTES, 'UTF-8') ?>/<?= (int) $commande['id'] ?>">Voir le détail de la commande</a>
                 </section>
             <?php endforeach; ?>
         <?php endif; ?>
