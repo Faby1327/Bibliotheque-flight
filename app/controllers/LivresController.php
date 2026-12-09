@@ -24,7 +24,7 @@ class LivresController
         $sortInput = $query->sort ?? 'titre';
         $sort = in_array($sortInput, ['titre', 'auteur', 'categorie', 'prix'], true) ? $sortInput : 'titre';
         $direction = strtolower((string) ($query->direction ?? 'asc')) === 'desc' ? 'desc' : 'asc';
-        $livresParPage = 3;
+        $livresParPage = 4;
         $pageDemandee = filter_var(
             $query->page ?? null,
             FILTER_VALIDATE_INT,
