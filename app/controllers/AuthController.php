@@ -21,6 +21,8 @@ class AuthController
             'csrfToken' => $this->csrfToken(),
             'error' => $this->takeFlash('auth_error'),
             'message' => $this->takeFlash('auth_message'),
+            'errors' => $this->takeFlashArray('auth_field_errors'),
+            'old' => $this->takeFlashArray('auth_old'),
         ]);
     }
 
@@ -32,8 +34,20 @@ class AuthController
         }
 
         $request = Flight::request()->data;
-        $email = strtolower(trim((string) ($request->email ?? '')));
+        $email = is_string($request->email ?? null)
+            ? strtolower(trim($request->email))
+            : '';
         $password = $request->password;
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $this->fail(
+                '/connexion',
+                null,
+                ['email' => 'Saisissez une adresse e-mail valide.'],
+                ['email' => $email]
+            );
+            return;
+        }
+
         $utilisateur = filter_var($email, FILTER_VALIDATE_EMAIL)
             ? $this->utilisateur->getByEmail($email)
             : null;
@@ -44,7 +58,12 @@ class AuthController
             || !is_string($utilisateur['password_hash'])
             || !password_verify($password, $utilisateur['password_hash'])
         ) {
-            $this->fail('/connexion');
+            $this->fail(
+                '/connexion',
+                null,
+                ['password' => 'Adresse e-mail ou mot de passe incorrect.'],
+                ['email' => $email]
+            );
             return;
         }
 
@@ -69,6 +88,8 @@ class AuthController
             'title' => 'Inscription',
             'csrfToken' => $this->csrfToken(),
             'error' => $this->takeFlash('auth_error'),
+            'errors' => $this->takeFlashArray('auth_field_errors'),
+            'old' => $this->takeFlashArray('auth_old'),
         ]);
     }
 
@@ -80,20 +101,48 @@ class AuthController
         }
 
         $request = Flight::request()->data;
-        $nom = trim((string) ($request->nom ?? ''));
-        $email = strtolower(trim((string) ($request->email ?? '')));
+        $nom = is_string($request->nom ?? null) ? trim($request->nom) : '';
+        $email = is_string($request->email ?? null)
+            ? strtolower(trim($request->email))
+            : '';
         $password = $request->password;
         $confirmation = $request->password_confirmation;
 
+        $errors = [];
+        if ($nom === '') {
+            $errors['nom'] = 'Le nom est obligatoire.';
+        }
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors['email'] = 'Saisissez une adresse e-mail valide.';
+        }
+        if (!is_string($password) || strlen($password) < 8) {
+            $errors['password'] = 'Le mot de passe doit contenir au moins 8 caractères.';
+        }
         if (
-            $nom === ''
-            || !filter_var($email, FILTER_VALIDATE_EMAIL)
-            || !is_string($password)
-            || strlen($password) < 8
+            !is_string($password)
             || !is_string($confirmation)
             || !hash_equals($password, $confirmation)
         ) {
-            $this->fail('/inscription');
+            $errors['password_confirmation'] = 'Les mots de passe ne correspondent pas.';
+        }
+
+        if ($errors !== []) {
+            $this->fail(
+                '/inscription',
+                null,
+                $errors,
+                ['nom' => $nom, 'email' => $email]
+            );
+            return;
+        }
+
+        if ($this->utilisateur->getByEmail($email) !== null) {
+            $this->fail(
+                '/inscription',
+                null,
+                ['email' => 'Cette adresse e-mail est déjà utilisée.'],
+                ['nom' => $nom, 'email' => $email]
+            );
             return;
         }
 
@@ -155,9 +204,20 @@ class AuthController
             && hash_equals($_SESSION['csrf_token'], $token);
     }
 
-    private function fail(string $redirect): void
+    private function fail(
+        string $redirect,
+        ?string $message = 'Impossible de traiter la demande. Vérifiez les informations puis réessayez.',
+        array $fieldErrors = [],
+        array $old = []
+    ): void
     {
-        $_SESSION['auth_error'] = 'Impossible de traiter la demande. Vérifiez les informations puis réessayez.';
+        if ($message !== null) {
+            $_SESSION['auth_error'] = $message;
+        } else {
+            unset($_SESSION['auth_error']);
+        }
+        $_SESSION['auth_field_errors'] = $fieldErrors;
+        $_SESSION['auth_old'] = $old;
         Flight::redirect($redirect);
     }
 
@@ -167,5 +227,13 @@ class AuthController
         unset($_SESSION[$key]);
 
         return is_string($message) ? $message : null;
+    }
+
+    private function takeFlashArray(string $key): array
+    {
+        $value = $_SESSION[$key] ?? [];
+        unset($_SESSION[$key]);
+
+        return is_array($value) ? $value : [];
     }
 }

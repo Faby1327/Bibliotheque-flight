@@ -29,10 +29,21 @@
         <form method="post" action="/connexion">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
             <label for="email">Adresse e-mail
-                <input id="email" name="email" type="email" autocomplete="email" required>
+                <input id="email" name="email" type="email" autocomplete="email"
+                       value="<?= htmlspecialchars($old['email'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                       aria-invalid="<?= isset($errors['email']) ? 'true' : 'false' ?>"
+                       aria-describedby="<?= isset($errors['email']) ? 'email-error' : '' ?>" required>
+                <?php if (isset($errors['email'])): ?>
+                    <span class="error" id="email-error" role="alert"><?= htmlspecialchars($errors['email'], ENT_QUOTES, 'UTF-8') ?></span>
+                <?php endif; ?>
             </label>
             <label for="password">Mot de passe
-                <input id="password" name="password" type="password" autocomplete="current-password" required>
+                <input id="password" name="password" type="password" autocomplete="current-password"
+                       aria-invalid="<?= isset($errors['password']) ? 'true' : 'false' ?>"
+                       aria-describedby="<?= isset($errors['password']) ? 'password-error' : '' ?>" required>
+                <?php if (isset($errors['password'])): ?>
+                    <span class="error" id="password-error" role="alert"><?= htmlspecialchars($errors['password'], ENT_QUOTES, 'UTF-8') ?></span>
+                <?php endif; ?>
             </label>
             <button type="submit">Se connecter</button>
         </form>

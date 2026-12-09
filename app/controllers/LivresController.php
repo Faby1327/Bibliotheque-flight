@@ -189,15 +189,20 @@ class LivresController
         $request = Flight::request();
 
         return [
-            'titre' => trim((string) ($request->data->titre ?? '')),
-            'auteur' => trim((string) ($request->data->auteur ?? '')),
-            'description' => trim((string) ($request->data->description ?? '')),
-            'prix' => trim((string) ($request->data->prix ?? '')),
+            'titre' => $this->formString($request->data->titre),
+            'auteur' => $this->formString($request->data->auteur),
+            'description' => $this->formString($request->data->description),
+            'prix' => $this->formString($request->data->prix),
             'categorie_id' => filter_var(
                 $request->data->categorie_id ?? null,
                 FILTER_VALIDATE_INT
             ),
         ];
+    }
+
+    private function formString(mixed $value): string
+    {
+        return is_string($value) ? trim($value) : '';
     }
 
     private function validate(array $data): array

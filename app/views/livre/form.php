@@ -38,27 +38,27 @@
             <label>
                 Titre
                 <input type="text" name="titre" value="<?= htmlspecialchars($old['titre'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required>
+                <?php if (!empty($errors['titre'])): ?>
+                    <span class="error" role="alert"><?= htmlspecialchars($errors['titre'], ENT_QUOTES, 'UTF-8') ?></span>
+                <?php endif; ?>
             </label>
-            <?php if (!empty($errors['titre'])): ?>
-                <p class="error"><?= htmlspecialchars($errors['titre'], ENT_QUOTES, 'UTF-8') ?></p>
-            <?php endif; ?>
 
             <label>
                 Auteur
                 <input type="text" name="auteur" value="<?= htmlspecialchars($old['auteur'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required>
+                <?php if (!empty($errors['auteur'])): ?>
+                    <span class="error" role="alert"><?= htmlspecialchars($errors['auteur'], ENT_QUOTES, 'UTF-8') ?></span>
+                <?php endif; ?>
             </label>
-            <?php if (!empty($errors['auteur'])): ?>
-                <p class="error"><?= htmlspecialchars($errors['auteur'], ENT_QUOTES, 'UTF-8') ?></p>
-            <?php endif; ?>
 
             <label>
                 Prix (Ar)
                 <input type="number" name="prix" min="0" step="1"
                        value="<?= htmlspecialchars((string) ($old['prix'] ?? '0'), ENT_QUOTES, 'UTF-8') ?>" required>
+                <?php if (!empty($errors['prix'])): ?>
+                    <span class="error" role="alert"><?= htmlspecialchars($errors['prix'], ENT_QUOTES, 'UTF-8') ?></span>
+                <?php endif; ?>
             </label>
-            <?php if (!empty($errors['prix'])): ?>
-                <p class="error"><?= htmlspecialchars($errors['prix'], ENT_QUOTES, 'UTF-8') ?></p>
-            <?php endif; ?>
 
             <label>
                 Catégorie
@@ -71,10 +71,10 @@
                         </option>
                     <?php endforeach; ?>
                 </select>
+                <?php if (!empty($errors['categorie_id'])): ?>
+                    <span class="error" role="alert"><?= htmlspecialchars($errors['categorie_id'], ENT_QUOTES, 'UTF-8') ?></span>
+                <?php endif; ?>
             </label>
-            <?php if (!empty($errors['categorie_id'])): ?>
-                <p class="error"><?= htmlspecialchars($errors['categorie_id'], ENT_QUOTES, 'UTF-8') ?></p>
-            <?php endif; ?>
 
             <label>
                 Description

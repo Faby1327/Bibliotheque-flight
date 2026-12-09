@@ -26,16 +26,38 @@
         <form method="post" action="/inscription">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
             <label for="nom">Nom
-                <input id="nom" name="nom" type="text" autocomplete="name" maxlength="120" required>
+                <input id="nom" name="nom" type="text" autocomplete="name" maxlength="120"
+                       value="<?= htmlspecialchars($old['nom'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                       aria-invalid="<?= isset($errors['nom']) ? 'true' : 'false' ?>"
+                       aria-describedby="<?= isset($errors['nom']) ? 'nom-error' : '' ?>" required>
+                <?php if (isset($errors['nom'])): ?>
+                    <span class="error" id="nom-error" role="alert"><?= htmlspecialchars($errors['nom'], ENT_QUOTES, 'UTF-8') ?></span>
+                <?php endif; ?>
             </label>
             <label for="email">Adresse e-mail
-                <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+                <input id="email" name="email" type="email" autocomplete="email" maxlength="254"
+                       value="<?= htmlspecialchars($old['email'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                       aria-invalid="<?= isset($errors['email']) ? 'true' : 'false' ?>"
+                       aria-describedby="<?= isset($errors['email']) ? 'email-error' : '' ?>" required>
+                <?php if (isset($errors['email'])): ?>
+                    <span class="error" id="email-error" role="alert"><?= htmlspecialchars($errors['email'], ENT_QUOTES, 'UTF-8') ?></span>
+                <?php endif; ?>
             </label>
             <label for="password">Mot de passe (8 caractères minimum)
-                <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+                <input id="password" name="password" type="password" autocomplete="new-password" minlength="8"
+                       aria-invalid="<?= isset($errors['password']) ? 'true' : 'false' ?>"
+                       aria-describedby="<?= isset($errors['password']) ? 'password-error' : '' ?>" required>
+                <?php if (isset($errors['password'])): ?>
+                    <span class="error" id="password-error" role="alert"><?= htmlspecialchars($errors['password'], ENT_QUOTES, 'UTF-8') ?></span>
+                <?php endif; ?>
             </label>
             <label for="password_confirmation">Confirmer le mot de passe
-                <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" required>
+                <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="8"
+                       aria-invalid="<?= isset($errors['password_confirmation']) ? 'true' : 'false' ?>"
+                       aria-describedby="<?= isset($errors['password_confirmation']) ? 'password_confirmation-error' : '' ?>" required>
+                <?php if (isset($errors['password_confirmation'])): ?>
+                    <span class="error" id="password_confirmation-error" role="alert"><?= htmlspecialchars($errors['password_confirmation'], ENT_QUOTES, 'UTF-8') ?></span>
+                <?php endif; ?>
             </label>
             <button type="submit">Créer le compte</button>
         </form>
