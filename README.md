@@ -56,6 +56,8 @@ Après l'initialisation, le compte administrateur est :
 Les nouveaux comptes créés par inscription ont le rôle `membre`. L'administrateur
 peut gérer les livres. Ces identifiants sont destinés au développement local :
 changez le mot de passe avant tout déploiement.
+Les utilisateurs connectés peuvent consulter leur profil et modifier leur nom
+ou leur adresse e-mail depuis **Mon profil**.
 
 ## Commandes
 

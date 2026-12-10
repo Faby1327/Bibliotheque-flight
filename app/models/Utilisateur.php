@@ -51,4 +51,35 @@ class Utilisateur
         return (int) $this->connection->lastInsertId();
     }
 
+    public function emailExistsForAnotherUser(string $email, int $userId): bool
+    {
+        $statement = $this->connection->prepare(
+            'SELECT 1
+             FROM utilisateurs
+             WHERE email = :email COLLATE NOCASE AND id != :id
+             LIMIT 1'
+        );
+        $statement->execute([
+            'email' => $email,
+            'id' => $userId,
+        ]);
+
+        return $statement->fetchColumn() !== false;
+    }
+
+    public function updateProfile(int $userId, string $nom, string $email): bool
+    {
+        $statement = $this->connection->prepare(
+            'UPDATE utilisateurs
+             SET nom = :nom, email = :email
+             WHERE id = :id'
+        );
+        $statement->execute([
+            'nom' => $nom,
+            'email' => $email,
+            'id' => $userId,
+        ]);
+
+        return $statement->rowCount() > 0 || $this->getById($userId) !== null;
+    }
 }

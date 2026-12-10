@@ -157,6 +157,84 @@ class AuthController
         Flight::redirect('/connexion');
     }
 
+    public function profile(): void
+    {
+        if (!AccessControl::requireAuthenticated()) {
+            return;
+        }
+
+        $this->renderProfile(
+            $_SESSION['auth_user'],
+            $this->takeFlashArray('profile_errors'),
+            $this->takeFlashArray('profile_old'),
+            $this->takeFlash('profile_error'),
+            $this->takeFlash('profile_message')
+        );
+    }
+
+    public function updateProfile(): void
+    {
+        if (!AccessControl::requireAuthenticated()) {
+            return;
+        }
+
+        if (!$this->validCsrfToken()) {
+            $_SESSION['profile_error'] = 'Le formulaire a expiré. Rechargez la page puis réessayez.';
+            Flight::redirect('/profil');
+            return;
+        }
+
+        $request = Flight::request()->data;
+        $nom = is_string($request->nom ?? null) ? trim($request->nom) : '';
+        $email = is_string($request->email ?? null)
+            ? strtolower(trim($request->email))
+            : '';
+        $userId = (int) $_SESSION['auth_user']['id'];
+        $errors = [];
+
+        if ($nom === '') {
+            $errors['nom'] = 'Le nom est obligatoire.';
+        } elseif (preg_match('/\A.{1,120}\z/u', $nom) !== 1) {
+            $errors['nom'] = 'Le nom ne doit pas dépasser 120 caractères.';
+        }
+
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 254) {
+            $errors['email'] = 'Saisissez une adresse e-mail valide de 254 caractères maximum.';
+        } elseif ($this->utilisateur->emailExistsForAnotherUser($email, $userId)) {
+            $errors['email'] = 'Cette adresse e-mail est déjà utilisée.';
+        }
+
+        if ($errors !== []) {
+            $this->failProfile($errors, ['nom' => $nom, 'email' => $email]);
+            return;
+        }
+
+        try {
+            $updated = $this->utilisateur->updateProfile($userId, $nom, $email);
+        } catch (PDOException $exception) {
+            if (!$this->utilisateur->emailExistsForAnotherUser($email, $userId)) {
+                throw $exception;
+            }
+
+            $this->failProfile(
+                ['email' => 'Cette adresse e-mail est déjà utilisée.'],
+                ['nom' => $nom, 'email' => $email]
+            );
+            return;
+        }
+
+        if (!$updated) {
+            $_SESSION['profile_error'] = 'Impossible de modifier le profil. Réessayez.';
+            Flight::redirect('/profil');
+            return;
+        }
+
+        $_SESSION['auth_user']['nom'] = $nom;
+        $_SESSION['auth_user']['email'] = $email;
+        $_SESSION['profile_message'] = 'Votre profil a été mis à jour.';
+        Flight::redirect('/profil');
+    }
+
     public function logout(): void
     {
         if (!$this->validCsrfToken()) {
@@ -178,7 +256,33 @@ class AuthController
             );
         }
         session_destroy();
-        Flight::redirect('/');
+        Flight::redirect('/livres');
+    }
+
+    private function renderProfile(
+        array $user,
+        array $errors,
+        array $old,
+        ?string $error,
+        ?string $message
+    ): void {
+        Flight::render('profil/index', [
+            'title' => 'Mon profil',
+            'user' => $user,
+            'nom' => is_string($old['nom'] ?? null) ? $old['nom'] : $user['nom'],
+            'email' => is_string($old['email'] ?? null) ? $old['email'] : $user['email'],
+            'errors' => $errors,
+            'error' => $error,
+            'message' => $message,
+            'csrfToken' => $this->csrfToken(),
+        ]);
+    }
+
+    private function failProfile(array $errors, array $old): void
+    {
+        $_SESSION['profile_errors'] = $errors;
+        $_SESSION['profile_old'] = $old;
+        Flight::redirect('/profil');
     }
 
     private function isAuthenticated(): bool
