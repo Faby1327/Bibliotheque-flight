@@ -4,29 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></title>
-    <style>
-        body { margin: 0; color: #202a35; font: 16px/1.5 sans-serif; }
-        main { max-width: 800px; margin: 40px auto; padding: 0 20px; }
-        h1 { margin-bottom: 24px; }
-        .line { display: grid; grid-template-columns: minmax(0, 1fr) 140px auto; gap: 12px; align-items: end; margin-bottom: 14px; }
-        label { display: grid; gap: 6px; font-weight: 600; }
-        select, input { box-sizing: border-box; width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid #aeb8c2; font: inherit; }
-        .button { display: inline-block; min-height: 42px; box-sizing: border-box; padding: 8px 14px; border: 0; color: #fff; background: #176b5b; text-decoration: none; font: inherit; cursor: pointer; }
-        .button:hover { background: #105244; }
-        .button-secondary { background: #506170; }
-        .button-secondary:hover { background: #3e4c58; }
-        .button-danger { background: #b42318; }
-        .button-danger:hover { background: #912018; }
-        .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
-        .error { padding: 10px 14px; border-left: 4px solid #b42318; background: #fff1f0; }
-        .field-error { margin: 0; color: #b42318; font-size: 14px; font-weight: 400; }
-        @media (max-width: 600px) {
-            .line { grid-template-columns: 1fr 100px; }
-            .line .remove-line { grid-column: 1 / -1; justify-self: start; }
-        }
-    </style>
+    <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
+<div class="layout">
+    <?php require __DIR__ . '/../partials/nav.php'; ?>
+    <div class="content">
     <main>
         <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
 
@@ -90,7 +73,7 @@
 
                 <div class="actions">
                     <button class="button button-secondary" id="add-line" type="button">+ Ajouter un livre</button>
-                    <button class="button" id="submit-order" type="submit">Envoyer la commande</button>
+                    <button class="button button-primary" id="submit-order" type="submit">Envoyer la commande</button>
                     <a class="button button-secondary" href="/livres">Annuler</a>
                 </div>
             </form>
@@ -163,5 +146,7 @@
             </script>
         <?php endif; ?>
     </main>
+    </div>
+</div>
 </body>
 </html>
