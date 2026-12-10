@@ -23,7 +23,6 @@ $statusIcons = [
     'cancelled' => '<circle cx="12" cy="12" r="9"/><path d="M12 8v6"/><path d="m9 12 3 3 3-3"/>',
     'rejected' => '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>',
 ];
-$cartIcon = '<path d="M2.5 3.5h2.6l2.3 11h10.2l2.2-8H6"/><circle cx="9" cy="19.2" r="1.5"/><circle cx="17" cy="19.2" r="1.5"/><path d="m10 8.8 1.8 1.8 3.2-3.4"/>';
 
 $fq = trim((string) ($_GET['q'] ?? ''));
 $fstatut = (string) ($_GET['statut'] ?? '');
@@ -35,11 +34,17 @@ $fau = (string) ($_GET['au'] ?? '');
     <div class="content">
     <main class="orders-page">
         <header class="page-head">
-            <span class="page-head-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><?= $cartIcon ?></svg></span>
-            <div>
-                <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
-                <p class="page-sub">Suivez vos commandes et consultez leur statut</p>
+            <div class="page-head-title">
+                <span class="page-head-icon" aria-hidden="true">🛍️</span>
+                <div>
+                    <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
+                    <p class="page-sub">Suivez vos commandes et consultez leur statut</p>
+                </div>
             </div>
+            <a class="button back-btn" href="/livres">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+                Retour au catalogue
+            </a>
         </header>
 
         <form class="orders-filters" method="get" role="search">
@@ -82,7 +87,7 @@ $fau = (string) ($_GET['au'] ?? '');
                 $ts = strtotime($commande['created_at']);
                 ?>
                 <section class="order" aria-labelledby="commande-<?= $id ?>">
-                    <span class="order-thumb" aria-hidden="true"><svg viewBox="0 0 24 24"><?= $cartIcon ?></svg></span>
+                    <span class="order-thumb" aria-hidden="true">🛒</span>
 
                     <div class="order-main">
                         <h2 id="commande-<?= $id ?>">
@@ -119,10 +124,6 @@ $fau = (string) ($_GET['au'] ?? '');
             <?php endforeach; ?>
         <?php endif; ?>
 
-        <a class="button back-btn" href="/livres">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-            Retour au catalogue
-        </a>
     </main>
     </div>
 </div>

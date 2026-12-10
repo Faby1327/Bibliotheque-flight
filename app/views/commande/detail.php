@@ -10,8 +10,17 @@
 <div class="layout">
     <?php require __DIR__ . '/../partials/nav.php'; ?>
     <div class="content">
-    <main>
-        <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
+    <main class="orders-page">
+        <header class="page-head">
+            <div class="page-head-title">
+                <span class="page-head-icon" aria-hidden="true">🛍️</span>
+                <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
+            </div>
+            <a class="button back-btn" href="<?= htmlspecialchars($backUrl, ENT_QUOTES, 'UTF-8') ?>">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+                <?= $isAdmin ? 'Retour à la gestion des commandes' : 'Retour à mes commandes' ?>
+            </a>
+        </header>
 
         <?php if ($message !== null): ?>
             <p class="message" role="status"><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></p>
@@ -68,7 +77,7 @@
                 </div>
             <?php endif; ?>
 
-            <p class="total">Total : <?= number_format((int) $commande['total_ar'], 0, ',', ' ') ?> Ar</p>
+            <p class="total order-detail-total">Total : <?= number_format((int) $commande['total_ar'], 0, ',', ' ') ?> Ar</p>
 
             <?php if ($commande['statut'] === 'draft' && $isAdmin): ?>
                 <div class="actions">
@@ -77,7 +86,7 @@
                     </form>
                     <form method="post" action="/admin/commandes/<?= (int) $commande['id'] ?>/refuser"
                           onsubmit="return confirm('Refuser cette commande ?')">
-                        <button class="button button-danger" type="submit">Refuser la commande</button>
+                        <button class="button button-danger button-outline-danger" type="submit">Refuser la commande</button>
                     </form>
                 </div>
             <?php elseif ($commande['statut'] === 'draft'): ?>
@@ -91,9 +100,6 @@
             <?php endif; ?>
         <?php endif; ?>
 
-        <a class="button" href="<?= htmlspecialchars($backUrl, ENT_QUOTES, 'UTF-8') ?>">
-            <?= $isAdmin ? 'Retour à la gestion des commandes' : 'Retour à mes commandes' ?>
-        </a>
     </main>
     </div>
 </div>

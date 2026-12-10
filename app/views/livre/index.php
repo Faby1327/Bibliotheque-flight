@@ -11,8 +11,11 @@
     <?php require __DIR__ . '/../partials/nav.php'; ?>
     <div class="content">
     <main class="wide">
-        <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
-        <p class="page-sub">Découvrez notre collection de livres</p>
+        <header class="catalogue-head">
+            <span class="catalogue-icon" aria-hidden="true">📚</span>
+            <div><h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
+                <p class="page-sub">Découvrez notre collection de livres</p></div>
+        </header>
 
         <?php if (!empty($message)): ?>
             <p class="message" role="status"><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></p>
@@ -54,7 +57,7 @@
                     <option value="desc" <?= $direction === 'desc' ? 'selected' : '' ?>>Décroissant</option>
                 </select>
             </label>
-            <button class="button button-primary" type="submit">Appliquer</button>
+            <button class="button button-primary catalogue-apply" type="submit">Appliquer</button>
             <a class="button button-secondary" href="/livres">Réinitialiser</a>
         </form>
 
@@ -79,9 +82,13 @@
                         <span class="book-cat"><?= htmlspecialchars($livre['categorie'], ENT_QUOTES, 'UTF-8') ?></span>
                         <p class="book-price"><?= number_format((int) $livre['prix'], 0, ',', ' ') ?> Ar</p>
                         <div class="book-actions">
-                            <a class="button button-secondary" href="/livres/<?= (int) $livre['id'] ?>">Détails</a>
+                            <a class="button button-secondary" href="/livres/<?= (int) $livre['id'] ?>">
+                                <svg class="button-icon button-icon-info" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 10.5v6"/><circle class="info-dot" cx="12" cy="7.2" r="1"/></svg>Détails
+                            </a>
                             <?php if (($_SESSION['auth_user']['role'] ?? null) === 'membre'): ?>
-                                <a class="button button-primary" href="/commandes/nouvelle?livre_id=<?= (int) $livre['id'] ?>">Commander</a>
+                                <a class="button button-primary" href="/commandes/nouvelle?livre_id=<?= (int) $livre['id'] ?>">
+                                    <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h2.5l2.8 12.1a1.5 1.5 0 0 0 1.5 1.1h8.8a1.5 1.5 0 0 0 1.5-1.2L21 8H5"/></svg>Commander
+                                </a>
                             <?php endif; ?>
                         </div>
                     </article>

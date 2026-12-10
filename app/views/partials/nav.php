@@ -11,14 +11,17 @@ $navCurrent = static function (string $prefix) use ($navPath): string {
 };
 ?>
 <aside class="sidebar">
-    <a class="brand" href="/">Librairie</a>
+    <a class="brand" href="/">
+        <span class="brand-icon" aria-hidden="true">📖</span>
+        <span>Librairie</span>
+    </a>
     <nav class="side-nav" aria-label="Navigation principale">
         <a href="/"<?= $navCurrent('/') ?>>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg>
             Accueil
         </a>
         <a href="/livres"<?= $navCurrent('/livres') ?>>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13C17 4 14 4.5 12 6z"/><path d="M12 6v13"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h5c1.7 0 3 .8 3 2.2V20c0-1.4-1.3-2.2-3-2.2H4z"/><path d="M20 5h-5c-1.7 0-3 .8-3 2.2V20c0-1.4 1.3-2.2 3-2.2h5z"/><path d="M4 3h5c1.7 0 3 .8 3 2.2M20 3h-5c-1.7 0-3 .8-3 2.2"/></svg>
             Catalogue
         </a>
         <?php if ($role === 'membre'): ?>

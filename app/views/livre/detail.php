@@ -51,7 +51,9 @@
                         </div>
                     <?php elseif (($_SESSION['auth_user']['role'] ?? null) === 'membre'): ?>
                         <div class="actions">
-                            <a class="button button-primary" href="/commandes/nouvelle?livre_id=<?= (int) $livre['id'] ?>">Commander ce livre</a>
+                            <a class="button button-primary" href="/commandes/nouvelle?livre_id=<?= (int) $livre['id'] ?>">
+                                <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h2.5l2.8 12.1a1.5 1.5 0 0 0 1.5 1.1h8.8a1.5 1.5 0 0 0 1.5-1.2L21 8H5"/></svg>Commander ce livre
+                            </a>
                         </div>
                     <?php endif; ?>
                 </div>

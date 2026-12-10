@@ -65,9 +65,9 @@ p.total { font-size: 1.25rem; text-align: right; margin-top: 18px; }
 .orders-page { max-width: 1120px; }
 .orders-page svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-.page-head { display: flex; align-items: center; gap: 16px; margin-bottom: 22px; }
-.page-head-icon { display: grid; place-items: center; width: 52px; height: 52px; flex-shrink: 0; color: var(--green-900); }
-.page-head-icon svg { width: 46px; height: 46px; stroke-width: 1.7; }
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+.page-head-title { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.page-head-icon { display: grid; place-items: center; width: 56px; height: 56px; flex-shrink: 0; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-size: 2.8rem; line-height: 1; }
 .orders-page .page-head h1 { margin: 0; font-size: 1.9rem; }
 .orders-page .page-sub { margin: 2px 0 0; font-style: normal; font-size: .95rem; }
 
@@ -94,8 +94,7 @@ p.total { font-size: 1.25rem; text-align: right; margin-top: 18px; }
     box-shadow: 0 3px 14px rgba(10, 61, 36, .06); transition: box-shadow .18s ease;
 }
 .orders-page .order:hover { box-shadow: 0 6px 20px rgba(10, 61, 36, .12); }
-.order-thumb { display: grid; place-items: center; width: 78px; height: 54px; border-radius: 12px; background: #e8f1ec; color: var(--green-800); }
-.order-thumb svg { width: 30px; height: 30px; }
+.order-thumb { display: grid; place-items: center; width: 78px; height: 54px; border-radius: 12px; background: #e8f1ec; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-size: 1.9rem; line-height: 1; }
 .orders-page .order-main h2 { margin: 0 0 2px; font-size: 1rem; font-weight: 800; }
 .orders-page .order-main .order-link { color: var(--ink); }
 .orders-page .order-main .order-link:hover { color: var(--green-700); }
@@ -103,6 +102,7 @@ p.total { font-size: 1.25rem; text-align: right; margin-top: 18px; }
 .order-meta svg { width: 15px; height: 15px; flex-shrink: 0; color: var(--green-900); }
 .order-member { color: var(--muted); }
 .orders-page .total { margin: 0; color: var(--ink); font-size: 1rem; font-weight: 800; text-align: center; }
+.orders-page .order-detail-total { margin: 18px 14px 20px 0; color: var(--orange); font-size: 1.45rem; text-align: right; }
 
 /* Statuts (pastilles) */
 .orders-page .status { display: inline-flex; align-items: center; gap: 7px; justify-self: start; padding: 5px 14px 5px 8px; font-size: .85rem; font-weight: 800; }
@@ -117,6 +117,7 @@ p.total { font-size: 1.25rem; text-align: right; margin-top: 18px; }
 .orders-page .detail-btn { min-height: 36px; margin: 0; padding: 4px 14px; border-radius: 10px; font-size: .85rem; }
 .orders-page .detail-btn svg { width: 14px; height: 14px; stroke-width: 2.4; }
 .orders-page .back-btn { min-height: 38px; margin-top: 8px; padding: 6px 16px; border-color: #dfe6e2; border-radius: 10px; font-size: .85rem; }
+.orders-page .page-head .back-btn { flex-shrink: 0; margin-top: 0; }
 .orders-page .back-btn svg { width: 16px; height: 16px; stroke-width: 2.2; }
 .orders-empty { padding: 28px; text-align: center; color: var(--muted); background: #fff; border-radius: 14px; }
 
@@ -142,6 +143,8 @@ tbody tr:last-child td { border-bottom: 0; }
 .button-primary:hover { background: var(--orange-dark); border-color: var(--orange-dark); }
 .button-danger { color: #fff; background: var(--error); border-color: var(--error); }
 .button-danger:hover { background: var(--error-dark); border-color: var(--error-dark); }
+.button-outline-danger { color: var(--error); background: #fff; border-color: var(--error); }
+.button-outline-danger:hover { color: #fff; background: var(--error); border-color: var(--error); }
 .button:disabled { opacity: .5; cursor: not-allowed; }
 
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
@@ -171,6 +174,8 @@ select:focus, input:focus { border-color: var(--green-700); box-shadow: 0 0 0 3p
     .line { grid-template-columns: 1fr 100px; }
     .line .remove-line { grid-column: 1 / -1; justify-self: start; }
     .orders-page .order { grid-template-columns: auto 1fr; padding: 14px; }
+    .orders-page .page-head { flex-wrap: wrap; align-items: flex-start; }
+    .orders-page .page-head .back-btn { margin-left: auto; }
     .orders-page .status, .orders-page .total { grid-column: 2; justify-self: start; text-align: left; }
     .orders-page .detail-btn { grid-column: 1 / -1; justify-self: stretch; }
     .orders-filters .select, .date-range { flex: 1 1 100%; }
@@ -185,7 +190,8 @@ main.wide { max-width: 1120px; }
     flex-shrink: 0; width: 232px; height: 100vh; padding: 28px 14px 20px; color: #fff;
     background: linear-gradient(180deg, var(--green-800), var(--green-900));
 }
-.sidebar .brand { display: block; margin: 0 8px 28px; color: #fff; font-size: 1.7rem; font-weight: 800; line-height: 1.1; text-align: center; text-decoration: none; }
+.sidebar .brand { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0 8px 28px; color: #fff; font-size: 1.7rem; font-weight: 800; line-height: 1.1; text-align: center; text-decoration: none; }
+.sidebar .brand-icon { display: block; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-size: 3rem; line-height: 1; }
 .sidebar .brand::after { content: ""; display: block; width: 84px; height: 4px; margin: 10px auto 0; border-radius: 4px; background: var(--orange); }
 .side-nav { display: grid; gap: 6px; }
 .side-nav a, .side-nav button {
@@ -215,8 +221,14 @@ main.wide { max-width: 1120px; }
 .filters .search input { padding-left: 44px; }
 .filters input, .filters select { min-height: 50px; border-radius: 14px; }
 .filters .button { margin-top: 0; }
+.filters .catalogue-apply { color: #fff; background: var(--green-800); border-color: var(--green-800); }
+.filters .catalogue-apply:hover { background: var(--green-900); border-color: var(--green-900); }
 
 .book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+.catalogue-head { display: flex; align-items: center; gap: 20px; margin: 0 0 28px; }
+.catalogue-head h1 { margin: 0; font-size: 2.5rem; }
+.catalogue-head .page-sub { margin: 0; color: #273b54; font-size: 1.2rem; font-style: italic; }
+.catalogue-icon { flex: 0 0 auto; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-size: 4rem; line-height: 1; }
 .book-card {
     display: flex; flex-direction: column; align-items: center; padding: 18px 16px; text-align: center;
     background: #fff; border: 1px solid #eaefec; border-radius: 16px; box-shadow: 0 6px 22px rgba(10, 61, 36, .07);
@@ -237,6 +249,10 @@ main.wide { max-width: 1120px; }
 .book-price { margin: 10px 0 14px; color: var(--orange); font-size: 1.2rem; font-weight: 800; }
 .book-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: auto; }
 .book-actions .button { min-height: 40px; margin-top: 0; padding: 6px 14px; }
+.button-icon { width: 19px; height: 19px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.button-icon-info { fill: var(--green-800); stroke: none; }
+.button-icon-info path, .button-icon-info .info-dot { fill: #fff; }
+.button-icon-info path { stroke: #fff; stroke-width: 1.7; }
 
 .pagination { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 26px; }
 .pagination a, .pagination span {
@@ -266,13 +282,18 @@ textarea:focus { border-color: var(--green-700); box-shadow: 0 0 0 3px rgba(19, 
 @media (max-width: 800px) {
     .layout { flex-direction: column; }
     .sidebar { position: static; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 12px; width: 100%; height: auto; padding: 12px 14px; }
-    .sidebar .brand { margin: 0 8px 0 0; font-size: 1.3rem; }
+    .sidebar .brand { flex-direction: row; margin: 0 8px 0 0; font-size: 1.3rem; }
+    .sidebar .brand-icon { font-size: 1.8rem; }
     .sidebar .brand::after { display: none; }
     .side-nav { display: flex; flex-wrap: wrap; gap: 4px; }
     .side-nav a, .side-nav button { width: auto; min-height: 40px; padding: 8px 12px; }
     .side-sep, .side-user { display: none; }
     .book-detail { grid-template-columns: 1fr; }
     .book-detail .cover { margin: 0 auto; }
+    .catalogue-head { gap: 10px; }
+    .catalogue-head h1 { font-size: 1.8rem; }
+    .catalogue-head .page-sub { font-size: 1rem; }
+    .catalogue-icon { font-size: 2.6rem; }
 }
 
 /* ---------- Pages de connexion / inscription ---------- */
