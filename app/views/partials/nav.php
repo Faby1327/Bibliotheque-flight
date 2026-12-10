@@ -16,10 +16,17 @@ $navCurrent = static function (string $prefix) use ($navPath): string {
         <span>Librairie</span>
     </a>
     <nav class="side-nav" aria-label="Navigation principale">
+        <?php if ($role === 'admin'): ?>
+        <a href="/admin/dashboard"<?= $navCurrent('/admin/dashboard') ?>>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 15v3M13 10v8M18 5v13"/></svg>
+            Tableau de bord
+        </a>
+        <?php else: ?>
         <a href="/"<?= $navCurrent('/') ?>>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg>
             Accueil
         </a>
+        <?php endif; ?>
         <a href="/livres"<?= $navCurrent('/livres') ?>>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h5c1.7 0 3 .8 3 2.2V20c0-1.4-1.3-2.2-3-2.2H4z"/><path d="M20 5h-5c-1.7 0-3 .8-3 2.2V20c0-1.4 1.3-2.2 3-2.2h5z"/><path d="M4 3h5c1.7 0 3 .8 3 2.2M20 3h-5c-1.7 0-3 .8-3 2.2"/></svg>
             Catalogue
