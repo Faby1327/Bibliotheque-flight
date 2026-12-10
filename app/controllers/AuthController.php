@@ -41,7 +41,7 @@ class AuthController
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $this->fail(
                 '/connexion',
-                null,
+                'Saisissez une adresse e-mail valide.',
                 ['email' => 'Saisissez une adresse e-mail valide.'],
                 ['email' => $email]
             );
@@ -60,7 +60,7 @@ class AuthController
         ) {
             $this->fail(
                 '/connexion',
-                null,
+                'Adresse e-mail ou mot de passe incorrect.',
                 ['password' => 'Adresse e-mail ou mot de passe incorrect.'],
                 ['email' => $email]
             );

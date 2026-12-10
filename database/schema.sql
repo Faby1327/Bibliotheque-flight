@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS livres (
     description TEXT,
     prix INTEGER NOT NULL DEFAULT 0 CHECK (prix >= 0),
     couverture_base64 TEXT,
+    couverture TEXT,
     categorie_id INTEGER NOT NULL,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (categorie_id) REFERENCES categories(id) ON DELETE RESTRICT

@@ -29,7 +29,7 @@ class Livre
         $sortDirection = strtolower($direction) === 'desc' ? 'DESC' : 'ASC';
 
         $statement = $this->connection->prepare(
-            'SELECT livres.id, livres.titre, livres.auteur, livres.description, livres.prix,
+            'SELECT livres.id, livres.titre, livres.auteur, livres.description, livres.prix, livres.couverture,
                     categories.nom AS categorie
              FROM livres
              INNER JOIN categories ON categories.id = livres.categorie_id
@@ -50,7 +50,7 @@ class Livre
     public function getById(int $id): ?array
     {
         $statement = $this->connection->prepare(
-            'SELECT livres.id, livres.titre, livres.auteur, livres.description, livres.prix,
+            'SELECT livres.id, livres.titre, livres.auteur, livres.description, livres.prix, livres.couverture,
                     livres.categorie_id, categories.nom AS categorie
              FROM livres
              INNER JOIN categories ON categories.id = livres.categorie_id
@@ -109,8 +109,8 @@ class Livre
     public function create(array $data): int
     {
         $statement = $this->connection->prepare(
-            'INSERT INTO livres (titre, auteur, description, categorie_id, prix)
-             VALUES (:titre, :auteur, :description, :categorie_id, :prix)'
+            'INSERT INTO livres (titre, auteur, description, categorie_id, prix, couverture)
+             VALUES (:titre, :auteur, :description, :categorie_id, :prix, :couverture)'
         );
         $statement->execute([
             'titre' => $data['titre'],
@@ -118,6 +118,7 @@ class Livre
             'description' => $data['description'] !== '' ? $data['description'] : null,
             'categorie_id' => $data['categorie_id'],
             'prix' => $data['prix'],
+            'couverture' => $data['couverture'] ?? null,
         ]);
 
         return (int) $this->connection->lastInsertId();
@@ -128,7 +129,7 @@ class Livre
         $statement = $this->connection->prepare(
             'UPDATE livres
              SET titre = :titre, auteur = :auteur, description = :description,
-                 categorie_id = :categorie_id, prix = :prix
+                 categorie_id = :categorie_id, prix = :prix, couverture = :couverture
              WHERE id = :id'
         );
 
@@ -139,6 +140,7 @@ class Livre
             'description' => $data['description'] !== '' ? $data['description'] : null,
             'categorie_id' => $data['categorie_id'],
             'prix' => $data['prix'],
+            'couverture' => $data['couverture'] ?? null,
         ]);
     }
 
