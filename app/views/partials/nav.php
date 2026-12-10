@@ -44,15 +44,7 @@ $navCurrent = static function (string $prefix) use ($navPath): string {
 
         <div class="side-sep" role="separator"></div>
 
-        <?php if ($authUser): ?>
-            <form method="post" action="/deconnexion">
-                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
-                <button type="submit">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H6a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h3"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
-                    Déconnexion
-                </button>
-            </form>
-        <?php else: ?>
+        <?php if (!$authUser): ?>
             <a href="/connexion"<?= $navCurrent('/connexion') ?>>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h3a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-3"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg>
                 Se connecter
@@ -71,3 +63,13 @@ $navCurrent = static function (string $prefix) use ($navPath): string {
         </div>
     <?php endif; ?>
 </aside>
+
+<?php if ($authUser): ?>
+    <form class="top-logout" method="post" action="/deconnexion">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+        <button class="button button-secondary" type="submit">
+            <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H6a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h3"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+            Se déconnecter
+        </button>
+    </form>
+<?php endif; ?>
