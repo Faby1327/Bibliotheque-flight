@@ -159,6 +159,21 @@ class CommandeController
         $this->decideDraft((int) $id, 'rejected');
     }
 
+    public function deliverValidated(string $id): void
+    {
+        if (!AccessControl::requireAdmin()) {
+            return;
+        }
+
+        $orderId = (int) $id;
+        $delivered = $this->commande->deliverValidated($orderId);
+        $_SESSION['message'] = $delivered
+            ? 'La commande a été marquée comme livrée.'
+            : 'Cette commande est introuvable ou n’est pas validée.';
+
+        Flight::redirect('/admin/commandes/' . $orderId);
+    }
+
     private function decideDraft(int $orderId, string $status): void
     {
         if (!AccessControl::requireAdmin()) {

@@ -97,6 +97,13 @@
                         <button class="button button-primary" type="submit">Retirer ma demande</button>
                     </form>
                 </div>
+            <?php elseif ($commande['statut'] === 'validated' && $isAdmin): ?>
+                <div class="actions">
+                    <form method="post" action="/admin/commandes/<?= (int) $commande['id'] ?>/livrer"
+                          onsubmit="return confirm('Marquer cette commande comme livrée ?')">
+                        <button class="button button-primary" type="submit">Livrer la commande</button>
+                    </form>
+                </div>
             <?php endif; ?>
         <?php endif; ?>
 

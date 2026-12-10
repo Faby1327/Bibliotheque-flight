@@ -109,6 +109,18 @@ class Commande
         return $statement->rowCount() === 1;
     }
 
+    public function deliverValidated(int $orderId): bool
+    {
+        $statement = $this->connection->prepare(
+            "UPDATE commandes
+             SET statut = 'delivered'
+             WHERE id = :id AND statut = 'validated'"
+        );
+        $statement->execute(['id' => $orderId]);
+
+        return $statement->rowCount() === 1;
+    }
+
     private function loadLines(array $commande, int $orderId): array
     {
         $linesStatement = $this->connection->prepare(

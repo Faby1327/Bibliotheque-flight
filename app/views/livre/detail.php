@@ -11,6 +11,14 @@
     <?php require __DIR__ . '/../partials/nav.php'; ?>
     <div class="content">
     <main>
+        <header class="book-detail-head">
+            <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
+            <a class="button button-secondary back-btn" href="/livres">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+                Retour au catalogue
+            </a>
+        </header>
+
         <?php if (!empty($message)): ?>
             <p class="message" role="status"><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></p>
         <?php endif; ?>
@@ -19,13 +27,21 @@
         <?php endif; ?>
 
         <?php if ($livre === null): ?>
-            <h1>Livre introuvable</h1>
             <p>Ce livre n'existe pas dans le catalogue.</p>
         <?php else: ?>
-            <h1><?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?></h1>
+            <?php
+            $coverName = $livre['couverture'] ?? null;
+            $coverImage = is_string($coverName) && preg_match('/\A[a-zA-Z0-9._-]+\.(?:jpe?g|png|webp)\z/i', $coverName)
+                ? '/images/livres/' . rawurlencode($coverName)
+                : null;
+            ?>
             <section class="panel book-detail">
-                <div class="cover cover-<?= (int) $livre['id'] % 5 ?>" aria-hidden="true">
-                    <?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?>
+                <div class="cover cover-<?= (int) $livre['id'] % 5 ?>"<?= $coverImage !== null ? '' : ' aria-hidden="true"' ?>>
+                    <?php if ($coverImage !== null): ?>
+                        <img src="<?= htmlspecialchars($coverImage, ENT_QUOTES, 'UTF-8') ?>" alt="Couverture de <?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?>">
+                    <?php else: ?>
+                        <?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?>
+                    <?php endif; ?>
                 </div>
                 <div>
                     <dl>
@@ -59,7 +75,6 @@
                 </div>
             </section>
         <?php endif; ?>
-        <a class="button button-secondary" href="/livres">Retour au catalogue</a>
     </main>
     </div>
 </div>

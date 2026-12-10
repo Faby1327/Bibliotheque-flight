@@ -25,6 +25,7 @@ Flight::route('GET /admin/commandes', [$commandeController, 'adminIndex']);
 Flight::route('GET /admin/commandes/@id:[0-9]+', [$commandeController, 'adminDetail']);
 Flight::route('POST /admin/commandes/@id:[0-9]+/valider', [$commandeController, 'validateDraft']);
 Flight::route('POST /admin/commandes/@id:[0-9]+/refuser', [$commandeController, 'rejectDraft']);
+Flight::route('POST /admin/commandes/@id:[0-9]+/livrer', [$commandeController, 'deliverValidated']);
 Flight::route('GET /connexion', [$authController, 'loginForm']);
 Flight::route('POST /connexion', [$authController, 'login']);
 Flight::route('GET /inscription', [$authController, 'registerForm']);

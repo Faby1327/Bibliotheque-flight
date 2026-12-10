@@ -24,7 +24,7 @@
             <p class="error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
         <?php endif; ?>
 
-        <form class="filters" method="get" action="/livres">
+        <form class="filters catalogue-filters" method="get" action="/livres">
             <label class="search">
                 <span class="sr-only">Recherche</span>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -57,34 +57,48 @@
                     <option value="desc" <?= $direction === 'desc' ? 'selected' : '' ?>>Décroissant</option>
                 </select>
             </label>
-            <button class="button button-primary catalogue-apply" type="submit">Appliquer</button>
-            <a class="button button-secondary" href="/livres">Réinitialiser</a>
+            <div class="filter-actions">
+                <button class="button button-primary catalogue-apply" type="submit">Appliquer</button>
+                <a class="button button-secondary" href="/livres">Réinitialiser</a>
+            </div>
         </form>
 
         <div class="toolbar">
             <span><?= (int) $nombrePages ?> page<?= $nombrePages > 1 ? 's' : '' ?></span>
             <?php if (($_SESSION['auth_user']['role'] ?? null) === 'admin'): ?>
-                <a class="button button-primary" href="/livres/nouveau">Ajouter un livre</a>
+                <a class="button button-primary" href="/livres/nouveau">
+                    <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+                    Ajouter un livre
+                </a>
             <?php endif; ?>
         </div>
 
         <?php if ($livres === []): ?>
             <p>Aucun livre ne correspond à ces critères.</p>
         <?php else: ?>
-            <div class="book-grid">
+            <div class="book-grid" style="--book-columns: <?= (int) $bookColumns ?>;">
                 <?php foreach ($livres as $livre): ?>
+                    <?php
+                    $coverName = $livre['couverture'] ?? null;
+                    $coverImage = is_string($coverName) && preg_match('/\A[a-zA-Z0-9._-]+\.(?:jpe?g|png|webp)\z/i', $coverName)
+                        ? '/images/livres/' . rawurlencode($coverName)
+                        : null;
+                    ?>
                     <article class="book-card">
-                        <div class="cover cover-<?= (int) $livre['id'] % 5 ?>" aria-hidden="true">
-                            <?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?>
+                        <div class="cover cover-<?= (int) $livre['id'] % 5 ?>"<?= $coverImage !== null ? '' : ' aria-hidden="true"' ?>>
+                            <?php if ($coverImage !== null): ?>
+                                <img src="<?= htmlspecialchars($coverImage, ENT_QUOTES, 'UTF-8') ?>" alt="Couverture de <?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?>">
+                            <?php else: ?>
+                                <?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?>
+                            <?php endif; ?>
                         </div>
-                        <h2 class="book-title"><?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?></h2>
+                        <h2 class="book-title">
+                            <a class="book-card-link" href="/livres/<?= (int) $livre['id'] ?>"><?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?></a>
+                        </h2>
                         <p class="book-author"><?= htmlspecialchars($livre['auteur'], ENT_QUOTES, 'UTF-8') ?></p>
                         <span class="book-cat"><?= htmlspecialchars($livre['categorie'], ENT_QUOTES, 'UTF-8') ?></span>
                         <p class="book-price"><?= number_format((int) $livre['prix'], 0, ',', ' ') ?> Ar</p>
                         <div class="book-actions">
-                            <a class="button button-secondary" href="/livres/<?= (int) $livre['id'] ?>">
-                                <svg class="button-icon button-icon-info" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 10.5v6"/><circle class="info-dot" cx="12" cy="7.2" r="1"/></svg>Détails
-                            </a>
                             <?php if (($_SESSION['auth_user']['role'] ?? null) === 'membre'): ?>
                                 <a class="button button-primary" href="/commandes/nouvelle?livre_id=<?= (int) $livre['id'] ?>">
                                     <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h2.5l2.8 12.1a1.5 1.5 0 0 0 1.5 1.1h8.8a1.5 1.5 0 0 0 1.5-1.2L21 8H5"/></svg>Commander

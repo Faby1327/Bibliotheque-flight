@@ -10,8 +10,17 @@
 <div class="layout">
     <?php require __DIR__ . '/../partials/nav.php'; ?>
     <div class="content">
-    <main>
-        <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
+    <main class="form-page">
+        <header class="form-head">
+            <span class="form-head-icon" aria-hidden="true">📚</span>
+            <div>
+                <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
+                <p class="page-sub"><?= $livre === null
+                    ? 'Renseignez les informations du livre à ajouter à votre collection.'
+                    : 'Modifiez les informations de ce livre.' ?></p>
+            </div>
+        </header>
+
         <?php if (!empty($error)): ?>
             <p class="error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
         <?php endif; ?>
@@ -23,63 +32,127 @@
         $confirmation = $livre === null
             ? 'Confirmer l’ajout de ce livre ?'
             : 'Confirmer la modification de ce livre ?';
+        $coverName = $livre['couverture'] ?? null;
+        $coverUrl = is_string($coverName) && preg_match('/\A[a-zA-Z0-9._-]+\.(?:jpe?g|png|webp)\z/i', $coverName)
+            ? '/images/livres/' . rawurlencode($coverName)
+            : null;
         ?>
 
-        <form class="panel form-card" method="post" action="<?= $action ?>"
+        <form class="panel book-form" method="post" enctype="multipart/form-data" action="<?= $action ?>"
               onsubmit="return confirm('<?= htmlspecialchars($confirmation, ENT_QUOTES, 'UTF-8') ?>');">
-            <label>
-                Titre
-                <input type="text" name="titre" value="<?= htmlspecialchars($old['titre'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required>
-                <?php if (!empty($errors['titre'])): ?>
-                    <span class="field-error" role="alert"><?= htmlspecialchars($errors['titre'], ENT_QUOTES, 'UTF-8') ?></span>
-                <?php endif; ?>
-            </label>
 
-            <label>
-                Auteur
-                <input type="text" name="auteur" value="<?= htmlspecialchars($old['auteur'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required>
-                <?php if (!empty($errors['auteur'])): ?>
-                    <span class="field-error" role="alert"><?= htmlspecialchars($errors['auteur'], ENT_QUOTES, 'UTF-8') ?></span>
-                <?php endif; ?>
-            </label>
+            <div class="form-row">
+                <span class="form-icon" aria-hidden="true">📖</span>
+                <label>
+                    Titre
+                    <input type="text" name="titre" placeholder="Entrez le titre du livre..."
+                           value="<?= htmlspecialchars($old['titre'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required>
+                    <?php if (!empty($errors['titre'])): ?>
+                        <span class="field-error" role="alert"><?= htmlspecialchars($errors['titre'], ENT_QUOTES, 'UTF-8') ?></span>
+                    <?php endif; ?>
+                </label>
+            </div>
 
-            <label>
-                Prix (Ar)
-                <input type="number" name="prix" min="0" step="1"
-                       value="<?= htmlspecialchars((string) ($old['prix'] ?? '0'), ENT_QUOTES, 'UTF-8') ?>" required>
-                <?php if (!empty($errors['prix'])): ?>
-                    <span class="field-error" role="alert"><?= htmlspecialchars($errors['prix'], ENT_QUOTES, 'UTF-8') ?></span>
-                <?php endif; ?>
-            </label>
+            <div class="form-row">
+                <span class="form-icon" aria-hidden="true">👤</span>
+                <label>
+                    Auteur
+                    <input type="text" name="auteur" placeholder="Entrez le nom de l'auteur..."
+                           value="<?= htmlspecialchars($old['auteur'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required>
+                    <?php if (!empty($errors['auteur'])): ?>
+                        <span class="field-error" role="alert"><?= htmlspecialchars($errors['auteur'], ENT_QUOTES, 'UTF-8') ?></span>
+                    <?php endif; ?>
+                </label>
+            </div>
 
-            <label>
-                Catégorie
-                <select name="categorie_id" required>
-                    <option value="">Choisir une catégorie</option>
-                    <?php foreach ($categories as $categorie): ?>
-                        <option value="<?= (int) $categorie['id'] ?>"
-                                <?= (int) ($old['categorie_id'] ?? 0) === (int) $categorie['id'] ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($categorie['nom'], ENT_QUOTES, 'UTF-8') ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-                <?php if (!empty($errors['categorie_id'])): ?>
-                    <span class="field-error" role="alert"><?= htmlspecialchars($errors['categorie_id'], ENT_QUOTES, 'UTF-8') ?></span>
-                <?php endif; ?>
-            </label>
+            <div class="form-row">
+                <span class="form-icon" aria-hidden="true">🏷️</span>
+                <label>
+                    Prix (Ar)
+                    <input type="number" name="prix" min="0" step="1"
+                           value="<?= htmlspecialchars((string) ($old['prix'] ?? '0'), ENT_QUOTES, 'UTF-8') ?>" required>
+                    <?php if (!empty($errors['prix'])): ?>
+                        <span class="field-error" role="alert"><?= htmlspecialchars($errors['prix'], ENT_QUOTES, 'UTF-8') ?></span>
+                    <?php endif; ?>
+                </label>
+            </div>
 
-            <label>
-                Description
-                <textarea name="description"><?= htmlspecialchars($old['description'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
-            </label>
+            <div class="form-row">
+                <span class="form-icon" aria-hidden="true">📁</span>
+                <label>
+                    Catégorie
+                    <select name="categorie_id" required>
+                        <option value="">Choisir une catégorie</option>
+                        <?php foreach ($categories as $categorie): ?>
+                            <option value="<?= (int) $categorie['id'] ?>"
+                                    <?= (int) ($old['categorie_id'] ?? 0) === (int) $categorie['id'] ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($categorie['nom'], ENT_QUOTES, 'UTF-8') ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                    <?php if (!empty($errors['categorie_id'])): ?>
+                        <span class="field-error" role="alert"><?= htmlspecialchars($errors['categorie_id'], ENT_QUOTES, 'UTF-8') ?></span>
+                    <?php endif; ?>
+                </label>
+            </div>
+
+            <div class="form-row">
+                <span class="form-icon" aria-hidden="true">📄</span>
+                <label>
+                    Description
+                    <textarea name="description" placeholder="Décrivez brièvement le livre..."><?= htmlspecialchars($old['description'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
+                </label>
+            </div>
+
+            <div class="form-row">
+                <span class="form-icon" aria-hidden="true">📷</span>
+                <label>
+                    Photo de couverture (facultatif)
+                    <input id="cover-file" type="file" name="couverture" accept="image/jpeg,image/png,image/webp">
+                    <span class="field-hint">JPG, PNG ou WebP, 5 Mo maximum.</span>
+                    <?php if (!empty($errors['couverture'])): ?>
+                        <span class="field-error" role="alert"><?= htmlspecialchars($errors['couverture'], ENT_QUOTES, 'UTF-8') ?></span>
+                    <?php endif; ?>
+                    <img
+                        id="cover-preview"
+                        class="cover-preview"
+                        src="<?= $coverUrl === null ? '' : htmlspecialchars($coverUrl, ENT_QUOTES, 'UTF-8') ?>"
+                        alt="Aperçu de la couverture<?= $coverName ? ' de ' . htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') : '' ?>"
+                        <?= $coverUrl === null ? 'hidden' : '' ?>
+                    >
+                </label>
+            </div>
 
             <div class="actions">
-                <button class="button button-primary" type="submit"><?= $livre === null ? 'Ajouter' : 'Modifier' ?></button>
-                <a class="button button-secondary" href="/livres">Annuler</a>
+                <button class="button button-primary" type="submit">
+                    <?php if ($livre === null): ?>
+                        <svg class=" form-submit-add" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+                    <?php else: ?>
+                        <svg class=" form-submit-edit" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m14 5 5 5M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z"/></svg>
+                    <?php endif; ?>
+                    <?= $livre === null ? 'Ajouter' : 'Modifier' ?>
+                </button>
+                <a class="button button-secondary" href="/livres">
+                    Annuler
+                </a>
             </div>
         </form>
     </main>
     </div>
 </div>
+<script>
+    const coverInput = document.getElementById('cover-file');
+    const coverPreview = document.getElementById('cover-preview');
+    if (coverInput && coverPreview) {
+        coverInput.addEventListener('change', function () {
+            const file = this.files && this.files[0];
+            if (file && file.type.startsWith('image/')) {
+                coverPreview.src = URL.createObjectURL(file);
+                coverPreview.hidden = false;
+                coverPreview.alt = 'Aperçu de la photo sélectionnée';
+            }
+        });
+    }
+</script>
 </body>
 </html>
