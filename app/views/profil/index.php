@@ -67,6 +67,61 @@
                     </div>
                 </form>
             </section>
+
+            <section class="panel">
+                <h2>Changer le mot de passe</h2>
+                <?php if ($passwordMessage !== null): ?>
+                    <p class="message" role="status"><?= htmlspecialchars($passwordMessage, ENT_QUOTES, 'UTF-8') ?></p>
+                <?php endif; ?>
+                <?php if ($passwordError !== null): ?>
+                    <p class="error" role="alert"><?= htmlspecialchars($passwordError, ENT_QUOTES, 'UTF-8') ?></p>
+                <?php endif; ?>
+
+                <form class="form-card" method="post" action="/profil/mot-de-passe">
+                    <input type="hidden" name="csrf_token"
+                           value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+
+                    <label for="current_password">Ancien mot de passe
+                        <input id="current_password" name="current_password" type="password"
+                               autocomplete="current-password"
+                               aria-invalid="<?= isset($passwordErrors['current_password']) ? 'true' : 'false' ?>"
+                               <?= isset($passwordErrors['current_password']) ? 'aria-describedby="current-password-error"' : '' ?> required>
+                        <?php if (isset($passwordErrors['current_password'])): ?>
+                            <span class="field-error" id="current-password-error" role="alert">
+                                <?= htmlspecialchars($passwordErrors['current_password'], ENT_QUOTES, 'UTF-8') ?>
+                            </span>
+                        <?php endif; ?>
+                    </label>
+
+                    <label for="new_password">Nouveau mot de passe
+                        <input id="new_password" name="new_password" type="password"
+                               autocomplete="new-password" minlength="8" required
+                               aria-invalid="<?= isset($passwordErrors['new_password']) ? 'true' : 'false' ?>"
+                               <?= isset($passwordErrors['new_password']) ? 'aria-describedby="new-password-error"' : '' ?>>
+                        <?php if (isset($passwordErrors['new_password'])): ?>
+                            <span class="field-error" id="new-password-error" role="alert">
+                                <?= htmlspecialchars($passwordErrors['new_password'], ENT_QUOTES, 'UTF-8') ?>
+                            </span>
+                        <?php endif; ?>
+                    </label>
+
+                    <label for="password_confirmation">Confirmer le nouveau mot de passe
+                        <input id="password_confirmation" name="password_confirmation" type="password"
+                               autocomplete="new-password" minlength="8" required
+                               aria-invalid="<?= isset($passwordErrors['password_confirmation']) ? 'true' : 'false' ?>"
+                               <?= isset($passwordErrors['password_confirmation']) ? 'aria-describedby="password-confirmation-error"' : '' ?>>
+                        <?php if (isset($passwordErrors['password_confirmation'])): ?>
+                            <span class="field-error" id="password-confirmation-error" role="alert">
+                                <?= htmlspecialchars($passwordErrors['password_confirmation'], ENT_QUOTES, 'UTF-8') ?>
+                            </span>
+                        <?php endif; ?>
+                    </label>
+
+                    <div class="actions">
+                        <button class="button button-primary" type="submit">Modifier le mot de passe</button>
+                    </div>
+                </form>
+            </section>
         </main>
     </div>
 </div>

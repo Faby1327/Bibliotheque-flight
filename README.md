@@ -57,7 +57,8 @@ Les nouveaux comptes créés par inscription ont le rôle `membre`. L'administra
 peut gérer les livres. Ces identifiants sont destinés au développement local :
 changez le mot de passe avant tout déploiement.
 Les utilisateurs connectés peuvent consulter leur profil et modifier leur nom
-ou leur adresse e-mail depuis **Mon profil**.
+ou leur adresse e-mail depuis **Mon profil**. Le changement de mot de passe
+demande l'ancien mot de passe et la confirmation du nouveau.
 
 ## Commandes
 

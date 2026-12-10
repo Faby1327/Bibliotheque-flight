@@ -82,4 +82,29 @@ class Utilisateur
 
         return $statement->rowCount() > 0 || $this->getById($userId) !== null;
     }
+
+    public function getPasswordHash(int $userId): ?string
+    {
+        $statement = $this->connection->prepare(
+            'SELECT password_hash FROM utilisateurs WHERE id = :id'
+        );
+        $statement->execute(['id' => $userId]);
+        $hash = $statement->fetchColumn();
+
+        return is_string($hash) ? $hash : null;
+    }
+
+    public function updatePasswordHash(int $userId, string $passwordHash): bool
+    {
+        $statement = $this->connection->prepare(
+            'UPDATE utilisateurs SET password_hash = :password_hash WHERE id = :id'
+        );
+        $statement->execute([
+            'password_hash' => $passwordHash,
+            'id' => $userId,
+        ]);
+
+        return $statement->rowCount() > 0;
+    }
+
 }

@@ -168,7 +168,10 @@ class AuthController
             $this->takeFlashArray('profile_errors'),
             $this->takeFlashArray('profile_old'),
             $this->takeFlash('profile_error'),
-            $this->takeFlash('profile_message')
+            $this->takeFlash('profile_message'),
+            $this->takeFlashArray('password_errors'),
+            $this->takeFlash('password_error'),
+            $this->takeFlash('password_message')
         );
     }
 
@@ -235,6 +238,70 @@ class AuthController
         Flight::redirect('/profil');
     }
 
+    public function updatePassword(): void
+    {
+        if (!AccessControl::requireAuthenticated()) {
+            return;
+        }
+
+        if (!$this->validCsrfToken()) {
+            $_SESSION['password_error'] = 'Le formulaire a expiré. Rechargez la page puis réessayez.';
+            Flight::redirect('/profil');
+            return;
+        }
+
+        $request = Flight::request()->data;
+        $currentPassword = is_string($request->current_password ?? null)
+            ? $request->current_password
+            : '';
+        $newPassword = is_string($request->new_password ?? null)
+            ? $request->new_password
+            : '';
+        $confirmation = is_string($request->password_confirmation ?? null)
+            ? $request->password_confirmation
+            : '';
+        $userId = (int) $_SESSION['auth_user']['id'];
+        $errors = [];
+
+        $passwordHash = $this->utilisateur->getPasswordHash($userId);
+        if (
+            $currentPassword === ''
+            || $passwordHash === null
+            || !password_verify($currentPassword, $passwordHash)
+        ) {
+            $errors['current_password'] = 'L’ancien mot de passe est incorrect.';
+        }
+        if (strlen($newPassword) < 8) {
+            $errors['new_password'] = 'Le nouveau mot de passe doit contenir au moins 8 caractères.';
+        }
+        if (
+            $confirmation === ''
+            || !hash_equals($newPassword, $confirmation)
+        ) {
+            $errors['password_confirmation'] = 'Les nouveaux mots de passe ne correspondent pas.';
+        }
+
+        if ($errors !== []) {
+            $_SESSION['password_errors'] = $errors;
+            Flight::redirect('/profil');
+            return;
+        }
+
+        $updated = $this->utilisateur->updatePasswordHash(
+            $userId,
+            password_hash($newPassword, PASSWORD_DEFAULT)
+        );
+        if (!$updated) {
+            $_SESSION['password_error'] = 'Impossible de modifier le mot de passe. Réessayez.';
+            Flight::redirect('/profil');
+            return;
+        }
+
+        session_regenerate_id(true);
+        $_SESSION['password_message'] = 'Votre mot de passe a été modifié.';
+        Flight::redirect('/profil');
+    }
+
     public function logout(): void
     {
         if (!$this->validCsrfToken()) {
@@ -264,7 +331,10 @@ class AuthController
         array $errors,
         array $old,
         ?string $error,
-        ?string $message
+        ?string $message,
+        array $passwordErrors,
+        ?string $passwordError,
+        ?string $passwordMessage
     ): void {
         Flight::render('profil/index', [
             'title' => 'Mon profil',
@@ -274,6 +344,9 @@ class AuthController
             'errors' => $errors,
             'error' => $error,
             'message' => $message,
+            'passwordErrors' => $passwordErrors,
+            'passwordError' => $passwordError,
+            'passwordMessage' => $passwordMessage,
             'csrfToken' => $this->csrfToken(),
         ]);
     }
