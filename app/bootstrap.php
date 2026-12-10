@@ -12,6 +12,7 @@ require_once __DIR__ . '/controllers/HomeController.php';
 require_once __DIR__ . '/models/Livre.php';
 require_once __DIR__ . '/models/Utilisateur.php';
 require_once __DIR__ . '/models/Commande.php';
+require_once __DIR__ . '/models/Dashboard.php';
 require_once __DIR__ . '/controllers/LivresController.php';
 require_once __DIR__ . '/controllers/CommandeController.php';
 require_once __DIR__ . '/controllers/AuthController.php';

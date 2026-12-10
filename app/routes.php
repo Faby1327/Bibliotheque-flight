@@ -7,6 +7,7 @@ $commandeController = $controllers['commandeCtrl'] ?? new CommandeController(new
 $authController = $controllers['authCtrl'] ?? new AuthController(new Utilisateur());
 
 Flight::route('GET /', [$homeController, 'index']);
+Flight::route('GET /admin/dashboard', [$homeController, 'adminDashboard']);
 Flight::route('GET /livres', [$livresController, 'index']);
 Flight::route('GET /livres/nouveau', [$livresController, 'createForm']);
 Flight::route('GET /livres/@id:[0-9]+', [$livresController, 'detail']);
