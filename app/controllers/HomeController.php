@@ -28,17 +28,6 @@ class HomeController
         ]);
     }
 
-    public function index(): void
-    {
-        if (!AccessControl::requireAuthenticated()) {
-            return;
-        }
-
-        Flight::render('home/index', [
-            'title' => 'Librairie',
-        ]);
-    }
-
     private function validDate(mixed $value): ?string
     {
         if (!is_string($value)) {

@@ -4,14 +4,11 @@ $authUser = $_SESSION['auth_user'] ?? null;
 $role = $authUser['role'] ?? null;
 $navPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $navCurrent = static function (string $prefix) use ($navPath): string {
-    $active = $prefix === '/'
-        ? $navPath === '/'
-        : strncmp($navPath, $prefix, strlen($prefix)) === 0;
-    return $active ? ' aria-current="page"' : '';
+    return strncmp($navPath, $prefix, strlen($prefix)) === 0 ? ' aria-current="page"' : '';
 };
 ?>
 <aside class="sidebar">
-    <a class="brand" href="/">
+    <a class="brand" href="/livres">
         <span class="brand-icon" aria-hidden="true">📖</span>
         <span>Librairie</span>
     </a>
@@ -20,11 +17,6 @@ $navCurrent = static function (string $prefix) use ($navPath): string {
         <a href="/admin/dashboard"<?= $navCurrent('/admin/dashboard') ?>>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 15v3M13 10v8M18 5v13"/></svg>
             Tableau de bord
-        </a>
-        <?php else: ?>
-        <a href="/"<?= $navCurrent('/') ?>>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg>
-            Accueil
         </a>
         <?php endif; ?>
         <a href="/livres"<?= $navCurrent('/livres') ?>>
@@ -43,17 +35,16 @@ $navCurrent = static function (string $prefix) use ($navPath): string {
             </a>
         <?php endif; ?>
 
+        <?php if ($authUser): ?>
+            <a href="/profil"<?= $navCurrent('/profil') ?>>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+                Mon profil
+            </a>
+        <?php endif; ?>
+
         <div class="side-sep" role="separator"></div>
 
-        <?php if ($authUser): ?>
-            <form method="post" action="/deconnexion">
-                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
-                <button type="submit">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H6a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h3"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
-                    Déconnexion
-                </button>
-            </form>
-        <?php else: ?>
+        <?php if (!$authUser): ?>
             <a href="/connexion"<?= $navCurrent('/connexion') ?>>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h3a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-3"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg>
                 Se connecter
@@ -72,3 +63,13 @@ $navCurrent = static function (string $prefix) use ($navPath): string {
         </div>
     <?php endif; ?>
 </aside>
+
+<?php if ($authUser): ?>
+    <form class="top-logout" method="post" action="/deconnexion">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+        <button class="button button-secondary" type="submit">
+            <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H6a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h3"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+            Se déconnecter
+        </button>
+    </form>
+<?php endif; ?>

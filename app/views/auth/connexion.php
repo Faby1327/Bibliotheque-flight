@@ -54,7 +54,7 @@
 
             <nav class="auth-links">
                 <a href="/inscription">Créer un compte</a>
-                <a href="/">Retour à l’accueil</a>
+                <a href="/livres">Retour au catalogue</a>
             </nav>
         </section>
     </main>
