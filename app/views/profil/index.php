@@ -60,10 +60,19 @@
                             </span>
                         <?php endif; ?>
                     </label>
+                    <?php if ($pendingEmail !== null): ?>
+                        <div class="email-verification-pending">
+                            <p>Adresse en attente de vérification : <strong><?= htmlspecialchars($pendingEmail, ENT_QUOTES, 'UTF-8') ?></strong>. L’adresse actuelle reste active jusqu’à confirmation.</p>
+                            <form method="post" action="/verification-email/renvoyer">
+                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                                <input type="hidden" name="email" value="<?= htmlspecialchars($pendingEmail, ENT_QUOTES, 'UTF-8') ?>">
+                                <button class="button button-secondary" type="submit">Renvoyer le lien de vérification</button>
+                            </form>
+                        </div>
+                    <?php endif; ?>
 
                     <div class="actions">
                         <button class="button button-primary" type="submit">Enregistrer les modifications</button>
-                        <a class="button button-secondary" href="/livres">Retour au catalogue</a>
                     </div>
                 </form>
             </section>

@@ -23,6 +23,7 @@ class AuthController
             'message' => $this->takeFlash('auth_message'),
             'errors' => $this->takeFlashArray('auth_field_errors'),
             'old' => $this->takeFlashArray('auth_old'),
+            'verificationEmail' => $this->takeFlash('verification_email'),
         ]);
     }
 
@@ -81,6 +82,13 @@ class AuthController
             return;
         }
 
+        if ($utilisateur['email_verified_at'] === null) {
+            $_SESSION['auth_message'] = 'Cette adresse e-mail n’est pas encore vérifiée. Le lien a été envoyé au fichier de courrier simulé; vous pouvez le renvoyer ci-dessous.';
+            $_SESSION['verification_email'] = $email;
+            Flight::redirect('/connexion');
+            return;
+        }
+
         session_regenerate_id(true);
         $_SESSION['auth_user'] = [
             'id' => (int) $utilisateur['id'],
@@ -89,6 +97,84 @@ class AuthController
             'role' => $utilisateur['role'],
         ];
         Flight::redirect('/livres');
+    }
+
+    public function resendEmailVerification(): void
+    {
+        $genericMessage = 'Si cette adresse attend une vérification, un nouveau lien a été écrit dans le fichier de courrier simulé.';
+        $email = Flight::request()->data->email;
+        $email = is_string($email) ? strtolower(trim($email)) : '';
+
+        if ($this->validCsrfToken() && filter_var($email, FILTER_VALIDATE_EMAIL) && strlen($email) <= 254) {
+            $allowed = $this->utilisateur->registerEmailVerificationRequest(hash('sha256', $email));
+            if ($allowed) {
+                $verification = $this->utilisateur->getEmailVerificationRequest($email);
+                if ($verification !== null) {
+                    $this->issueEmailVerificationLink(
+                        (int) $verification['user_id'],
+                        (string) $verification['target_email']
+                    );
+                }
+            }
+        }
+
+        if ($this->isAuthenticated()) {
+            $_SESSION['profile_message'] = $genericMessage;
+            Flight::redirect('/profil');
+        } else {
+            $_SESSION['auth_message'] = $genericMessage;
+            $_SESSION['verification_email'] = $email;
+            Flight::redirect('/connexion');
+        }
+    }
+
+    public function verifyEmailForm(): void
+    {
+        $token = Flight::request()->query->token;
+        $token = is_string($token) ? $token : '';
+        $validToken = preg_match('/\A[a-f0-9]{64}\z/D', $token) === 1
+            && $this->utilisateur->hasValidEmailVerificationToken(hash('sha256', $token));
+
+        Flight::render('auth/verification-email', [
+            'title' => 'Vérifier l’adresse e-mail',
+            'csrfToken' => $this->csrfToken(),
+            'token' => $validToken ? $token : '',
+            'validToken' => $validToken,
+        ]);
+    }
+
+    public function verifyEmail(): void
+    {
+        $request = Flight::request()->data;
+        $token = is_string($request->token ?? null) ? $request->token : '';
+        $tokenHash = preg_match('/\A[a-f0-9]{64}\z/D', $token) === 1
+            ? hash('sha256', $token)
+            : '';
+
+        if (!$this->validCsrfToken() || $tokenHash === '') {
+            $this->renderEmailVerificationForm(false, 'Le lien est invalide ou le formulaire a expiré.', 422);
+            return;
+        }
+
+        $result = $this->utilisateur->completeEmailVerification($tokenHash);
+        if ($result === null) {
+            $this->renderEmailVerificationForm(false, 'Ce lien est invalide, expiré ou déjà utilisé.', 422);
+            return;
+        }
+        if ($result['status'] === 'email_taken') {
+            $this->renderEmailVerificationForm(false, 'Cette adresse e-mail est déjà utilisée par un autre compte.', 422);
+            return;
+        }
+
+        if ((int) ($_SESSION['auth_user']['id'] ?? 0) === $result['user_id']) {
+            $_SESSION['auth_user']['email'] = $result['email'];
+            $_SESSION['profile_message'] = 'La nouvelle adresse e-mail a été vérifiée et enregistrée.';
+            Flight::redirect('/profil');
+            return;
+        }
+
+        $_SESSION['auth_message'] = 'Adresse e-mail vérifiée. Vous pouvez maintenant vous connecter.';
+        Flight::redirect('/connexion');
     }
 
     public function forgotPasswordForm(): void
@@ -292,13 +378,15 @@ class AuthController
         }
 
         try {
-            $this->utilisateur->create($nom, $email, password_hash($password, PASSWORD_DEFAULT));
+            $userId = $this->utilisateur->create($nom, $email, password_hash($password, PASSWORD_DEFAULT));
         } catch (PDOException $exception) {
             $this->fail('/inscription');
             return;
         }
 
-        $_SESSION['auth_message'] = 'Inscription terminée. Vous pouvez vous connecter.';
+        $this->issueEmailVerificationLink($userId, $email);
+        $_SESSION['auth_message'] = 'Inscription enregistrée. Confirmez votre adresse avec le lien écrit dans storage/email-verification.log.';
+        $_SESSION['verification_email'] = $email;
         Flight::redirect('/connexion');
     }
 
@@ -357,19 +445,15 @@ class AuthController
             return;
         }
 
-        try {
-            $updated = $this->utilisateur->updateProfile($userId, $nom, $email);
-        } catch (PDOException $exception) {
-            if (!$this->utilisateur->emailExistsForAnotherUser($email, $userId)) {
-                throw $exception;
-            }
-
-            $this->failProfile(
-                ['email' => 'Cette adresse e-mail est déjà utilisée.'],
-                ['nom' => $nom, 'email' => $email]
-            );
+        $currentEmail = (string) $_SESSION['auth_user']['email'];
+        $emailChanged = strcasecmp($email, $currentEmail) !== 0;
+        if ($emailChanged && !$this->utilisateur->registerEmailVerificationRequest(hash('sha256', $email))) {
+            $_SESSION['profile_error'] = 'Trop de demandes de vérification. Réessayez dans quelques minutes.';
+            Flight::redirect('/profil');
             return;
         }
+
+        $updated = $this->utilisateur->updateProfile($userId, $nom);
 
         if (!$updated) {
             $_SESSION['profile_error'] = 'Impossible de modifier le profil. Réessayez.';
@@ -378,8 +462,12 @@ class AuthController
         }
 
         $_SESSION['auth_user']['nom'] = $nom;
-        $_SESSION['auth_user']['email'] = $email;
-        $_SESSION['profile_message'] = 'Votre profil a été mis à jour.';
+        if ($emailChanged) {
+            $this->issueEmailVerificationLink($userId, $email);
+            $_SESSION['profile_message'] = 'Votre nom a été mis à jour. Un lien de vérification a été écrit dans storage/email-verification.log; votre adresse actuelle reste active jusqu’à confirmation.';
+        } else {
+            $_SESSION['profile_message'] = 'Votre profil a été mis à jour.';
+        }
         Flight::redirect('/profil');
     }
 
@@ -492,6 +580,7 @@ class AuthController
             'passwordErrors' => $passwordErrors,
             'passwordError' => $passwordError,
             'passwordMessage' => $passwordMessage,
+            'pendingEmail' => $this->utilisateur->getPendingEmailVerification((int) $user['id']),
             'csrfToken' => $this->csrfToken(),
         ]);
     }
@@ -512,6 +601,56 @@ class AuthController
             'errors' => $errors,
             'error' => $error,
         ]);
+    }
+
+    private function renderEmailVerificationForm(bool $validToken, ?string $error = null, ?int $status = null): void
+    {
+        if ($status !== null) {
+            Flight::response()->status($status);
+        }
+        Flight::render('auth/verification-email', [
+            'title' => 'Vérifier l’adresse e-mail',
+            'csrfToken' => $this->csrfToken(),
+            'token' => '',
+            'validToken' => $validToken,
+            'error' => $error,
+        ]);
+    }
+
+    private function issueEmailVerificationLink(int $userId, string $email): void
+    {
+        $token = bin2hex(random_bytes(32));
+        $this->utilisateur->createEmailVerificationToken(
+            $userId,
+            $email,
+            hash('sha256', $token),
+            gmdate('Y-m-d H:i:s', time() + 86400)
+        );
+        $this->writeSimulatedEmailVerification(
+            $email,
+            BASE_URL . '/verification-email?token=' . rawurlencode($token)
+        );
+    }
+
+    private function writeSimulatedEmailVerification(string $email, string $url): void
+    {
+        $directory = dirname(__DIR__, 2) . '/storage';
+        if (!is_dir($directory) && !mkdir($directory, 0700, true) && !is_dir($directory)) {
+            throw new RuntimeException('Impossible de créer le dossier de vérification simulée.');
+        }
+
+        $path = $directory . '/email-verification.log';
+        $entry = json_encode([
+            'created_at' => gmdate(DATE_ATOM),
+            'to' => $email,
+            'verification_url' => $url,
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        if ($entry === false || file_put_contents($path, $entry . PHP_EOL, FILE_APPEND | LOCK_EX) === false) {
+            throw new RuntimeException('Impossible d’écrire le lien de vérification simulé.');
+        }
+        if (!chmod($path, 0600)) {
+            throw new RuntimeException('Impossible de protéger le fichier de vérification simulé.');
+        }
     }
 
     private function writeSimulatedPasswordResetEmail(string $email, string $url): void
@@ -544,7 +683,27 @@ class AuthController
 
     private function isAuthenticated(): bool
     {
-        return isset($_SESSION['auth_user']['id']);
+        $userId = filter_var(
+            $_SESSION['auth_user']['id'] ?? null,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
+        $sessionEmail = $_SESSION['auth_user']['email'] ?? null;
+        if ($userId === false || !is_string($sessionEmail)) {
+            return false;
+        }
+
+        $user = $this->utilisateur->getById($userId);
+        if (
+            $user !== null
+            && $user['email_verified_at'] !== null
+            && strcasecmp($sessionEmail, $user['email']) === 0
+        ) {
+            return true;
+        }
+
+        unset($_SESSION['auth_user']);
+        return false;
     }
 
     private function csrfToken(): string

@@ -13,7 +13,6 @@
     <main>
         <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
         <p>Vous n’avez pas les autorisations nécessaires pour effectuer cette action.</p>
-        <a href="/livres">Retour au catalogue</a>
     </main>
 </body>
 </html>

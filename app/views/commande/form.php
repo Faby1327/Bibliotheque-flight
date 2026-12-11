@@ -10,8 +10,14 @@
 <div class="layout">
     <?php require __DIR__ . '/../partials/nav.php'; ?>
     <div class="content">
-    <main>
-        <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
+    <main class="form-page">
+        <header class="form-head order-form-head">
+            <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
+            <a class="button button-secondary back-btn" href="/livres">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+                Retour au catalogue
+            </a>
+        </header>
 
         <?php if ($error !== null): ?>
             <p class="error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
@@ -19,10 +25,6 @@
 
         <?php if ($books === [] && !$allowEmptyLines): ?>
             <p>Aucun livre n’est disponible pour une commande.</p>
-            <a class="button button-secondary back-btn" href="/livres">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-                Retour au catalogue
-            </a>
         <?php else: ?>
             <?php if ($allowEmptyLines): ?>
                 <p>Vous pouvez ajouter, modifier ou retirer des lignes. Les lignes retirées seront supprimées définitivement à l’enregistrement.</p>

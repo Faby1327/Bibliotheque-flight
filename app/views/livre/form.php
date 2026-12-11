@@ -12,13 +12,19 @@
     <div class="content">
     <main class="form-page">
         <header class="form-head">
-            <span class="form-head-icon" aria-hidden="true">📚</span>
-            <div>
-                <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
-                <p class="page-sub"><?= $livre === null
-                    ? 'Renseignez les informations du livre à ajouter à votre collection.'
-                    : 'Modifiez les informations de ce livre.' ?></p>
+            <div class="form-head-title">
+                <span class="form-head-icon" aria-hidden="true">📚</span>
+                <div>
+                    <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
+                    <p class="page-sub"><?= $livre === null
+                        ? 'Renseignez les informations du livre à ajouter à votre collection.'
+                        : 'Modifiez les informations de ce livre.' ?></p>
+                </div>
             </div>
+            <a class="button button-secondary back-btn" href="/livres">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+                Retour au catalogue
+            </a>
         </header>
 
         <?php if (!empty($error)): ?>

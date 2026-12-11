@@ -453,6 +453,12 @@ main.auth-main { display: grid; place-items: center; max-width: none; margin: 0;
 .auth-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--line); font-size: .95rem; }
 .auth-links a { font-weight: 700; text-decoration: none; }
 .auth-links a:hover { color: var(--orange-dark); text-decoration: underline; }
+.verification-resend { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+.verification-resend summary { color: var(--green-800); font-weight: 700; cursor: pointer; }
+.verification-resend[open] summary { margin-bottom: 16px; }
+.email-verification-pending { margin: 0 0 16px; padding: 14px; border-left: 3px solid var(--orange); background: #fff8f1; }
+.email-verification-pending p { margin: 0 0 10px; }
+.email-verification-pending .button { margin-top: 0; }
 
 @media (max-width: 800px) {
     .auth-page { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
@@ -471,7 +477,9 @@ main.auth-main { display: grid; place-items: center; max-width: none; margin: 0;
 
 /* ---------- Formulaire d'ajout / modification d'un livre ---------- */
 .form-page { max-width: 1500px; }
-.form-head { display: flex; align-items: center; gap: 18px; margin-bottom: 24px; }
+.form-head { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 24px; }
+.form-head-title { display: flex; align-items: center; gap: 18px; min-width: 0; }
+.form-head .back-btn { flex: 0 0 auto; margin-top: 0; }
 .form-head-icon { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
 .form-head h1 { margin: 0; }
 .form-head .page-sub { margin: 2px 0 0; color: #273b54; font-size: 1.1rem; font-style: italic; }
@@ -492,6 +500,8 @@ main.auth-main { display: grid; place-items: center; max-width: none; margin: 0;
 
 @media (max-width: 600px) {
     .catalogue-icon, .form-head-icon, .page-head-icon { width: 52px; height: 52px; flex-basis: 52px; font-size: 2.8rem; }
+    .form-head { flex-wrap: wrap; align-items: flex-start; }
+    .form-head .back-btn { margin-left: auto; }
     .book-form { padding: 18px; }
     .form-row { grid-template-columns: 30px minmax(0, 1fr); column-gap: 10px; }
 }
