@@ -146,16 +146,51 @@ class Livre
         return $statement->rowCount() === 1;
     }
 
-    public function delete(int $id): bool
+    public function delete(int $id, int $actorId): bool
     {
-        $statement = $this->connection->prepare(
-            'UPDATE livres
-             SET deleted_at = CURRENT_TIMESTAMP
-             WHERE id = :id AND deleted_at IS NULL'
-        );
-        $statement->execute(['id' => $id]);
+        $this->connection->beginTransaction();
 
-        return $statement->rowCount() === 1;
+        try {
+            $bookStatement = $this->connection->prepare(
+                'SELECT titre FROM livres WHERE id = :id AND deleted_at IS NULL'
+            );
+            $bookStatement->execute(['id' => $id]);
+            $title = $bookStatement->fetchColumn();
+
+            if (!is_string($title)) {
+                $this->connection->rollBack();
+                return false;
+            }
+
+            $statement = $this->connection->prepare(
+                'UPDATE livres
+                 SET deleted_at = CURRENT_TIMESTAMP
+                 WHERE id = :id AND deleted_at IS NULL'
+            );
+            $statement->execute(['id' => $id]);
+
+            if ($statement->rowCount() !== 1) {
+                $this->connection->rollBack();
+                return false;
+            }
+
+            (new AuditLog())->record(
+                $actorId,
+                'book_soft_deleted',
+                'livre',
+                $id,
+                'Livre retiré du catalogue : ' . $title
+            );
+            $this->connection->commit();
+
+            return true;
+        } catch (Throwable $exception) {
+            if ($this->connection->inTransaction()) {
+                $this->connection->rollBack();
+            }
+
+            throw $exception;
+        }
     }
 
 }

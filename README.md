@@ -62,6 +62,10 @@ demande l'ancien mot de passe et la confirmation du nouveau.
 Depuis la connexion, **Mot de passe oublié ?** ouvre une demande de
 réinitialisation. Pour l'instant, l'envoi est simulé : le lien est écrit dans
 `storage/password-reset.log`, hors du dossier public.
+Dans l'espace administrateur, **Journal des actions** conserve les connexions
+échouées, les retraits de livres du catalogue et les suppressions de lignes de
+commande. Il permet de filtrer par action, utilisateur et date ; les mots de
+passe et les jetons n'y sont jamais enregistrés.
 
 ## Commandes
 
