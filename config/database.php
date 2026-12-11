@@ -20,6 +20,7 @@ class Database
             $this->connection->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
             $this->connection->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
             $this->connection->exec('PRAGMA foreign_keys = ON');
+            $this->migrateOrderStatusHistory();
             $this->migrateBookCoverNames();
         } catch (PDOException $e) {
             throw new RuntimeException('Erreur de connexion SQLite : ' . $e->getMessage());
@@ -88,5 +89,34 @@ class Database
                 'UPDATE livres SET couverture_path = couverture WHERE couverture IS NOT NULL'
             );
         }
+    }
+
+    private function migrateOrderStatusHistory(): void
+    {
+        $tables = $this->connection->query(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'commandes'"
+        )->fetchColumn();
+        if ($tables === false) {
+            return;
+        }
+
+        $this->connection->exec(
+            "CREATE TABLE IF NOT EXISTS historique_statuts_commandes (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                commande_id INTEGER NOT NULL,
+                ancien_statut TEXT,
+                nouveau_statut TEXT NOT NULL
+                    CHECK (nouveau_statut IN ('draft', 'validated', 'delivered', 'cancelled', 'rejected')),
+                utilisateur_id INTEGER,
+                utilisateur_nom TEXT NOT NULL,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (commande_id) REFERENCES commandes(id) ON DELETE CASCADE,
+                FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE SET NULL
+            )"
+        );
+        $this->connection->exec(
+            'CREATE INDEX IF NOT EXISTS idx_historique_statuts_commandes_commande_date
+             ON historique_statuts_commandes (commande_id, created_at, id)'
+        );
     }
 }

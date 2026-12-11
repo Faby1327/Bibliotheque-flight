@@ -79,13 +79,55 @@
 
             <p class="total order-detail-total">Total : <?= number_format((int) $commande['total_ar'], 0, ',', ' ') ?> Ar</p>
 
+            <section class="panel">
+                <h2>Historique des statuts</h2>
+                <?php if ($commande['historique_statuts'] === []): ?>
+                    <p>Aucun historique disponible pour cette commande.</p>
+                <?php else: ?>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Commande</th>
+                                    <th scope="col">Date</th>
+                                    <th scope="col">Ancien statut</th>
+                                    <th scope="col">Nouveau statut</th>
+                                    <th scope="col">Utilisateur</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($commande['historique_statuts'] as $changement): ?>
+                                    <tr>
+                                        <td>#<?= (int) $commande['id'] ?></td>
+                                        <td>
+                                            <time datetime="<?= htmlspecialchars($changement['created_at'], ENT_QUOTES, 'UTF-8') ?>">
+                                                <?= htmlspecialchars(date('d/m/Y H:i', strtotime($changement['created_at'])), ENT_QUOTES, 'UTF-8') ?>
+                                            </time>
+                                        </td>
+                                        <td>
+                                            <?= $changement['ancien_statut'] === null
+                                                ? '—'
+                                                : htmlspecialchars($statusLabels[$changement['ancien_statut']] ?? $changement['ancien_statut'], ENT_QUOTES, 'UTF-8') ?>
+                                        </td>
+                                        <td><?= htmlspecialchars($statusLabels[$changement['nouveau_statut']] ?? $changement['nouveau_statut'], ENT_QUOTES, 'UTF-8') ?></td>
+                                        <td><?= htmlspecialchars($changement['utilisateur_nom'], ENT_QUOTES, 'UTF-8') ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                <?php endif; ?>
+            </section>
+
             <?php if ($commande['statut'] === 'draft' && $isAdmin): ?>
                 <div class="actions">
                     <form method="post" action="/admin/commandes/<?= (int) $commande['id'] ?>/valider">
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                         <button class="button button-primary" type="submit">Valider la commande</button>
                     </form>
                     <form method="post" action="/admin/commandes/<?= (int) $commande['id'] ?>/refuser"
                           onsubmit="return confirm('Refuser cette commande ?')">
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                         <button class="button button-danger button-outline-danger" type="submit">Refuser la commande</button>
                     </form>
                 </div>
@@ -94,6 +136,7 @@
                     <a class="button" href="/commandes/<?= (int) $commande['id'] ?>/modifier">Modifier le brouillon</a>
                     <form method="post" action="/commandes/<?= (int) $commande['id'] ?>/annuler"
                           onsubmit="return confirm('Retirer cette demande avant sa validation ?')">
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                         <button class="button button-primary" type="submit">Retirer ma demande</button>
                     </form>
                 </div>
@@ -101,6 +144,7 @@
                 <div class="actions">
                     <form method="post" action="/admin/commandes/<?= (int) $commande['id'] ?>/livrer"
                           onsubmit="return confirm('Marquer cette commande comme livrée ?')">
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                         <button class="button button-primary" type="submit">Livrer la commande</button>
                     </form>
                 </div>

@@ -138,9 +138,16 @@ class CommandeController
         }
 
         $orderId = (int) $id;
+        if (!$this->validCsrfToken()) {
+            $_SESSION['message'] = 'Le formulaire a expiré. Rechargez la page puis réessayez.';
+            Flight::redirect('/commandes/' . $orderId);
+            return;
+        }
+
         $cancelled = $this->commande->cancelDraft(
             (int) $_SESSION['auth_user']['id'],
-            $orderId
+            $orderId,
+            (int) $_SESSION['auth_user']['id']
         );
         $_SESSION['message'] = $cancelled
             ? 'Votre demande a été retirée avant validation.'
@@ -166,7 +173,16 @@ class CommandeController
         }
 
         $orderId = (int) $id;
-        $delivered = $this->commande->deliverValidated($orderId);
+        if (!$this->validCsrfToken()) {
+            $_SESSION['message'] = 'Le formulaire a expiré. Rechargez la page puis réessayez.';
+            Flight::redirect('/admin/commandes/' . $orderId);
+            return;
+        }
+
+        $delivered = $this->commande->deliverValidated(
+            $orderId,
+            (int) $_SESSION['auth_user']['id']
+        );
         $_SESSION['message'] = $delivered
             ? 'La commande a été marquée comme livrée.'
             : 'Cette commande est introuvable ou n’est pas validée.';
@@ -180,7 +196,17 @@ class CommandeController
             return;
         }
 
-        $changed = $this->commande->decideDraft($orderId, $status);
+        if (!$this->validCsrfToken()) {
+            $_SESSION['message'] = 'Le formulaire a expiré. Rechargez la page puis réessayez.';
+            Flight::redirect('/admin/commandes/' . $orderId);
+            return;
+        }
+
+        $changed = $this->commande->decideDraft(
+            $orderId,
+            $status,
+            (int) $_SESSION['auth_user']['id']
+        );
         $_SESSION['message'] = $changed
             ? ($status === 'validated'
                 ? 'La commande a été validée.'
@@ -440,5 +466,14 @@ class CommandeController
         unset($_SESSION[$key]);
 
         return is_string($message) ? $message : null;
+    }
+
+    private function validCsrfToken(): bool
+    {
+        $token = Flight::request()->data->csrf_token;
+
+        return is_string($token)
+            && isset($_SESSION['csrf_token'])
+            && hash_equals($_SESSION['csrf_token'], $token);
     }
 }

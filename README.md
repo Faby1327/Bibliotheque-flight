@@ -87,6 +87,15 @@ Le membre peut retirer une commande encore en `draft` ; son statut devient
 `cancelled`. Dans **Gestion des commandes**, l'admin peut valider (`validated`)
 ou refuser (`rejected`) les brouillons. Une commande qui a reçu une décision ne
 peut plus être modifiée par ces actions.
+Chaque commande conserve aussi un historique de ses statuts, avec l'ancien et le
+nouveau statut, l'utilisateur et la date. La création enregistre le statut
+initial `draft`; les changements suivants sont écrits dans la même transaction
+que la mise à jour. Le détail de la commande affiche ces événements du plus
+ancien au plus récent. Les transitions permises sont `draft` vers `validated`,
+`rejected` ou `cancelled`, puis `validated` vers `delivered`. Les commandes
+existantes ne disposent pas d'événements historiques antérieurs au déploiement.
+La table d'historique est créée automatiquement au démarrage sans effacer les
+données locales.
 
 
 ## Base de données
@@ -104,5 +113,4 @@ Pour consulter les tables depuis la racine du projet, si la CLI SQLite est insta
 ```bash
 sqlite3 database/app.sqlite
 ```
-
 

@@ -75,50 +75,29 @@ class Commande
         return $this->loadLines($commande, $orderId);
     }
 
-    public function cancelDraft(int $memberId, int $orderId): bool
+    public function cancelDraft(int $memberId, int $orderId, int $actorId): bool
     {
-        $statement = $this->connection->prepare(
-            "UPDATE commandes
-             SET statut = 'cancelled'
-             WHERE id = :id AND membre_id = :membre_id AND statut = 'draft'"
+        return $this->transitionStatus(
+            $orderId,
+            $actorId,
+            'draft',
+            'cancelled',
+            $memberId
         );
-        $statement->execute([
-            'id' => $orderId,
-            'membre_id' => $memberId,
-        ]);
-
-        return $statement->rowCount() === 1;
     }
 
-    public function decideDraft(int $orderId, string $status): bool
+    public function decideDraft(int $orderId, string $status, int $actorId): bool
     {
         if (!in_array($status, ['validated', 'rejected'], true)) {
             throw new InvalidArgumentException('Le statut de décision est invalide.');
         }
 
-        $statement = $this->connection->prepare(
-            "UPDATE commandes
-             SET statut = :statut
-             WHERE id = :id AND statut = 'draft'"
-        );
-        $statement->execute([
-            'id' => $orderId,
-            'statut' => $status,
-        ]);
-
-        return $statement->rowCount() === 1;
+        return $this->transitionStatus($orderId, $actorId, 'draft', $status);
     }
 
-    public function deliverValidated(int $orderId): bool
+    public function deliverValidated(int $orderId, int $actorId): bool
     {
-        $statement = $this->connection->prepare(
-            "UPDATE commandes
-             SET statut = 'delivered'
-             WHERE id = :id AND statut = 'validated'"
-        );
-        $statement->execute(['id' => $orderId]);
-
-        return $statement->rowCount() === 1;
+        return $this->transitionStatus($orderId, $actorId, 'validated', 'delivered');
     }
 
     private function loadLines(array $commande, int $orderId): array
@@ -131,6 +110,15 @@ class Commande
         );
         $linesStatement->execute(['commande_id' => $orderId]);
         $commande['lignes'] = $linesStatement->fetchAll();
+
+        $historyStatement = $this->connection->prepare(
+            'SELECT ancien_statut, nouveau_statut, utilisateur_id, utilisateur_nom, created_at
+             FROM historique_statuts_commandes
+             WHERE commande_id = :commande_id
+             ORDER BY created_at ASC, id ASC'
+        );
+        $historyStatement->execute(['commande_id' => $orderId]);
+        $commande['historique_statuts'] = $historyStatement->fetchAll();
 
         return $commande;
     }
@@ -146,6 +134,7 @@ class Commande
             $statement->execute(['membre_id' => $memberId]);
             $orderId = (int) $this->connection->lastInsertId();
 
+            $this->recordStatusChange($orderId, null, 'draft', $memberId);
             $this->insertLines($orderId, $lines);
 
             $this->connection->commit();
@@ -252,5 +241,86 @@ class Commande
                 'prix_unitaire_ar' => (int) $book['prix'],
             ]);
         }
+    }
+
+    private function transitionStatus(
+        int $orderId,
+        int $actorId,
+        string $oldStatus,
+        string $newStatus,
+        ?int $memberId = null
+    ): bool {
+        $allowedTransitions = [
+            'draft' => ['validated', 'rejected', 'cancelled'],
+            'validated' => ['delivered'],
+            'delivered' => [],
+            'cancelled' => [],
+            'rejected' => [],
+        ];
+        if (!in_array($newStatus, $allowedTransitions[$oldStatus] ?? [], true)) {
+            throw new InvalidArgumentException('Cette transition de statut n’est pas autorisée.');
+        }
+
+        $this->connection->beginTransaction();
+        try {
+            $sql = 'UPDATE commandes
+                    SET statut = :nouveau_statut
+                    WHERE id = :id AND statut = :ancien_statut';
+            $parameters = [
+                'id' => $orderId,
+                'ancien_statut' => $oldStatus,
+                'nouveau_statut' => $newStatus,
+            ];
+            if ($memberId !== null) {
+                $sql .= ' AND membre_id = :membre_id';
+                $parameters['membre_id'] = $memberId;
+            }
+
+            $statement = $this->connection->prepare($sql);
+            $statement->execute($parameters);
+            if ($statement->rowCount() !== 1) {
+                $this->connection->rollBack();
+                return false;
+            }
+
+            $this->recordStatusChange($orderId, $oldStatus, $newStatus, $actorId);
+            $this->connection->commit();
+
+            return true;
+        } catch (Throwable $exception) {
+            if ($this->connection->inTransaction()) {
+                $this->connection->rollBack();
+            }
+            throw $exception;
+        }
+    }
+
+    private function recordStatusChange(
+        int $orderId,
+        ?string $oldStatus,
+        string $newStatus,
+        int $actorId
+    ): void {
+        $actorStatement = $this->connection->prepare(
+            'SELECT nom FROM utilisateurs WHERE id = :id'
+        );
+        $actorStatement->execute(['id' => $actorId]);
+        $actorName = $actorStatement->fetchColumn();
+        if (!is_string($actorName)) {
+            throw new RuntimeException('Impossible d’enregistrer le changement : utilisateur introuvable.');
+        }
+
+        $statement = $this->connection->prepare(
+            'INSERT INTO historique_statuts_commandes
+                (commande_id, ancien_statut, nouveau_statut, utilisateur_id, utilisateur_nom)
+             VALUES (:commande_id, :ancien_statut, :nouveau_statut, :utilisateur_id, :utilisateur_nom)'
+        );
+        $statement->execute([
+            'commande_id' => $orderId,
+            'ancien_statut' => $oldStatus,
+            'nouveau_statut' => $newStatus,
+            'utilisateur_id' => $actorId,
+            'utilisateur_nom' => $actorName,
+        ]);
     }
 }
