@@ -59,6 +59,9 @@ changez le mot de passe avant tout déploiement.
 Les utilisateurs connectés peuvent consulter leur profil et modifier leur nom
 ou leur adresse e-mail depuis **Mon profil**. Le changement de mot de passe
 demande l'ancien mot de passe et la confirmation du nouveau.
+Depuis la connexion, **Mot de passe oublié ?** ouvre une demande de
+réinitialisation. Pour l'instant, l'envoi est simulé : le lien est écrit dans
+`storage/password-reset.log`, hors du dossier public.
 
 ## Commandes
 
@@ -88,10 +91,9 @@ La base SQLite locale se trouve dans `database/app.sqlite`. Le schéma est défi
 `database/seed.sql`.
 La suppression d'un livre est logique : il est retiré du catalogue avec
 `deleted_at`, tandis que ses lignes de commande et leurs informations
-historiques sont conservées. Pour appliquer ce champ à une base existante,
-sauvegardez-la puis exécutez `sqlite3 -bail database/app.sqlite < database/migrate_soft_delete_livres.sql`.
-Ne relancez pas `database/init.php` pour cette mise à jour : cette commande
-efface et recrée la base.
+historiques sont conservées.
+La limite est de trois demandes par adresse sur quinze minutes. Les jetons sont
+stockés sous forme d'empreinte et expirent après une heure.
 
 Pour consulter les tables depuis la racine du projet, si la CLI SQLite est installée :
 

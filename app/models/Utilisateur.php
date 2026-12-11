@@ -107,4 +107,131 @@ class Utilisateur
         return $statement->rowCount() > 0;
     }
 
+    public function registerPasswordResetRequest(string $emailHash): bool
+    {
+        $this->connection->beginTransaction();
+
+        try {
+            $this->connection->exec(
+                "DELETE FROM password_reset_requests
+                 WHERE requested_at < datetime('now', '-1 day')"
+            );
+
+            $statement = $this->connection->prepare(
+                "INSERT INTO password_reset_requests (email_hash)
+                 SELECT :email_hash
+                 WHERE (
+                     SELECT COUNT(*)
+                     FROM password_reset_requests
+                     WHERE email_hash = :email_hash
+                       AND requested_at >= datetime('now', '-15 minutes')
+                 ) < 3"
+            );
+            $statement->execute(['email_hash' => $emailHash]);
+            $allowed = $statement->rowCount() === 1;
+            $this->connection->commit();
+
+            return $allowed;
+        } catch (Throwable $exception) {
+            if ($this->connection->inTransaction()) {
+                $this->connection->rollBack();
+            }
+
+            throw $exception;
+        }
+    }
+
+    public function createPasswordResetToken(int $userId, string $tokenHash, string $expiresAt): void
+    {
+        $this->connection->beginTransaction();
+
+        try {
+            $deleteStatement = $this->connection->prepare(
+                'DELETE FROM password_reset_tokens WHERE utilisateur_id = :utilisateur_id'
+            );
+            $deleteStatement->execute(['utilisateur_id' => $userId]);
+
+            $insertStatement = $this->connection->prepare(
+                'INSERT INTO password_reset_tokens (utilisateur_id, token_hash, expires_at)
+                 VALUES (:utilisateur_id, :token_hash, :expires_at)'
+            );
+            $insertStatement->execute([
+                'utilisateur_id' => $userId,
+                'token_hash' => $tokenHash,
+                'expires_at' => $expiresAt,
+            ]);
+
+            $this->connection->commit();
+        } catch (Throwable $exception) {
+            if ($this->connection->inTransaction()) {
+                $this->connection->rollBack();
+            }
+
+            throw $exception;
+        }
+    }
+
+    public function hasValidPasswordResetToken(string $tokenHash): bool
+    {
+        $statement = $this->connection->prepare(
+            "SELECT 1
+             FROM password_reset_tokens
+             WHERE token_hash = :token_hash
+               AND used_at IS NULL
+               AND expires_at > CURRENT_TIMESTAMP
+             LIMIT 1"
+        );
+        $statement->execute(['token_hash' => $tokenHash]);
+
+        return $statement->fetchColumn() !== false;
+    }
+
+    public function completePasswordReset(string $tokenHash, string $passwordHash): bool
+    {
+        $this->connection->beginTransaction();
+
+        try {
+            $tokenStatement = $this->connection->prepare(
+                "UPDATE password_reset_tokens
+                 SET used_at = CURRENT_TIMESTAMP
+                 WHERE token_hash = :token_hash
+                   AND used_at IS NULL
+                   AND expires_at > CURRENT_TIMESTAMP"
+            );
+            $tokenStatement->execute(['token_hash' => $tokenHash]);
+
+            if ($tokenStatement->rowCount() !== 1) {
+                $this->connection->rollBack();
+                return false;
+            }
+
+            $passwordStatement = $this->connection->prepare(
+                'UPDATE utilisateurs
+                 SET password_hash = :password_hash
+                 WHERE id = (
+                     SELECT utilisateur_id
+                     FROM password_reset_tokens
+                     WHERE token_hash = :token_hash
+                 )'
+            );
+            $passwordStatement->execute([
+                'password_hash' => $passwordHash,
+                'token_hash' => $tokenHash,
+            ]);
+
+            if ($passwordStatement->rowCount() !== 1) {
+                throw new RuntimeException('Le compte lié au jeton de réinitialisation est introuvable.');
+            }
+
+            $this->connection->commit();
+            return true;
+        } catch (Throwable $exception) {
+            if ($this->connection->inTransaction()) {
+                $this->connection->rollBack();
+            }
+
+            throw $exception;
+        }
+    }
+
 }
