@@ -344,6 +344,30 @@ main.wide { max-width: 1500px; }
 .pagination a:hover { background: #eef5f1; }
 .pagination [aria-current="page"] { color: #fff; background: var(--green-800); border-color: var(--green-800); }
 
+/* ---------- Journal des actions sensibles ---------- */
+.audit-page { max-width: 1500px; }
+.audit-page .page-sub { margin: 2px 0 0; font-style: normal; font-size: .95rem; }
+.audit-filters {
+    display: flex; flex-wrap: wrap; align-items: end; gap: 12px;
+    margin-bottom: 20px; padding: 18px; border: 1px solid #eaefec;
+    border-radius: 14px; background: #fff;
+}
+.audit-filters label { flex: 1 1 170px; }
+.audit-filters label span { color: var(--muted); font-size: .85rem; }
+.audit-filters select, .audit-filters input { min-height: 44px; }
+.audit-filters .button { min-height: 44px; margin-top: 0; }
+.audit-filters .button-dark { color: #fff; background: var(--green-900); border-color: var(--green-900); }
+.audit-empty { padding: 28px; color: var(--muted); text-align: center; background: #fff; border-radius: 14px; }
+.audit-table { min-width: 760px; }
+.audit-table td { vertical-align: top; }
+.audit-table td:first-child { white-space: nowrap; }
+.audit-page .pagination { margin-bottom: 24px; }
+@media (max-width: 600px) {
+    .audit-filters { align-items: stretch; }
+    .audit-filters label, .audit-filters .button { flex-basis: 100%; }
+    .audit-filters .button { width: 100%; }
+}
+
 /* ---------- Détail et formulaire d'un livre ---------- */
 .book-detail-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
 .book-detail-head h1 { margin: 0; }

@@ -179,6 +179,34 @@ class Commande
                 return false;
             }
 
+            $linesStatement = $this->connection->prepare(
+                'SELECT id, livre_id, titre_livre
+                 FROM commande_lignes
+                 WHERE commande_id = :commande_id
+                 ORDER BY id ASC'
+            );
+            $linesStatement->execute(['commande_id' => $orderId]);
+            $existingLines = $linesStatement->fetchAll();
+            $remainingBookCounts = array_count_values(
+                array_map(static fn (array $line): int => (int) $line['livre_id'], $lines)
+            );
+
+            foreach ($existingLines as $existingLine) {
+                $bookId = (int) $existingLine['livre_id'];
+                if (($remainingBookCounts[$bookId] ?? 0) > 0) {
+                    $remainingBookCounts[$bookId]--;
+                    continue;
+                }
+
+                (new AuditLog())->record(
+                    $memberId,
+                    'order_line_deleted',
+                    'ligne de commande',
+                    (int) $existingLine['id'],
+                    'Ligne retirée de la commande #' . $orderId . ' : ' . $existingLine['titre_livre']
+                );
+            }
+
             $deleteStatement = $this->connection->prepare(
                 'DELETE FROM commande_lignes WHERE commande_id = :commande_id'
             );

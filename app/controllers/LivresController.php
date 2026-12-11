@@ -210,7 +210,7 @@ class LivresController
             return;
         }
 
-        if ($this->livre->delete((int) $id)) {
+        if ($this->livre->delete((int) $id, (int) $_SESSION['auth_user']['id'])) {
             $this->setFlash('message', 'Le livre a ete retire du catalogue.');
         } else {
             $this->setFlash('error', 'Ce livre est introuvable ou a deja ete retire du catalogue.');

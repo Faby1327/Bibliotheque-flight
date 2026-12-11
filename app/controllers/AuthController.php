@@ -39,6 +39,13 @@ class AuthController
             : '';
         $password = $request->password;
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            (new AuditLog())->record(
+                null,
+                'login_failed',
+                'compte',
+                null,
+                'Tentative de connexion refusée.'
+            );
             $this->fail(
                 '/connexion',
                 'Saisissez une adresse e-mail valide.',
@@ -58,6 +65,13 @@ class AuthController
             || !is_string($utilisateur['password_hash'])
             || !password_verify($password, $utilisateur['password_hash'])
         ) {
+            (new AuditLog())->record(
+                null,
+                'login_failed',
+                'compte',
+                null,
+                'Tentative de connexion refusée.'
+            );
             $this->fail(
                 '/connexion',
                 'Adresse e-mail ou mot de passe incorrect.',
