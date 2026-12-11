@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS livres (
     couverture TEXT,
     categorie_id INTEGER NOT NULL,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    deleted_at TEXT,
     FOREIGN KEY (categorie_id) REFERENCES categories(id) ON DELETE RESTRICT
 );
 

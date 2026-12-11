@@ -200,7 +200,7 @@ class Commande
     private function insertLines(int $orderId, array $lines): void
     {
         $bookStatement = $this->connection->prepare(
-            'SELECT id, titre, prix FROM livres WHERE id = :id'
+            'SELECT id, titre, prix FROM livres WHERE id = :id AND deleted_at IS NULL'
         );
         $lineStatement = $this->connection->prepare(
             'INSERT INTO commande_lignes
@@ -213,7 +213,7 @@ class Commande
             $bookStatement->execute(['id' => $line['livre_id']]);
             $book = $bookStatement->fetch();
             if ($book === false) {
-                throw new InvalidArgumentException('Un des livres choisis n’existe plus.');
+                throw new InvalidArgumentException('Un des livres choisis n’est plus disponible dans le catalogue.');
             }
 
             $lineStatement->execute([

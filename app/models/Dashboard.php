@@ -21,7 +21,7 @@ class Dashboard
                  WHERE statut IN ('validated', 'delivered')
                    AND date(created_at) BETWEEN :clients_from AND :clients_to) AS clients,
                 (SELECT COUNT(*) FROM commandes WHERE statut = 'draft') AS pending_orders,
-                (SELECT COUNT(*) FROM livres) AS available_books"
+                (SELECT COUNT(*) FROM livres WHERE deleted_at IS NULL) AS available_books"
         );
         $statement->execute([
             'revenue_from' => $from,

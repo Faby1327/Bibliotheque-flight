@@ -211,9 +211,9 @@ class LivresController
         }
 
         if ($this->livre->delete((int) $id)) {
-            $this->setFlash('message', 'Le livre a ete supprime avec succes.');
+            $this->setFlash('message', 'Le livre a ete retire du catalogue.');
         } else {
-            $this->setFlash('error', 'Ce livre est introuvable ou ne peut pas etre supprime.');
+            $this->setFlash('error', 'Ce livre est introuvable ou a deja ete retire du catalogue.');
         }
 
         Flight::redirect('/livres');

@@ -61,8 +61,8 @@
                         <div class="actions">
                             <a class="button button-secondary" href="/livres/<?= (int) $livre['id'] ?>/modifier">Modifier</a>
                             <form method="post" action="/livres/<?= (int) $livre['id'] ?>/supprimer"
-                                  onsubmit="return confirm('Confirmer la suppression de ce livre ?');">
-                                <button class="button button-danger" type="submit">Supprimer</button>
+                                  onsubmit="return confirm('Retirer ce livre du catalogue ? Il restera dans l’historique des commandes.');">
+                                <button class="button button-danger" type="submit">Retirer du catalogue</button>
                             </form>
                         </div>
                     <?php elseif (($_SESSION['auth_user']['role'] ?? null) === 'membre'): ?>

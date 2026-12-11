@@ -86,6 +86,12 @@ peut plus être modifiée par ces actions.
 
 La base SQLite locale se trouve dans `database/app.sqlite`. Le schéma est défini dans `database/schema.sql` et les données de départ dans
 `database/seed.sql`.
+La suppression d'un livre est logique : il est retiré du catalogue avec
+`deleted_at`, tandis que ses lignes de commande et leurs informations
+historiques sont conservées. Pour appliquer ce champ à une base existante,
+sauvegardez-la puis exécutez `sqlite3 -bail database/app.sqlite < database/migrate_soft_delete_livres.sql`.
+Ne relancez pas `database/init.php` pour cette mise à jour : cette commande
+efface et recrée la base.
 
 Pour consulter les tables depuis la racine du projet, si la CLI SQLite est installée :
 

@@ -54,7 +54,7 @@ class Livre
                     livres.categorie_id, categories.nom AS categorie
              FROM livres
              INNER JOIN categories ON categories.id = livres.categorie_id
-             WHERE livres.id = :id'
+             WHERE livres.id = :id AND livres.deleted_at IS NULL'
         );
         $statement->execute(['id' => $id]);
         $livre = $statement->fetch();
@@ -72,7 +72,7 @@ class Livre
     public function getOrderableBooks(): array
     {
         return $this->connection
-            ->query('SELECT id, titre, prix FROM livres ORDER BY titre ASC')
+            ->query('SELECT id, titre, prix FROM livres WHERE deleted_at IS NULL ORDER BY titre ASC')
             ->fetchAll();
     }
 
@@ -90,7 +90,7 @@ class Livre
 
     private function buildFilters(?string $search, ?int $categoryId): array
     {
-        $conditions = [];
+        $conditions = ['livres.deleted_at IS NULL'];
         $parameters = [];
 
         if ($search !== null && $search !== '') {
@@ -130,10 +130,10 @@ class Livre
             'UPDATE livres
              SET titre = :titre, auteur = :auteur, description = :description,
                  categorie_id = :categorie_id, prix = :prix, couverture = :couverture
-             WHERE id = :id'
+             WHERE id = :id AND deleted_at IS NULL'
         );
 
-        return $statement->execute([
+        $statement->execute([
             'id' => $id,
             'titre' => $data['titre'],
             'auteur' => $data['auteur'],
@@ -142,11 +142,17 @@ class Livre
             'prix' => $data['prix'],
             'couverture' => $data['couverture'] ?? null,
         ]);
+
+        return $statement->rowCount() === 1;
     }
 
     public function delete(int $id): bool
     {
-        $statement = $this->connection->prepare('DELETE FROM livres WHERE id = :id');
+        $statement = $this->connection->prepare(
+            'UPDATE livres
+             SET deleted_at = CURRENT_TIMESTAMP
+             WHERE id = :id AND deleted_at IS NULL'
+        );
         $statement->execute(['id' => $id]);
 
         return $statement->rowCount() === 1;
