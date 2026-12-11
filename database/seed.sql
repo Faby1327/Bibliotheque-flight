@@ -15,11 +15,12 @@ INSERT INTO livres (titre, auteur, description, prix, couverture_base64, couvert
     ('L’Étranger', 'Albert Camus', 'Un roman majeur de la littérature française.', 40000, NULL, 'letranger.jpg', 2),
     ('Dracula', 'Bram Stoker', 'Un classique du roman gothique.', 45000, NULL, 'dracula.jpg', 1);
 
-INSERT INTO utilisateurs (nom, email, password_hash, role) VALUES
+INSERT INTO utilisateurs (nom, email, password_hash, role, email_verified_at) VALUES
     (
         'Admin',
         'admin@gmail.com',
         '$2y$10$EDv0yJ3wkSixKiT20NXC8uvB7BkBqRB0Jc7q0AjYwM.0kr7Tjdj22',
-        'admin'
+        'admin',
+        CURRENT_TIMESTAMP
     );
 

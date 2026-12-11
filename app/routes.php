@@ -33,6 +33,9 @@ Flight::route('POST /admin/commandes/@id:[0-9]+/refuser', [$commandeController, 
 Flight::route('POST /admin/commandes/@id:[0-9]+/livrer', [$commandeController, 'deliverValidated']);
 Flight::route('GET /connexion', [$authController, 'loginForm']);
 Flight::route('POST /connexion', [$authController, 'login']);
+Flight::route('POST /verification-email/renvoyer', [$authController, 'resendEmailVerification']);
+Flight::route('GET /verification-email', [$authController, 'verifyEmailForm']);
+Flight::route('POST /verification-email', [$authController, 'verifyEmail']);
 Flight::route('GET /mot-de-passe-oublie', [$authController, 'forgotPasswordForm']);
 Flight::route('POST /mot-de-passe-oublie', [$authController, 'requestPasswordReset']);
 Flight::route('GET /mot-de-passe-reinitialiser', [$authController, 'resetPasswordForm']);

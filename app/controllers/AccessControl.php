@@ -10,10 +10,15 @@ class AccessControl
             ['options' => ['min_range' => 1]]
         );
         $sessionEmail = $_SESSION['auth_user']['email'] ?? null;
+        $unverifiedSession = false;
 
         if ($userId !== false && is_string($sessionEmail)) {
             $user = (new Utilisateur())->getById($userId);
-            if ($user !== null && strcasecmp($sessionEmail, $user['email']) === 0) {
+            if (
+                $user !== null
+                && $user['email_verified_at'] !== null
+                && strcasecmp($sessionEmail, $user['email']) === 0
+            ) {
                 $_SESSION['auth_user'] = [
                     'id' => (int) $user['id'],
                     'nom' => $user['nom'],
@@ -23,10 +28,16 @@ class AccessControl
 
                 return true;
             }
+            $unverifiedSession = $user !== null
+                && $user['email_verified_at'] === null
+                && strcasecmp($sessionEmail, $user['email']) === 0;
         }
 
         unset($_SESSION['auth_user']);
         session_regenerate_id(true);
+        if ($unverifiedSession) {
+            $_SESSION['auth_message'] = 'Vérifiez votre adresse e-mail avant de continuer.';
+        }
         Flight::redirect('/connexion');
         return false;
     }

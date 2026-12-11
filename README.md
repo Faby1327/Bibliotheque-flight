@@ -62,6 +62,13 @@ demande l'ancien mot de passe et la confirmation du nouveau.
 Depuis la connexion, **Mot de passe oublié ?** ouvre une demande de
 réinitialisation. Pour l'instant, l'envoi est simulé : le lien est écrit dans
 `storage/password-reset.log`, hors du dossier public.
+Les nouvelles inscriptions doivent vérifier leur adresse avant d'accéder aux
+pages protégées. Le lien est écrit dans `storage/email-verification.log` (aucun
+courriel réel n'est envoyé), expire après 24 heures et peut être renvoyé au
+maximum trois fois par adresse sur quinze minutes. Pour tester, ouvrez ce fichier
+hors du dossier public et utilisez `verification_url`. Lors d'un changement
+d'adresse depuis le profil, l'adresse actuelle reste active jusqu'à confirmation
+de la nouvelle.
 Dans l'espace administrateur, **Journal des actions** conserve les connexions
 échouées, les retraits de livres du catalogue et les suppressions de lignes de
 commande. Il permet de filtrer par action, utilisateur et date ; les mots de
@@ -94,14 +101,24 @@ que la mise à jour. Le détail de la commande affiche ces événements du plus
 ancien au plus récent. Les transitions permises sont `draft` vers `validated`,
 `rejected` ou `cancelled`, puis `validated` vers `delivered`. Les commandes
 existantes ne disposent pas d'événements historiques antérieurs au déploiement.
-La table d'historique est créée automatiquement au démarrage sans effacer les
-données locales.
+La table d'historique est définie dans `database/schema.sql` et créée lors de
+l'initialisation de la base.
 
 
 ## Base de données
 
-La base SQLite locale se trouve dans `database/app.sqlite`. Le schéma est défini dans `database/schema.sql` et les données de départ dans
-`database/seed.sql`.
+La base SQLite locale se trouve dans `database/app.sqlite`. Le schéma de base
+est défini dans `database/schema.sql`, les données de départ dans
+`database/seed.sql`. Pour une base existante qui n'a pas encore le journal,
+appliquez `database/migrate_audit_log.sql` une fois.
+Pour une base existante, appliquez aussi une seule fois la migration de
+vérification des adresses :
+
+```bash
+sqlite3 database/app.sqlite < database/migrate_email_verification.sql
+```
+
+Les comptes déjà présents devront vérifier leur adresse après cette migration.
 La suppression d'un livre est logique : il est retiré du catalogue avec
 `deleted_at`, tandis que ses lignes de commande et leurs informations
 historiques sont conservées.

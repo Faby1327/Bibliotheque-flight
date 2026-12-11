@@ -52,10 +52,21 @@
                 </button>
             </form>
 
+            <details class="verification-resend">
+                <summary>Renvoyer le lien de vérification</summary>
+                <form method="post" action="/verification-email/renvoyer">
+                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                    <label for="verification-email">Adresse e-mail
+                        <input id="verification-email" name="email" type="email" maxlength="254"
+                               value="<?= htmlspecialchars($verificationEmail ?? '', ENT_QUOTES, 'UTF-8') ?>" required>
+                    </label>
+                    <button class="button button-primary submit" type="submit">Renvoyer le lien</button>
+                </form>
+            </details>
+
             <nav class="auth-links">
                 <a href="/inscription">Créer un compte</a>
                 <a href="/mot-de-passe-oublie">Mot de passe oublié ?</a>
-                <a href="/livres">Retour au catalogue</a>
             </nav>
         </section>
     </main>

@@ -41,10 +41,6 @@ $fau = (string) ($_GET['au'] ?? '');
                     <p class="page-sub">Suivez vos commandes et consultez leur statut</p>
                 </div>
             </div>
-            <a class="button back-btn" href="/livres">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-                Retour au catalogue
-            </a>
         </header>
 
         <form class="orders-filters" method="get" role="search">

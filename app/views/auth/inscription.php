@@ -68,7 +68,6 @@
 
             <nav class="auth-links">
                 <a href="/connexion">Déjà inscrit ? Se connecter</a>
-                <a href="/livres">Retour au catalogue</a>
             </nav>
         </section>
     </main>
