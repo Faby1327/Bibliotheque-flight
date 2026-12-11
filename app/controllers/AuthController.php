@@ -77,6 +77,137 @@ class AuthController
         Flight::redirect('/livres');
     }
 
+    public function forgotPasswordForm(): void
+    {
+        if ($this->isAuthenticated()) {
+            Flight::redirect('/livres');
+            return;
+        }
+
+        Flight::render('auth/mot-de-passe-oublie', [
+            'title' => 'Mot de passe oublié',
+            'csrfToken' => $this->csrfToken(),
+            'message' => $this->takeFlash('reset_request_message'),
+            'email' => $this->takeFlash('reset_request_email'),
+        ]);
+    }
+
+    public function requestPasswordReset(): void
+    {
+        if (!$this->validCsrfToken()) {
+            $_SESSION['reset_request_message'] = 'Si un compte correspond à cette adresse, un lien de réinitialisation sera disponible.';
+            Flight::redirect('/mot-de-passe-oublie');
+            return;
+        }
+
+        $email = Flight::request()->data->email;
+        $email = is_string($email) ? strtolower(trim($email)) : '';
+        $genericMessage = 'Si un compte correspond à cette adresse, un lien de réinitialisation sera disponible.';
+        $_SESSION['reset_request_email'] = $email;
+
+        if (filter_var($email, FILTER_VALIDATE_EMAIL) && strlen($email) <= 254) {
+            $emailHash = hash('sha256', $email);
+            $allowed = $this->utilisateur->registerPasswordResetRequest($emailHash);
+
+            if ($allowed) {
+                $user = $this->utilisateur->getByEmail($email);
+                if ($user !== null) {
+                    $token = bin2hex(random_bytes(32));
+                    $this->utilisateur->createPasswordResetToken(
+                        (int) $user['id'],
+                        hash('sha256', $token),
+                        gmdate('Y-m-d H:i:s', time() + 3600)
+                    );
+                    $this->writeSimulatedPasswordResetEmail(
+                        $email,
+                        BASE_URL . '/mot-de-passe-reinitialiser?token=' . rawurlencode($token)
+                    );
+                }
+            }
+        }
+
+        $_SESSION['reset_request_message'] = $genericMessage;
+        Flight::redirect('/mot-de-passe-oublie');
+    }
+
+    public function resetPasswordForm(): void
+    {
+        $token = Flight::request()->query->token;
+        $token = is_string($token) ? $token : '';
+        $validToken = preg_match('/\A[a-f0-9]{64}\z/D', $token) === 1
+            && $this->utilisateur->hasValidPasswordResetToken(hash('sha256', $token));
+
+        Flight::render('auth/mot-de-passe-reinitialiser', [
+            'title' => 'Nouveau mot de passe',
+            'csrfToken' => $this->csrfToken(),
+            'token' => $validToken ? $token : '',
+            'validToken' => $validToken,
+            'errors' => [],
+            'error' => null,
+        ]);
+    }
+
+    public function resetPassword(): void
+    {
+        $request = Flight::request()->data;
+        $token = is_string($request->token ?? null) ? $request->token : '';
+        $tokenHash = preg_match('/\A[a-f0-9]{64}\z/D', $token) === 1
+            ? hash('sha256', $token)
+            : '';
+
+        if ($tokenHash === '' || !$this->utilisateur->hasValidPasswordResetToken($tokenHash)) {
+            $this->renderResetPasswordForm($token, false, [], 'Ce lien est invalide, expiré ou déjà utilisé.', 422);
+            return;
+        }
+
+        if (!$this->validCsrfToken()) {
+            $this->renderResetPasswordForm(
+                $token,
+                true,
+                [],
+                'Le formulaire a expiré. Rechargez la page puis réessayez.',
+                422
+            );
+            return;
+        }
+
+        $newPassword = is_string($request->new_password ?? null) ? $request->new_password : '';
+        $confirmation = is_string($request->password_confirmation ?? null)
+            ? $request->password_confirmation
+            : '';
+        $errors = [];
+
+        if (strlen($newPassword) < 8) {
+            $errors['new_password'] = 'Le mot de passe doit contenir au moins 8 caractères.';
+        }
+        if ($confirmation === '' || !hash_equals($newPassword, $confirmation)) {
+            $errors['password_confirmation'] = 'Les mots de passe ne correspondent pas.';
+        }
+
+        if ($errors !== []) {
+            $this->renderResetPasswordForm($token, true, $errors, null, 422);
+            return;
+        }
+
+        $completed = $this->utilisateur->completePasswordReset(
+            $tokenHash,
+            password_hash($newPassword, PASSWORD_DEFAULT)
+        );
+        if (!$completed) {
+            $this->renderResetPasswordForm(
+                $token,
+                false,
+                [],
+                'Ce lien est invalide, expiré ou déjà utilisé.',
+                422
+            );
+            return;
+        }
+
+        $_SESSION['auth_message'] = 'Votre mot de passe a été réinitialisé. Vous pouvez vous connecter.';
+        Flight::redirect('/connexion');
+    }
+
     public function registerForm(): void
     {
         if ($this->isAuthenticated()) {
@@ -349,6 +480,45 @@ class AuthController
             'passwordMessage' => $passwordMessage,
             'csrfToken' => $this->csrfToken(),
         ]);
+    }
+
+    private function renderResetPasswordForm(
+        string $token,
+        bool $validToken,
+        array $errors,
+        ?string $error,
+        int $status
+    ): void {
+        Flight::response()->status($status);
+        Flight::render('auth/mot-de-passe-reinitialiser', [
+            'title' => 'Nouveau mot de passe',
+            'csrfToken' => $this->csrfToken(),
+            'token' => $validToken ? $token : '',
+            'validToken' => $validToken,
+            'errors' => $errors,
+            'error' => $error,
+        ]);
+    }
+
+    private function writeSimulatedPasswordResetEmail(string $email, string $url): void
+    {
+        $directory = dirname(__DIR__, 2) . '/storage';
+        if (!is_dir($directory) && !mkdir($directory, 0700, true) && !is_dir($directory)) {
+            throw new RuntimeException('Impossible de créer le dossier de courrier simulé.');
+        }
+
+        $path = $directory . '/password-reset.log';
+        $entry = json_encode([
+            'created_at' => gmdate(DATE_ATOM),
+            'to' => $email,
+            'reset_url' => $url,
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        if ($entry === false || file_put_contents($path, $entry . PHP_EOL, FILE_APPEND | LOCK_EX) === false) {
+            throw new RuntimeException('Impossible d’écrire le courrier de réinitialisation simulé.');
+        }
+        if (!chmod($path, 0600)) {
+            throw new RuntimeException('Impossible de protéger le fichier de courrier simulé.');
+        }
     }
 
     private function failProfile(array $errors, array $old): void

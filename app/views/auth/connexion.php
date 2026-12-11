@@ -54,6 +54,7 @@
 
             <nav class="auth-links">
                 <a href="/inscription">Créer un compte</a>
+                <a href="/mot-de-passe-oublie">Mot de passe oublié ?</a>
                 <a href="/livres">Retour au catalogue</a>
             </nav>
         </section>
