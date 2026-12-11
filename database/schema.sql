@@ -11,7 +11,9 @@ CREATE TABLE IF NOT EXISTS livres (
     titre TEXT NOT NULL,
     auteur TEXT NOT NULL,
     description TEXT,
+    prix INTEGER NOT NULL DEFAULT 0 CHECK (prix >= 0),
     couverture_base64 TEXT,
+    couverture TEXT,
     categorie_id INTEGER NOT NULL,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (categorie_id) REFERENCES categories(id) ON DELETE RESTRICT
@@ -21,8 +23,65 @@ CREATE TABLE IF NOT EXISTS utilisateurs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom TEXT NOT NULL,
     email TEXT NOT NULL UNIQUE,
-    role TEXT NOT NULL DEFAULT 'utilisateur',
+    password_hash TEXT,
+    role TEXT NOT NULL DEFAULT 'membre',
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS commandes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    membre_id INTEGER NOT NULL,
+    statut TEXT NOT NULL DEFAULT 'draft'
+        CHECK (statut IN ('draft', 'validated', 'delivered', 'cancelled', 'rejected')),
+    total_ar INTEGER NOT NULL DEFAULT 0 CHECK (total_ar >= 0),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (membre_id) REFERENCES utilisateurs(id) ON DELETE RESTRICT
+);
+
+CREATE TABLE IF NOT EXISTS commande_lignes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    commande_id INTEGER NOT NULL,
+    livre_id INTEGER,
+    titre_livre TEXT NOT NULL,
+    quantite INTEGER NOT NULL CHECK (quantite > 0),
+    prix_unitaire_ar INTEGER NOT NULL CHECK (prix_unitaire_ar >= 0),
+    FOREIGN KEY (commande_id) REFERENCES commandes(id) ON DELETE CASCADE,
+    FOREIGN KEY (livre_id) REFERENCES livres(id) ON DELETE SET NULL
+);
+
+CREATE TRIGGER IF NOT EXISTS commande_lignes_after_insert
+AFTER INSERT ON commande_lignes
+BEGIN
+    UPDATE commandes
+    SET total_ar = (
+        SELECT COALESCE(SUM(quantite * prix_unitaire_ar), 0)
+        FROM commande_lignes
+        WHERE commande_id = NEW.commande_id
+    )
+    WHERE id = NEW.commande_id;
+END;
+
+CREATE TRIGGER IF NOT EXISTS commande_lignes_after_update
+AFTER UPDATE ON commande_lignes
+BEGIN
+    UPDATE commandes
+    SET total_ar = (
+        SELECT COALESCE(SUM(quantite * prix_unitaire_ar), 0)
+        FROM commande_lignes
+        WHERE commande_id = NEW.commande_id
+    )
+    WHERE id = NEW.commande_id;
+END;
+
+CREATE TRIGGER IF NOT EXISTS commande_lignes_after_delete
+AFTER DELETE ON commande_lignes
+BEGIN
+    UPDATE commandes
+    SET total_ar = (
+        SELECT COALESCE(SUM(quantite * prix_unitaire_ar), 0)
+        FROM commande_lignes
+        WHERE commande_id = OLD.commande_id
+    )
+    WHERE id = OLD.commande_id;
+END;
 
