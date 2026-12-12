@@ -37,11 +37,12 @@
                 'cancelled' => 'Annulée',
                 'rejected' => 'Refusée par l’admin',
             ];
+            $createdAt = appDateTimeFromUtc($commande['created_at']);
             ?>
             <div class="summary">
                 <span class="status status-<?= htmlspecialchars($commande['statut'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($statusLabels[$commande['statut']] ?? $commande['statut'], ENT_QUOTES, 'UTF-8') ?></span>
-                <time datetime="<?= htmlspecialchars($commande['created_at'], ENT_QUOTES, 'UTF-8') ?>">
-                    Passée le <?= htmlspecialchars(date('d/m/Y H:i', strtotime($commande['created_at'])), ENT_QUOTES, 'UTF-8') ?>
+                <time datetime="<?= htmlspecialchars($createdAt->format(DateTimeInterface::ATOM), ENT_QUOTES, 'UTF-8') ?>">
+                    Passée le <?= htmlspecialchars($createdAt->format('d/m/Y H:i'), ENT_QUOTES, 'UTF-8') ?>
                 </time>
             </div>
 
@@ -97,11 +98,12 @@
                             </thead>
                             <tbody>
                                 <?php foreach ($commande['historique_statuts'] as $changement): ?>
+                                    <?php $changedAt = appDateTimeFromUtc($changement['created_at']); ?>
                                     <tr>
                                         <td>#<?= (int) $commande['id'] ?></td>
                                         <td>
-                                            <time datetime="<?= htmlspecialchars($changement['created_at'], ENT_QUOTES, 'UTF-8') ?>">
-                                                <?= htmlspecialchars(date('d/m/Y H:i', strtotime($changement['created_at'])), ENT_QUOTES, 'UTF-8') ?>
+                                            <time datetime="<?= htmlspecialchars($changedAt->format(DateTimeInterface::ATOM), ENT_QUOTES, 'UTF-8') ?>">
+                                                <?= htmlspecialchars($changedAt->format('d/m/Y H:i'), ENT_QUOTES, 'UTF-8') ?>
                                             </time>
                                         </td>
                                         <td>

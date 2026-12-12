@@ -77,10 +77,11 @@
                     </thead>
                     <tbody>
                     <?php foreach ($entries as $entry): ?>
+                        <?php $createdAt = appDateTimeFromUtc($entry['created_at']); ?>
                         <tr>
                             <td>
-                                <time datetime="<?= htmlspecialchars($entry['created_at'], ENT_QUOTES, 'UTF-8') ?>">
-                                    <?= htmlspecialchars(date('d/m/Y H:i:s', strtotime($entry['created_at'])), ENT_QUOTES, 'UTF-8') ?>
+                                <time datetime="<?= htmlspecialchars($createdAt->format(DateTimeInterface::ATOM), ENT_QUOTES, 'UTF-8') ?>">
+                                    <?= htmlspecialchars($createdAt->format('d/m/Y H:i:s'), ENT_QUOTES, 'UTF-8') ?>
                                 </time>
                             </td>
                             <td><?= htmlspecialchars(AuditLog::ACTIONS[$entry['action']], ENT_QUOTES, 'UTF-8') ?></td>

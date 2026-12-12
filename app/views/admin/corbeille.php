@@ -45,14 +45,15 @@
                     </thead>
                     <tbody>
                     <?php foreach ($livres as $livre): ?>
+                        <?php $deletedAt = appDateTimeFromUtc($livre['deleted_at']); ?>
                         <tr>
                             <td><?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?></td>
                             <td><?= htmlspecialchars($livre['auteur'], ENT_QUOTES, 'UTF-8') ?></td>
                             <td><?= htmlspecialchars($livre['categorie'], ENT_QUOTES, 'UTF-8') ?></td>
                             <td><?= number_format((int) $livre['prix'], 0, ',', ' ') ?> Ar</td>
                             <td>
-                                <time datetime="<?= htmlspecialchars($livre['deleted_at'], ENT_QUOTES, 'UTF-8') ?>">
-                                    <?= htmlspecialchars(date('d/m/Y H:i:s', strtotime($livre['deleted_at'])), ENT_QUOTES, 'UTF-8') ?>
+                                <time datetime="<?= htmlspecialchars($deletedAt->format(DateTimeInterface::ATOM), ENT_QUOTES, 'UTF-8') ?>">
+                                    <?= htmlspecialchars($deletedAt->format('d/m/Y H:i:s'), ENT_QUOTES, 'UTF-8') ?>
                                 </time>
                             </td>
                             <td>

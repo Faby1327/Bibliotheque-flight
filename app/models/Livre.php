@@ -308,4 +308,67 @@ class Livre
         }
     }
 
+    public function purgeExpiredDeletedBooks(int $retentionMinutes): int
+    {
+        if ($retentionMinutes < 1) {
+            throw new InvalidArgumentException('Le délai de conservation doit être supérieur à zéro.');
+        }
+
+        $this->connection->beginTransaction();
+
+        try {
+            $expiredBooksStatement = $this->connection->prepare(
+                "SELECT id, titre
+                 FROM livres
+                 WHERE deleted_at IS NOT NULL
+                   AND deleted_at <= datetime('now', :retention)
+                 ORDER BY deleted_at ASC, id ASC"
+            );
+            $expiredBooksStatement->execute([
+                'retention' => '-' . $retentionMinutes . ' minutes',
+            ]);
+            $expiredBooks = $expiredBooksStatement->fetchAll();
+
+            $deleteStatement = $this->connection->prepare(
+                "DELETE FROM livres
+                 WHERE id = :id
+                   AND deleted_at IS NOT NULL
+                   AND deleted_at <= datetime('now', :retention)"
+            );
+            $auditLog = new AuditLog();
+            $deletedCount = 0;
+
+            foreach ($expiredBooks as $book) {
+                $deleteStatement->execute([
+                    'id' => $book['id'],
+                    'retention' => '-' . $retentionMinutes . ' minutes',
+                ]);
+
+                if ($deleteStatement->rowCount() !== 1) {
+                    continue;
+                }
+
+                $auditLog->record(
+                    null,
+                    'book_permanently_deleted',
+                    'livre',
+                    (int) $book['id'],
+                    'Suppression automatique après ' . $retentionMinutes
+                        . ' minute(s) dans la corbeille : ' . $book['titre']
+                );
+                $deletedCount++;
+            }
+
+            $this->connection->commit();
+
+            return $deletedCount;
+        } catch (Throwable $exception) {
+            if ($this->connection->inTransaction()) {
+                $this->connection->rollBack();
+            }
+
+            throw $exception;
+        }
+    }
+
 }

@@ -80,7 +80,7 @@ $fau = (string) ($_GET['au'] ?? '');
                 $statut = (string) $commande['statut'];
                 $detailUrl = htmlspecialchars($detailBase, ENT_QUOTES, 'UTF-8') . '/' . $id;
                 $nb = isset($commande['nb_articles']) ? (int) $commande['nb_articles'] : null;
-                $ts = strtotime($commande['created_at']);
+                $createdAt = appDateTimeFromUtc($commande['created_at']);
                 ?>
                 <section class="order" aria-labelledby="commande-<?= $id ?>">
                     <span class="order-thumb" aria-hidden="true">🛒</span>
@@ -91,7 +91,7 @@ $fau = (string) ($_GET['au'] ?? '');
                         </h2>
                         <p class="order-meta">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
-                            <time datetime="<?= htmlspecialchars($commande['created_at'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars(date('d/m/Y \à H:i', $ts), ENT_QUOTES, 'UTF-8') ?></time>
+                            <time datetime="<?= htmlspecialchars($createdAt->format(DateTimeInterface::ATOM), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($createdAt->format('d/m/Y \à H:i'), ENT_QUOTES, 'UTF-8') ?></time>
                         </p>
                         <?php if ($nb !== null): ?>
                             <p class="order-meta">

@@ -76,8 +76,10 @@ action, utilisateur et date ; les mots de passe et les jetons n'y sont jamais
 enregistrés. Dans **Corbeille**, l'administrateur peut restaurer un livre ou le
 supprimer définitivement. La restauration ne concerne que le livre : les
 commandes et leurs lignes restent inchangées afin de préserver leur historique.
-La corbeille n'est jamais vidée automatiquement ; une suppression définitive
-nécessite l'action explicite d'un administrateur.
+Un script planifié supprime automatiquement les livres restés plus longtemps
+que le délai de conservation dans la corbeille. Les suppressions automatiques
+sont également inscrites au journal ; les commandes et leurs informations
+historiques sont conservées.
 
 ## Commandes
 
@@ -136,6 +138,36 @@ La suppression d'un livre est logique : il est retiré du catalogue avec
 historiques sont conservées. La suppression définitive d'un livre dans la
 corbeille met à `NULL` la référence optionnelle de ses lignes de commande ;
 leurs titres et prix historiques restent conservés.
+Les dates stockées en UTC sont affichées en heure locale d'Antananarivo.
+
+### Vidage automatique de la corbeille
+
+Le script `scripts/purge-corbeille.php` doit être appelé par une tâche planifiée
+cron. Pour vérifier le fonctionnement, configurez temporairement une exécution
+chaque minute avec une conservation de cinq minutes, depuis la racine du projet :
+
+```cron
+* * * * * cd /chemin/absolu/vers/Bibliotheque-flight && TRASH_RETENTION_MINUTES=5 /usr/bin/php scripts/purge-corbeille.php >> storage/trash-purge.log 2>&1
+```
+
+Le cron lance la vérification chaque minute ; un livre devient admissible à la
+suppression après cinq minutes dans la corbeille et sera supprimé au prochain
+passage. Pour activer cette configuration, ouvrez `crontab -e` et remplacez le
+chemin du projet et celui de PHP par leurs chemins absolus sur votre machine.
+Les éléments concernés sont supprimés définitivement : effectuez ce test avec
+des données que vous pouvez perdre.
+
+Après le test, remplacez la fréquence par une exécution quotidienne et augmentez
+le délai de conservation, par exemple à 30 jours (`TRASH_RETENTION_MINUTES=43200`).
+Dans `crontab -e`, remplacez la ligne de test par :
+
+```cron
+0 2 * * * cd /chemin/absolu/vers/Bibliotheque-flight && TRASH_RETENTION_MINUTES=43200 /usr/bin/php scripts/purge-corbeille.php >> storage/trash-purge.log 2>&1
+```
+
+La tâche doit rester configurée sur l'hôte pour que le nettoyage automatique
+continue à fonctionner.
+
 La limite est de trois demandes par adresse sur quinze minutes. Les jetons sont
 stockés sous forme d'empreinte et expirent après une heure.
 
