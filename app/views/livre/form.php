@@ -84,6 +84,18 @@
             </div>
 
             <div class="form-row">
+                <span class="form-icon" aria-hidden="true">📦</span>
+                <label>
+                    Nombre d’exemplaires en stock
+                    <input type="number" name="stock" min="0" step="1"
+                           value="<?= htmlspecialchars((string) ($old['stock'] ?? 0), ENT_QUOTES, 'UTF-8') ?>" required>
+                    <?php if (!empty($errors['stock'])): ?>
+                        <span class="field-error" role="alert"><?= htmlspecialchars($errors['stock'], ENT_QUOTES, 'UTF-8') ?></span>
+                    <?php endif; ?>
+                </label>
+            </div>
+
+            <div class="form-row">
                 <span class="form-icon" aria-hidden="true">📁</span>
                 <label>
                     Catégorie

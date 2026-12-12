@@ -28,6 +28,7 @@ $fq = trim((string) ($_GET['q'] ?? ''));
 $fstatut = (string) ($_GET['statut'] ?? '');
 $fdu = (string) ($_GET['du'] ?? '');
 $fau = (string) ($_GET['au'] ?? '');
+$lateOnly = $lateOnly ?? false;
 ?>
 <div class="layout">
     <?php require __DIR__ . '/../partials/nav.php'; ?>
@@ -44,6 +45,9 @@ $fau = (string) ($_GET['au'] ?? '');
         </header>
 
         <form class="orders-filters" method="get" role="search">
+            <?php if ($lateOnly): ?>
+                <input type="hidden" name="en_retard" value="1">
+            <?php endif; ?>
             <label class="search">
                 <span class="sr-only">Rechercher une commande</span>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
@@ -66,6 +70,11 @@ $fau = (string) ($_GET['au'] ?? '');
             </div>
             <button class="button button-dark" type="submit">Appliquer</button>
         </form>
+
+        <?php if ($lateOnly): ?>
+            <p class="message" role="status">Affichage des commandes en brouillon attendant une validation depuis au moins <?= LATE_ORDER_MINUTES ?> minutes.</p>
+            <p><a class="button button-secondary" href="/admin/commandes">Afficher toutes les commandes</a></p>
+        <?php endif; ?>
 
         <?php if ($message !== null): ?>
             <p class="message" role="status"><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></p>

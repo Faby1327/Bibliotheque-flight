@@ -15,10 +15,11 @@ class Livre
         string $sort,
         string $direction,
         int $limit = 3,
-        int $offset = 0
+        int $offset = 0,
+        bool $lowStockOnly = false
     ): array
     {
-        [$where, $parameters] = $this->buildFilters($search, $categoryId);
+        [$where, $parameters] = $this->buildFilters($search, $categoryId, $lowStockOnly);
         $columns = [
             'titre' => 'livres.titre',
             'auteur' => 'livres.auteur',
@@ -29,7 +30,7 @@ class Livre
         $sortDirection = strtolower($direction) === 'desc' ? 'DESC' : 'ASC';
 
         $statement = $this->connection->prepare(
-            'SELECT livres.id, livres.titre, livres.auteur, livres.description, livres.prix, livres.couverture,
+            'SELECT livres.id, livres.titre, livres.auteur, livres.description, livres.prix, livres.stock, livres.couverture,
                     categories.nom AS categorie
              FROM livres
              INNER JOIN categories ON categories.id = livres.categorie_id
@@ -50,7 +51,7 @@ class Livre
     public function getById(int $id): ?array
     {
         $statement = $this->connection->prepare(
-            'SELECT livres.id, livres.titre, livres.auteur, livres.description, livres.prix, livres.couverture,
+            'SELECT livres.id, livres.titre, livres.auteur, livres.description, livres.prix, livres.stock, livres.couverture,
                     livres.categorie_id, categories.nom AS categorie
              FROM livres
              INNER JOIN categories ON categories.id = livres.categorie_id
@@ -72,13 +73,13 @@ class Livre
     public function getOrderableBooks(): array
     {
         return $this->connection
-            ->query('SELECT id, titre, prix FROM livres WHERE deleted_at IS NULL ORDER BY titre ASC')
+            ->query('SELECT id, titre, prix, stock FROM livres WHERE deleted_at IS NULL AND stock > 0 ORDER BY titre ASC')
             ->fetchAll();
     }
 
-    public function getCount(?string $search, ?int $categoryId): int
+    public function getCount(?string $search, ?int $categoryId, bool $lowStockOnly = false): int
     {
-        [$where, $parameters] = $this->buildFilters($search, $categoryId);
+        [$where, $parameters] = $this->buildFilters($search, $categoryId, $lowStockOnly);
         $statement = $this->connection->prepare(
             'SELECT COUNT(*) FROM livres
              INNER JOIN categories ON categories.id = livres.categorie_id' . $where
@@ -113,7 +114,7 @@ class Livre
             ->fetchColumn();
     }
 
-    private function buildFilters(?string $search, ?int $categoryId): array
+    private function buildFilters(?string $search, ?int $categoryId, bool $lowStockOnly = false): array
     {
         $conditions = ['livres.deleted_at IS NULL'];
         $parameters = [];
@@ -128,14 +129,19 @@ class Livre
             $parameters['category_id'] = $categoryId;
         }
 
+        if ($lowStockOnly) {
+            $conditions[] = 'livres.stock <= :stock_threshold';
+            $parameters['stock_threshold'] = LOW_STOCK_THRESHOLD;
+        }
+
         return [$conditions === [] ? '' : ' WHERE ' . implode(' AND ', $conditions), $parameters];
     }
 
     public function create(array $data): int
     {
         $statement = $this->connection->prepare(
-            'INSERT INTO livres (titre, auteur, description, categorie_id, prix, couverture)
-             VALUES (:titre, :auteur, :description, :categorie_id, :prix, :couverture)'
+            'INSERT INTO livres (titre, auteur, description, categorie_id, prix, stock, couverture)
+             VALUES (:titre, :auteur, :description, :categorie_id, :prix, :stock, :couverture)'
         );
         $statement->execute([
             'titre' => $data['titre'],
@@ -143,6 +149,7 @@ class Livre
             'description' => $data['description'] !== '' ? $data['description'] : null,
             'categorie_id' => $data['categorie_id'],
             'prix' => $data['prix'],
+            'stock' => $data['stock'],
             'couverture' => $data['couverture'] ?? null,
         ]);
 
@@ -154,7 +161,7 @@ class Livre
         $statement = $this->connection->prepare(
             'UPDATE livres
              SET titre = :titre, auteur = :auteur, description = :description,
-                 categorie_id = :categorie_id, prix = :prix, couverture = :couverture
+                 categorie_id = :categorie_id, prix = :prix, stock = :stock, couverture = :couverture
              WHERE id = :id AND deleted_at IS NULL'
         );
 
@@ -165,6 +172,7 @@ class Livre
             'description' => $data['description'] !== '' ? $data['description'] : null,
             'categorie_id' => $data['categorie_id'],
             'prix' => $data['prix'],
+            'stock' => $data['stock'],
             'couverture' => $data['couverture'] ?? null,
         ]);
 

@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS livres (
     auteur TEXT NOT NULL,
     description TEXT,
     prix INTEGER NOT NULL DEFAULT 0 CHECK (prix >= 0),
+    stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
     couverture_base64 TEXT,
     couverture TEXT,
     categorie_id INTEGER NOT NULL,

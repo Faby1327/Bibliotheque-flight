@@ -24,6 +24,8 @@ class LivresController
         $sortInput = $query->sort ?? 'titre';
         $sort = in_array($sortInput, ['titre', 'auteur', 'categorie', 'prix'], true) ? $sortInput : 'titre';
         $direction = strtolower((string) ($query->direction ?? 'asc')) === 'desc' ? 'desc' : 'asc';
+        $lowStockOnly = ($_SESSION['auth_user']['role'] ?? null) === 'admin'
+            && ($query->stock_bas ?? '') === '1';
         $livresParPage = 5;
         $pageDemandee = filter_var(
             $query->page ?? null,
@@ -31,7 +33,7 @@ class LivresController
             ['options' => ['min_range' => 1]]
         );
         $page = $pageDemandee === false ? 1 : $pageDemandee;
-        $nombreLivres = $this->livre->getCount($search, $categoryId);
+        $nombreLivres = $this->livre->getCount($search, $categoryId, $lowStockOnly);
         $nombrePages = max(1, (int) ceil($nombreLivres / $livresParPage));
         $page = min($page, $nombrePages);
 
@@ -43,13 +45,15 @@ class LivresController
                 $sort,
                 $direction,
                 $livresParPage,
-                ($page - 1) * $livresParPage
+                ($page - 1) * $livresParPage,
+                $lowStockOnly
             ),
             'categories' => $this->livre->getCategories(),
             'search' => $search,
             'categoryId' => $categoryId,
             'sort' => $sort,
             'direction' => $direction,
+            'lowStockOnly' => $lowStockOnly,
             'page' => $page,
             'nombrePages' => $nombrePages,
             'bookColumns' => min($livresParPage, 7),
@@ -303,6 +307,11 @@ class LivresController
             'auteur' => $this->formString($request->data->auteur),
             'description' => $this->formString($request->data->description),
             'prix' => $this->formString($request->data->prix),
+            'stock' => filter_var(
+                $request->data->stock ?? null,
+                FILTER_VALIDATE_INT,
+                ['options' => ['min_range' => 0]]
+            ),
             'categorie_id' => filter_var(
                 $request->data->categorie_id ?? null,
                 FILTER_VALIDATE_INT
@@ -377,6 +386,9 @@ class LivresController
         }
         if (!preg_match('/^\d+$/D', $data['prix'])) {
             $errors['prix'] = 'Saisissez un prix entier en ariary, positif ou nul.';
+        }
+        if ($data['stock'] === false || $data['stock'] === null) {
+            $errors['stock'] = 'Saisissez un nombre entier d’exemplaires positif ou nul.';
         }
         if ($data['categorie_id'] === false || $data['categorie_id'] === null) {
             $errors['categorie_id'] = 'Choisissez une categorie.';

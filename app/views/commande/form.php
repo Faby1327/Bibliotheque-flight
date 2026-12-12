@@ -49,6 +49,7 @@
                                             <?= (int) ($line['livre_id'] ?? 0) === (int) $book['id'] ? 'selected' : '' ?>>
                                             <?= htmlspecialchars($book['titre'], ENT_QUOTES, 'UTF-8') ?>
                                             — <?= number_format((int) $book['prix'], 0, ',', ' ') ?> Ar
+                                            (<?= (int) $book['stock'] ?> en stock)
                                         </option>
                                     <?php endforeach; ?>
                                 </select>
@@ -93,6 +94,7 @@
                                 <option value="<?= (int) $book['id'] ?>">
                                     <?= htmlspecialchars($book['titre'], ENT_QUOTES, 'UTF-8') ?>
                                     — <?= number_format((int) $book['prix'], 0, ',', ' ') ?> Ar
+                                    (<?= (int) $book['stock'] ?> en stock)
                                 </option>
                             <?php endforeach; ?>
                         </select>

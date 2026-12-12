@@ -80,6 +80,12 @@ Un script planifié supprime automatiquement les livres restés plus longtemps
 que le délai de conservation dans la corbeille. Les suppressions automatiques
 sont également inscrites au journal ; les commandes et leurs informations
 historiques sont conservées.
+Le stock est affiché sur chaque carte. À zéro, le livre reste au catalogue
+mais ne peut plus être commandé. Le stock est décrémenté à la validation
+administrateur de la commande, après vérification atomique des quantités
+disponibles. Le tableau de bord signale les livres ayant cinq exemplaires ou
+moins et les brouillons en attente de validation depuis au moins cinq minutes ;
+ces seuils de test sont définis dans `app/config.php`.
 
 ## Commandes
 
@@ -126,6 +132,17 @@ sqlite3 database/app.sqlite < database/migrate_email_verification.sql
 ```
 
 Les comptes déjà présents devront vérifier leur adresse après cette migration.
+Pour ajouter le stock à une base existante, appliquez une fois :
+
+```bash
+sqlite3 database/app.sqlite < database/migrate_stock.sql
+```
+
+Les livres déjà présents sont initialisés à zéro exemplaire, car l’application
+n’avait pas de quantités enregistrées. Renseignez leur stock dans le formulaire
+de modification du livre avant de prendre des commandes. Les quantités du jeu de
+données de démonstration sont fictives et servent à tester les ruptures et les
+alertes de stock bas.
 Pour activer les événements de restauration et de suppression définitive sur
 une base qui possède déjà le journal, appliquez une fois :
 

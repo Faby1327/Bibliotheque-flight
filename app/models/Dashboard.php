@@ -18,10 +18,10 @@ class Dashboard
                  WHERE statut IN ('validated', 'delivered')
                    AND date(created_at) BETWEEN :revenue_from AND :revenue_to) AS revenue,
                 (SELECT COUNT(DISTINCT membre_id) FROM commandes
-                 WHERE statut IN ('validated', 'delivered')
-                   AND date(created_at) BETWEEN :clients_from AND :clients_to) AS clients,
+                 WHERE date(created_at) BETWEEN :clients_from AND :clients_to) AS clients,
                 (SELECT COUNT(*) FROM commandes WHERE statut = 'draft') AS pending_orders,
-                (SELECT COUNT(*) FROM livres WHERE deleted_at IS NULL) AS available_books"
+                (SELECT COUNT(*) FROM livres
+                 WHERE deleted_at IS NULL AND stock > 0) AS available_books"
         );
         $statement->execute([
             'revenue_from' => $from,
@@ -37,6 +37,28 @@ class Dashboard
             'clients' => (int) ($row['clients'] ?? 0),
             'pending_orders' => (int) ($row['pending_orders'] ?? 0),
             'available_books' => (int) ($row['available_books'] ?? 0),
+        ];
+    }
+
+    public function getAlerts(): array
+    {
+        $statement = $this->connection->prepare(
+            "SELECT
+                (SELECT COUNT(*) FROM livres
+                 WHERE deleted_at IS NULL AND stock <= :stock_threshold) AS low_stock_books,
+                (SELECT COUNT(*) FROM commandes
+                 WHERE statut = 'draft'
+                   AND created_at <= datetime('now', :late_order_age)) AS late_orders"
+        );
+        $statement->execute([
+            'stock_threshold' => LOW_STOCK_THRESHOLD,
+            'late_order_age' => '-' . LATE_ORDER_MINUTES . ' minutes',
+        ]);
+        $row = $statement->fetch() ?: [];
+
+        return [
+            'low_stock_books' => (int) ($row['low_stock_books'] ?? 0),
+            'late_orders' => (int) ($row['late_orders'] ?? 0),
         ];
     }
 

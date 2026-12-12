@@ -23,8 +23,14 @@
         <?php if (!empty($error)): ?>
             <p class="error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
         <?php endif; ?>
+        <?php if ($lowStockOnly): ?>
+            <p class="message" role="status">Affichage des livres à <?= LOW_STOCK_THRESHOLD ?> exemplaires ou moins.</p>
+        <?php endif; ?>
 
         <form class="filters catalogue-filters" method="get" action="/livres">
+            <?php if ($lowStockOnly): ?>
+                <input type="hidden" name="stock_bas" value="1">
+            <?php endif; ?>
             <label class="search">
                 <span class="sr-only">Recherche</span>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -66,6 +72,9 @@
         <div class="toolbar">
             <span><?= (int) $nombrePages ?> page<?= $nombrePages > 1 ? 's' : '' ?></span>
             <?php if (($_SESSION['auth_user']['role'] ?? null) === 'admin'): ?>
+                <a class="button button-secondary" href="<?= $lowStockOnly ? '/livres' : '/livres?stock_bas=1' ?>">
+                    <?= $lowStockOnly ? 'Voir tout le catalogue' : 'Voir les stocks bas' ?>
+                </a>
                 <a class="button button-primary" href="/livres/nouveau">
                     <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
                     Ajouter un livre
@@ -74,7 +83,9 @@
         </div>
 
         <?php if ($livres === []): ?>
-            <p>Aucun livre ne correspond à ces critères.</p>
+            <p><?= $lowStockOnly
+                ? 'Aucun livre ne se trouve actuellement sous le seuil de stock bas.'
+                : 'Aucun livre ne correspond à ces critères.' ?></p>
         <?php else: ?>
             <div class="book-grid" style="--book-columns: <?= (int) $bookColumns ?>;">
                 <?php foreach ($livres as $livre): ?>
@@ -83,6 +94,9 @@
                     $coverImage = is_string($coverName) && preg_match('/\A[a-zA-Z0-9._-]+\.(?:jpe?g|png|webp)\z/i', $coverName)
                         ? '/images/livres/' . rawurlencode($coverName)
                         : null;
+                    $stock = (int) $livre['stock'];
+                    $availability = bookAvailability($stock);
+                    $isAdmin = ($_SESSION['auth_user']['role'] ?? null) === 'admin';
                     ?>
                     <article class="book-card">
                         <div class="cover cover-<?= (int) $livre['id'] % 5 ?>"<?= $coverImage !== null ? '' : ' aria-hidden="true"' ?>>
@@ -98,8 +112,19 @@
                         <p class="book-author"><?= htmlspecialchars($livre['auteur'], ENT_QUOTES, 'UTF-8') ?></p>
                         <span class="book-cat"><?= htmlspecialchars($livre['categorie'], ENT_QUOTES, 'UTF-8') ?></span>
                         <p class="book-price"><?= number_format((int) $livre['prix'], 0, ',', ' ') ?> Ar</p>
+                        <p class="book-stock <?= $isAdmin
+                            ? ($stock <= LOW_STOCK_THRESHOLD ? 'book-stock-low' : 'book-stock-available')
+                            : $availability['class'] ?>">
+                            <?php if ($isAdmin): ?>
+                                <span aria-hidden="true">📦</span>
+                                <?= $stock ?> exemplaire<?= $stock > 1 ? 's' : '' ?>
+                            <?php else: ?>
+                                <span aria-hidden="true"><?= $availability['icon'] ?></span>
+                                <?= htmlspecialchars($availability['label'], ENT_QUOTES, 'UTF-8') ?>
+                            <?php endif; ?>
+                        </p>
                         <div class="book-actions">
-                            <?php if (($_SESSION['auth_user']['role'] ?? null) === 'membre'): ?>
+                            <?php if (($_SESSION['auth_user']['role'] ?? null) === 'membre' && (int) $livre['stock'] > 0): ?>
                                 <a class="button button-primary" href="/commandes/nouvelle?livre_id=<?= (int) $livre['id'] ?>">
                                     <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h2.5l2.8 12.1a1.5 1.5 0 0 0 1.5 1.1h8.8a1.5 1.5 0 0 0 1.5-1.2L21 8H5"/></svg>Commander
                                 </a>
@@ -111,14 +136,18 @@
 
             <?php if ($nombrePages > 1): ?>
                 <?php
-                $pageLink = static function (int $targetPage) use ($search, $categoryId, $sort, $direction): string {
-                    return '/livres?' . http_build_query([
+                $pageLink = static function (int $targetPage) use ($search, $categoryId, $sort, $direction, $lowStockOnly): string {
+                    $query = [
                         'q' => $search,
                         'category' => $categoryId,
                         'sort' => $sort,
                         'direction' => $direction,
                         'page' => $targetPage,
-                    ]);
+                    ];
+                    if ($lowStockOnly) {
+                        $query['stock_bas'] = '1';
+                    }
+                    return '/livres?' . http_build_query($query);
                 };
                 ?>
                 <nav class="pagination" aria-label="Pagination du catalogue">
