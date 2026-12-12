@@ -210,6 +210,12 @@ class LivresController
             return;
         }
 
+        if (!$this->validCsrfToken()) {
+            $this->setFlash('error', 'La demande a expiré. Réessayez.');
+            Flight::redirect('/livres');
+            return;
+        }
+
         if ($this->livre->delete((int) $id, (int) $_SESSION['auth_user']['id'])) {
             $this->setFlash('message', 'Le livre a ete retire du catalogue.');
         } else {
@@ -217,6 +223,75 @@ class LivresController
         }
 
         Flight::redirect('/livres');
+    }
+
+    public function trash(): void
+    {
+        if (!AccessControl::requireAdmin()) {
+            return;
+        }
+
+        $pageSize = 20;
+        $requestedPage = filter_var(
+            Flight::request()->query->page ?? null,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
+        $page = $requestedPage === false ? 1 : $requestedPage;
+        $deletedCount = $this->livre->getDeletedCount();
+        $pageCount = max(1, (int) ceil($deletedCount / $pageSize));
+        $page = min($page, $pageCount);
+
+        Flight::render('admin/corbeille', [
+            'title' => 'Corbeille',
+            'livres' => $this->livre->getDeletedBooks($pageSize, ($page - 1) * $pageSize),
+            'page' => $page,
+            'pageCount' => $pageCount,
+            'message' => $this->takeFlash('message'),
+            'error' => $this->takeFlash('error'),
+        ]);
+    }
+
+    public function restore(string $id): void
+    {
+        if (!AccessControl::requireAdmin()) {
+            return;
+        }
+
+        if (!$this->validCsrfToken()) {
+            $this->setFlash('error', 'La demande a expiré. Réessayez.');
+            Flight::redirect('/admin/corbeille');
+            return;
+        }
+
+        if ($this->livre->restore((int) $id, (int) $_SESSION['auth_user']['id'])) {
+            $this->setFlash('message', 'Le livre a été restauré dans le catalogue.');
+        } else {
+            $this->setFlash('error', 'Ce livre est introuvable ou ne se trouve plus dans la corbeille.');
+        }
+
+        Flight::redirect('/admin/corbeille');
+    }
+
+    public function permanentlyDelete(string $id): void
+    {
+        if (!AccessControl::requireAdmin()) {
+            return;
+        }
+
+        if (!$this->validCsrfToken()) {
+            $this->setFlash('error', 'La demande a expiré. Réessayez.');
+            Flight::redirect('/admin/corbeille');
+            return;
+        }
+
+        if ($this->livre->permanentlyDelete((int) $id, (int) $_SESSION['auth_user']['id'])) {
+            $this->setFlash('message', 'Le livre a été supprimé définitivement.');
+        } else {
+            $this->setFlash('error', 'Ce livre est introuvable ou ne se trouve plus dans la corbeille.');
+        }
+
+        Flight::redirect('/admin/corbeille');
     }
 
     private function readForm(): array
@@ -323,5 +398,14 @@ class LivresController
         unset($_SESSION[$key]);
 
         return $value;
+    }
+
+    private function validCsrfToken(): bool
+    {
+        $token = Flight::request()->data->csrf_token;
+
+        return is_string($token)
+            && isset($_SESSION['csrf_token'])
+            && hash_equals($_SESSION['csrf_token'], $token);
     }
 }

@@ -88,6 +88,31 @@ class Livre
         return (int) $statement->fetchColumn();
     }
 
+    public function getDeletedBooks(int $limit, int $offset): array
+    {
+        $statement = $this->connection->prepare(
+            'SELECT livres.id, livres.titre, livres.auteur, livres.prix, livres.deleted_at,
+                    categories.nom AS categorie
+             FROM livres
+             INNER JOIN categories ON categories.id = livres.categorie_id
+             WHERE livres.deleted_at IS NOT NULL
+             ORDER BY livres.deleted_at DESC, livres.id DESC
+             LIMIT :limit OFFSET :offset'
+        );
+        $statement->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $statement->bindValue(':offset', $offset, PDO::PARAM_INT);
+        $statement->execute();
+
+        return $statement->fetchAll();
+    }
+
+    public function getDeletedCount(): int
+    {
+        return (int) $this->connection
+            ->query('SELECT COUNT(*) FROM livres WHERE deleted_at IS NOT NULL')
+            ->fetchColumn();
+    }
+
     private function buildFilters(?string $search, ?int $categoryId): array
     {
         $conditions = ['livres.deleted_at IS NULL'];
@@ -180,6 +205,96 @@ class Livre
                 'livre',
                 $id,
                 'Livre retiré du catalogue : ' . $title
+            );
+            $this->connection->commit();
+
+            return true;
+        } catch (Throwable $exception) {
+            if ($this->connection->inTransaction()) {
+                $this->connection->rollBack();
+            }
+
+            throw $exception;
+        }
+    }
+
+    public function restore(int $id, int $actorId): bool
+    {
+        $this->connection->beginTransaction();
+
+        try {
+            $bookStatement = $this->connection->prepare(
+                'SELECT titre FROM livres WHERE id = :id AND deleted_at IS NOT NULL'
+            );
+            $bookStatement->execute(['id' => $id]);
+            $title = $bookStatement->fetchColumn();
+
+            if (!is_string($title)) {
+                $this->connection->rollBack();
+                return false;
+            }
+
+            $statement = $this->connection->prepare(
+                'UPDATE livres SET deleted_at = NULL WHERE id = :id AND deleted_at IS NOT NULL'
+            );
+            $statement->execute(['id' => $id]);
+
+            if ($statement->rowCount() !== 1) {
+                $this->connection->rollBack();
+                return false;
+            }
+
+            (new AuditLog())->record(
+                $actorId,
+                'book_restored',
+                'livre',
+                $id,
+                'Livre restauré dans le catalogue : ' . $title
+            );
+            $this->connection->commit();
+
+            return true;
+        } catch (Throwable $exception) {
+            if ($this->connection->inTransaction()) {
+                $this->connection->rollBack();
+            }
+
+            throw $exception;
+        }
+    }
+
+    public function permanentlyDelete(int $id, int $actorId): bool
+    {
+        $this->connection->beginTransaction();
+
+        try {
+            $bookStatement = $this->connection->prepare(
+                'SELECT titre FROM livres WHERE id = :id AND deleted_at IS NOT NULL'
+            );
+            $bookStatement->execute(['id' => $id]);
+            $title = $bookStatement->fetchColumn();
+
+            if (!is_string($title)) {
+                $this->connection->rollBack();
+                return false;
+            }
+
+            $statement = $this->connection->prepare(
+                'DELETE FROM livres WHERE id = :id AND deleted_at IS NOT NULL'
+            );
+            $statement->execute(['id' => $id]);
+
+            if ($statement->rowCount() !== 1) {
+                $this->connection->rollBack();
+                return false;
+            }
+
+            (new AuditLog())->record(
+                $actorId,
+                'book_permanently_deleted',
+                'livre',
+                $id,
+                'Livre supprimé définitivement de la corbeille : ' . $title
             );
             $this->connection->commit();
 

@@ -5,6 +5,8 @@ CREATE TABLE IF NOT EXISTS AuditLog (
     action TEXT NOT NULL CHECK (action IN (
         'login_failed',
         'book_soft_deleted',
+        'book_restored',
+        'book_permanently_deleted',
         'order_line_deleted'
     )),
     cible_type TEXT NOT NULL,

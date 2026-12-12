@@ -153,6 +153,7 @@ tbody tr:last-child td { border-bottom: 0; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 .actions form { margin: 0; }
 .actions .button { margin-top: 0; }
+.trash-actions { align-items: flex-start; margin-top: 0; }
 
 /* Formulaire de commande */
 .line {

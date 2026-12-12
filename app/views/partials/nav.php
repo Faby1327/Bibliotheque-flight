@@ -22,6 +22,10 @@ $navCurrent = static function (string $prefix) use ($navPath): string {
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/></svg>
             Journal des actions
         </a>
+        <a href="/admin/corbeille"<?= $navCurrent('/admin/corbeille') ?>>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 15H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+            Corbeille
+        </a>
         <?php endif; ?>
         <a href="/livres"<?= $navCurrent('/livres') ?>>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h5c1.7 0 3 .8 3 2.2V20c0-1.4-1.3-2.2-3-2.2H4z"/><path d="M20 5h-5c-1.7 0-3 .8-3 2.2V20c0-1.4 1.3-2.2 3-2.2h5z"/><path d="M4 3h5c1.7 0 3 .8 3 2.2M20 3h-5c-1.7 0-3 .8-3 2.2"/></svg>

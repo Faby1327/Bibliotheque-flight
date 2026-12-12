@@ -12,6 +12,7 @@ Flight::route('GET /', static function (): void {
 });
 Flight::route('GET /admin/dashboard', [$homeController, 'adminDashboard']);
 Flight::route('GET /admin/journal', [$auditLogController, 'index']);
+Flight::route('GET /admin/corbeille', [$livresController, 'trash']);
 Flight::route('GET /livres', [$livresController, 'index']);
 Flight::route('GET /livres/nouveau', [$livresController, 'createForm']);
 Flight::route('GET /livres/@id:[0-9]+', [$livresController, 'detail']);
@@ -19,6 +20,8 @@ Flight::route('GET /livres/@id:[0-9]+/modifier', [$livresController, 'editForm']
 Flight::route('POST /livres', [$livresController, 'store']);
 Flight::route('POST /livres/@id:[0-9]+/modifier', [$livresController, 'update']);
 Flight::route('POST /livres/@id:[0-9]+/supprimer', [$livresController, 'delete']);
+Flight::route('POST /admin/corbeille/@id:[0-9]+/restaurer', [$livresController, 'restore']);
+Flight::route('POST /admin/corbeille/@id:[0-9]+/supprimer-definitivement', [$livresController, 'permanentlyDelete']);
 Flight::route('GET /commandes', [$commandeController, 'index']);
 Flight::route('GET /commandes/nouvelle', [$commandeController, 'createForm']);
 Flight::route('POST /commandes/@id:[0-9]+/annuler', [$commandeController, 'cancelDraft']);
@@ -46,4 +49,3 @@ Flight::route('GET /profil', [$authController, 'profile']);
 Flight::route('POST /profil', [$authController, 'updateProfile']);
 Flight::route('POST /profil/mot-de-passe', [$authController, 'updatePassword']);
 Flight::route('POST /deconnexion', [$authController, 'logout']);
-

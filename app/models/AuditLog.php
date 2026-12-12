@@ -5,6 +5,8 @@ class AuditLog
     public const ACTIONS = [
         'login_failed' => 'Connexion échouée',
         'book_soft_deleted' => 'Livre retiré du catalogue',
+        'book_restored' => 'Livre restauré',
+        'book_permanently_deleted' => 'Livre supprimé définitivement',
         'order_line_deleted' => 'Ligne de commande supprimée',
     ];
 
