@@ -70,9 +70,14 @@ hors du dossier public et utilisez `verification_url`. Lors d'un changement
 d'adresse depuis le profil, l'adresse actuelle reste active jusqu'à confirmation
 de la nouvelle.
 Dans l'espace administrateur, **Journal des actions** conserve les connexions
-échouées, les retraits de livres du catalogue et les suppressions de lignes de
-commande. Il permet de filtrer par action, utilisateur et date ; les mots de
-passe et les jetons n'y sont jamais enregistrés.
+échouées, les retraits, restaurations et suppressions définitives de livres,
+ainsi que les suppressions de lignes de commande. Il permet de filtrer par
+action, utilisateur et date ; les mots de passe et les jetons n'y sont jamais
+enregistrés. Dans **Corbeille**, l'administrateur peut restaurer un livre ou le
+supprimer définitivement. La restauration ne concerne que le livre : les
+commandes et leurs lignes restent inchangées afin de préserver leur historique.
+La corbeille n'est jamais vidée automatiquement ; une suppression définitive
+nécessite l'action explicite d'un administrateur.
 
 ## Commandes
 
@@ -119,9 +124,18 @@ sqlite3 database/app.sqlite < database/migrate_email_verification.sql
 ```
 
 Les comptes déjà présents devront vérifier leur adresse après cette migration.
+Pour activer les événements de restauration et de suppression définitive sur
+une base qui possède déjà le journal, appliquez une fois :
+
+```bash
+sqlite3 database/app.sqlite < database/migrate_audit_log_trash_actions.sql
+```
+
 La suppression d'un livre est logique : il est retiré du catalogue avec
 `deleted_at`, tandis que ses lignes de commande et leurs informations
-historiques sont conservées.
+historiques sont conservées. La suppression définitive d'un livre dans la
+corbeille met à `NULL` la référence optionnelle de ses lignes de commande ;
+leurs titres et prix historiques restent conservés.
 La limite est de trois demandes par adresse sur quinze minutes. Les jetons sont
 stockés sous forme d'empreinte et expirent après une heure.
 
@@ -130,4 +144,3 @@ Pour consulter les tables depuis la racine du projet, si la CLI SQLite est insta
 ```bash
 sqlite3 database/app.sqlite
 ```
-

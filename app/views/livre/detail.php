@@ -62,6 +62,7 @@
                             <a class="button button-secondary" href="/livres/<?= (int) $livre['id'] ?>/modifier">Modifier</a>
                             <form method="post" action="/livres/<?= (int) $livre['id'] ?>/supprimer"
                                   onsubmit="return confirm('Retirer ce livre du catalogue ? Il restera dans l’historique des commandes.');">
+                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                                 <button class="button button-danger" type="submit">Retirer du catalogue</button>
                             </form>
                         </div>

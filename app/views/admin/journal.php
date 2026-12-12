@@ -16,7 +16,7 @@
                 <span class="page-head-icon" aria-hidden="true">🛡️</span>
                 <div>
                     <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
-                    <p class="page-sub">Consultez les connexions échouées et les suppressions enregistrées</p>
+                    <p class="page-sub">Consultez les connexions échouées, retraits, restaurations et suppressions définitives de livres, ainsi que les suppressions de lignes de commande.</p>
                 </div>
             </div>
         </header>
