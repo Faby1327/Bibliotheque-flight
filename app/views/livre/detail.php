@@ -34,6 +34,9 @@
             $coverImage = is_string($coverName) && preg_match('/\A[a-zA-Z0-9._-]+\.(?:jpe?g|png|webp)\z/i', $coverName)
                 ? '/images/livres/' . rawurlencode($coverName)
                 : null;
+            $stock = (int) $livre['stock'];
+            $availability = bookAvailability($stock);
+            $isAdmin = ($_SESSION['auth_user']['role'] ?? null) === 'admin';
             ?>
             <section class="panel book-detail">
                 <div class="cover cover-<?= (int) $livre['id'] % 5 ?>"<?= $coverImage !== null ? '' : ' aria-hidden="true"' ?>>
@@ -51,6 +54,17 @@
                         <dd><?= htmlspecialchars($livre['categorie'], ENT_QUOTES, 'UTF-8') ?></dd>
                         <dt>Prix</dt>
                         <dd class="total"><?= number_format((int) $livre['prix'], 0, ',', ' ') ?> Ar</dd>
+                        <dt><?= $isAdmin ? 'Stock' : 'Disponibilité' ?></dt>
+                        <dd class="<?= $isAdmin
+                            ? ($stock <= LOW_STOCK_THRESHOLD ? 'book-stock-low' : 'book-stock-available')
+                            : $availability['class'] ?>">
+                            <?php if ($isAdmin): ?>
+                                📦 <?= $stock ?> exemplaire<?= $stock > 1 ? 's' : '' ?>
+                            <?php else: ?>
+                                <span aria-hidden="true"><?= $availability['icon'] ?></span>
+                                <?= htmlspecialchars($availability['label'], ENT_QUOTES, 'UTF-8') ?>
+                            <?php endif; ?>
+                        </dd>
                         <?php if (!empty($livre['description'])): ?>
                             <dt>Description</dt>
                             <dd><?= htmlspecialchars($livre['description'], ENT_QUOTES, 'UTF-8') ?></dd>
@@ -66,12 +80,14 @@
                                 <button class="button button-danger" type="submit">Retirer du catalogue</button>
                             </form>
                         </div>
-                    <?php elseif (($_SESSION['auth_user']['role'] ?? null) === 'membre'): ?>
+                    <?php elseif (($_SESSION['auth_user']['role'] ?? null) === 'membre' && (int) $livre['stock'] > 0): ?>
                         <div class="actions">
                             <a class="button button-primary" href="/commandes/nouvelle?livre_id=<?= (int) $livre['id'] ?>">
                                 <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h2.5l2.8 12.1a1.5 1.5 0 0 0 1.5 1.1h8.8a1.5 1.5 0 0 0 1.5-1.2L21 8H5"/></svg>Commander ce livre
                             </a>
                         </div>
+                    <?php elseif (($_SESSION['auth_user']['role'] ?? null) === 'membre'): ?>
+                        <p class="book-stock-empty" role="status">⛔ Ce livre est momentanément indisponible.</p>
                     <?php endif; ?>
                 </div>
             </section>

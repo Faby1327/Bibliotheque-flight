@@ -23,6 +23,7 @@ class HomeController
             'from' => $from,
             'to' => $to,
             'summary' => $dashboard->getSummary($from, $to),
+            'alerts' => $dashboard->getAlerts(),
             'sales' => $dashboard->getSalesByDay($from, $to),
             'topBooks' => $dashboard->getTopBooks(),
         ]);

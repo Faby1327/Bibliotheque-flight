@@ -61,13 +61,15 @@ class CommandeController
             return;
         }
 
+        $lateOnly = (Flight::request()->query->en_retard ?? '') === '1';
         Flight::render('commande/index', [
             'title' => 'Gestion des commandes',
-            'commandes' => $this->commande->getAllForAdmin(),
+            'commandes' => $this->commande->getAllForAdmin($lateOnly),
             'message' => $this->takeFlash('message'),
             'detailBase' => '/admin/commandes',
             'emptyMessage' => 'Aucune commande à afficher.',
             'adminMode' => true,
+            'lateOnly' => $lateOnly,
         ]);
     }
 
@@ -211,7 +213,9 @@ class CommandeController
             ? ($status === 'validated'
                 ? 'La commande a été validée.'
                 : 'La commande a été refusée.')
-            : 'Cette commande est introuvable ou a déjà reçu une décision.';
+            : ($status === 'validated'
+                ? 'Cette commande est introuvable, a déjà reçu une décision ou le stock est insuffisant.'
+                : 'Cette commande est introuvable ou a déjà reçu une décision.');
 
         Flight::redirect('/admin/commandes/' . $orderId);
     }
@@ -344,10 +348,11 @@ class CommandeController
         }
 
         if ($error === null) {
-            $availableBookIds = array_map(
-                'intval',
-                array_column($this->livre->getOrderableBooks(), 'id')
-            );
+            $availableBooks = [];
+            foreach ($this->livre->getOrderableBooks() as $book) {
+                $availableBooks[(int) $book['id']] = (int) $book['stock'];
+            }
+            $requestedQuantities = [];
 
             foreach (array_values($submittedLines) as $index => $line) {
                 if (!is_array($line)) {
@@ -371,7 +376,7 @@ class CommandeController
                 );
 
                 $validBookId = $bookId !== false
-                    && in_array($bookId, $availableBookIds, true);
+                    && array_key_exists($bookId, $availableBooks);
                 $lines[] = [
                     'livre_id' => $validBookId ? $bookId : null,
                     'quantite' => $quantity === false ? null : $quantity,
@@ -382,6 +387,12 @@ class CommandeController
                 }
                 if ($quantity === false) {
                     $lineErrors[$index]['quantite'] = 'Saisissez une quantité entière entre 1 et 999.';
+                } elseif ($validBookId) {
+                    $requestedQuantities[$bookId] = ($requestedQuantities[$bookId] ?? 0) + $quantity;
+                    if ($requestedQuantities[$bookId] > $availableBooks[$bookId]) {
+                        $lineErrors[$index]['quantite'] = 'La quantité demandée dépasse le stock disponible ('
+                            . $availableBooks[$bookId] . ' exemplaire(s)).';
+                    }
                 }
             }
         } else {

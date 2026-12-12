@@ -22,15 +22,24 @@ class Commande
         return $statement->fetchAll();
     }
 
-    public function getAllForAdmin(): array
+    public function getAllForAdmin(bool $lateOnly = false): array
     {
-        $statement = $this->connection->query(
+        $sql =
             'SELECT commandes.id, commandes.statut, commandes.total_ar, commandes.created_at,
                     utilisateurs.nom AS membre_nom, utilisateurs.email AS membre_email
              FROM commandes
              JOIN utilisateurs ON utilisateurs.id = commandes.membre_id
-             ORDER BY commandes.created_at DESC, commandes.id DESC'
-        );
+             ' . ($lateOnly
+                ? "WHERE commandes.statut = 'draft'
+                     AND commandes.created_at <= datetime('now', :late_order_age) "
+                : '') .
+            'ORDER BY commandes.created_at DESC, commandes.id DESC';
+        $statement = $this->connection->prepare($sql);
+        if ($lateOnly) {
+            $statement->execute(['late_order_age' => '-' . LATE_ORDER_MINUTES . ' minutes']);
+        } else {
+            $statement->execute();
+        }
 
         return $statement->fetchAll();
     }
@@ -217,7 +226,7 @@ class Commande
     private function insertLines(int $orderId, array $lines): void
     {
         $bookStatement = $this->connection->prepare(
-            'SELECT id, titre, prix FROM livres WHERE id = :id AND deleted_at IS NULL'
+            'SELECT id, titre, prix, stock FROM livres WHERE id = :id AND deleted_at IS NULL AND stock > 0'
         );
         $lineStatement = $this->connection->prepare(
             'INSERT INTO commande_lignes
@@ -226,16 +235,26 @@ class Commande
                 (:commande_id, :livre_id, :titre_livre, :quantite, :prix_unitaire_ar)'
         );
 
+        $remainingStock = [];
         foreach ($lines as $line) {
             $bookStatement->execute(['id' => $line['livre_id']]);
             $book = $bookStatement->fetch();
             if ($book === false) {
-                throw new InvalidArgumentException('Un des livres choisis n’est plus disponible dans le catalogue.');
+                throw new InvalidArgumentException('Un des livres choisis est épuisé ou n’est plus disponible.');
             }
+
+            $bookId = (int) $book['id'];
+            $remainingStock[$bookId] ??= (int) $book['stock'];
+            if ($line['quantite'] > $remainingStock[$bookId]) {
+                throw new InvalidArgumentException(
+                    'La quantité demandée dépasse le stock disponible pour « ' . $book['titre'] . ' ».'
+                );
+            }
+            $remainingStock[$bookId] -= (int) $line['quantite'];
 
             $lineStatement->execute([
                 'commande_id' => $orderId,
-                'livre_id' => (int) $book['id'],
+                'livre_id' => $bookId,
                 'titre_livre' => $book['titre'],
                 'quantite' => $line['quantite'],
                 'prix_unitaire_ar' => (int) $book['prix'],
@@ -263,6 +282,11 @@ class Commande
 
         $this->connection->beginTransaction();
         try {
+            if ($newStatus === 'validated' && !$this->decrementStockForOrder($orderId)) {
+                $this->connection->rollBack();
+                return false;
+            }
+
             $sql = 'UPDATE commandes
                     SET statut = :nouveau_statut
                     WHERE id = :id AND statut = :ancien_statut';
@@ -293,6 +317,41 @@ class Commande
             }
             throw $exception;
         }
+    }
+
+    private function decrementStockForOrder(int $orderId): bool
+    {
+        $linesStatement = $this->connection->prepare(
+            'SELECT livre_id, SUM(quantite) AS quantite
+             FROM commande_lignes
+             WHERE commande_id = :commande_id
+             GROUP BY livre_id'
+        );
+        $linesStatement->execute(['commande_id' => $orderId]);
+        $lines = $linesStatement->fetchAll();
+        if ($lines === []) {
+            return false;
+        }
+
+        $stockStatement = $this->connection->prepare(
+            'UPDATE livres
+             SET stock = stock - :quantite
+             WHERE id = :livre_id AND deleted_at IS NULL AND stock >= :quantite'
+        );
+        foreach ($lines as $line) {
+            if ($line['livre_id'] === null) {
+                return false;
+            }
+            $stockStatement->execute([
+                'quantite' => (int) $line['quantite'],
+                'livre_id' => (int) $line['livre_id'],
+            ]);
+            if ($stockStatement->rowCount() !== 1) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private function recordStatusChange(

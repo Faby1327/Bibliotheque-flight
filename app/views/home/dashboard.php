@@ -26,6 +26,24 @@
                 </form>
             </header>
 
+            <section class="dashboard-alerts" aria-label="Alertes">
+                <?php if ($alerts['low_stock_books'] > 0): ?>
+                    <a class="dashboard-alert dashboard-alert-stock" href="/livres?stock_bas=1">
+                        <span class="dashboard-alert-icon" aria-hidden="true">📦</span>
+                        <span><strong>Alerte de stock bas</strong> — <?= (int) $alerts['low_stock_books'] ?> livre<?= $alerts['low_stock_books'] > 1 ? 's' : '' ?> à <?= LOW_STOCK_THRESHOLD ?> exemplaires ou moins. Voir les stocks concernés.</span>
+                    </a>
+                <?php endif; ?>
+                <?php if ($alerts['late_orders'] > 0): ?>
+                    <a class="dashboard-alert dashboard-alert-orders" href="/admin/commandes?en_retard=1">
+                        <span class="dashboard-alert-icon" aria-hidden="true">⏰</span>
+                        <span><strong>Commandes en attente de validation</strong> — <?= (int) $alerts['late_orders'] ?> commande<?= $alerts['late_orders'] > 1 ? 's' : '' ?> attend<?= $alerts['late_orders'] > 1 ? 'ent' : '' ?> depuis au moins <?= LATE_ORDER_MINUTES ?> minutes. Voir les commandes en retard.</span>
+                    </a>
+                <?php endif; ?>
+                <?php if ($alerts['low_stock_books'] === 0 && $alerts['late_orders'] === 0): ?>
+                    <p class="dashboard-alert dashboard-alert-clear"><span aria-hidden="true">✅</span> Aucune alerte : le stock est suffisant et aucune commande n’attend depuis plus de <?= LATE_ORDER_MINUTES ?> minutes.</p>
+                <?php endif; ?>
+            </section>
+
             <section class="dashboard-stats" aria-label="Indicateurs principaux">
                 <article class="dashboard-stat">
                     <span class="dashboard-stat-icon" aria-hidden="true">🛒</span>
@@ -45,7 +63,7 @@
                 </article>
                 <article class="dashboard-stat">
                     <span class="dashboard-stat-icon" aria-hidden="true">👥</span>
-                    <div><h2>Clients actifs</h2><strong><?= number_format($summary['clients'], 0, ',', ' ') ?></strong></div>
+                    <div><h2>Clients ayant commandé</h2><strong><?= number_format($summary['clients'], 0, ',', ' ') ?></strong></div>
                 </article>
             </section>
 
