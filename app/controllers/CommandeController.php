@@ -16,6 +16,7 @@ class CommandeController
             return;
         }
 
+        $returnUrl = $this->safeReturnUrl(Flight::request()->query->retour ?? null, '/livres');
         $books = $this->livre->getOrderableBooks();
         $requestedBookId = filter_var(
             Flight::request()->query->livre_id,
@@ -36,6 +37,7 @@ class CommandeController
             'idempotencyKey' => bin2hex(random_bytes(32)),
             'formAction' => '/commandes',
             'allowEmptyLines' => false,
+            'returnUrl' => $returnUrl,
         ]);
     }
 
@@ -45,11 +47,16 @@ class CommandeController
             return;
         }
 
+        $filters = $this->parseOrderFilters($_GET);
+        $listUrl = $this->orderListUrl('/commandes', $filters);
+
         Flight::render('commande/index', [
             'title' => 'Mes commandes',
-            'commandes' => $this->commande->getAllForMember((int) $_SESSION['auth_user']['id']),
+            'commandes' => $this->commande->getAllForMember((int) $_SESSION['auth_user']['id'], $filters),
             'message' => $this->takeFlash('message'),
             'detailBase' => '/commandes',
+            'listUrl' => $listUrl,
+            'filters' => $filters,
             'emptyMessage' => 'Vous n’avez pas encore passé de commande.',
             'adminMode' => false,
         ]);
@@ -61,12 +68,17 @@ class CommandeController
             return;
         }
 
-        $lateOnly = (Flight::request()->query->en_retard ?? '') === '1';
+        $query = $_GET;
+        $lateOnly = ($query['en_retard'] ?? '') === '1';
+        $filters = $this->parseOrderFilters($query);
+        $listUrl = $this->orderListUrl('/admin/commandes', $filters, $lateOnly);
         Flight::render('commande/index', [
             'title' => 'Gestion des commandes',
-            'commandes' => $this->commande->getAllForAdmin($lateOnly),
+            'commandes' => $this->commande->getAllForAdmin($lateOnly, $filters),
             'message' => $this->takeFlash('message'),
             'detailBase' => '/admin/commandes',
+            'listUrl' => $listUrl,
+            'filters' => $filters,
             'emptyMessage' => 'Aucune commande à afficher.',
             'adminMode' => true,
             'lateOnly' => $lateOnly,
@@ -79,6 +91,7 @@ class CommandeController
             return;
         }
 
+        $returnUrl = $this->safeReturnUrl(Flight::request()->query->retour ?? null, '/commandes');
         $commande = $this->commande->getForMemberById(
             (int) $_SESSION['auth_user']['id'],
             (int) $id
@@ -91,17 +104,17 @@ class CommandeController
                 'commande' => null,
                 'message' => $this->takeFlash('message'),
                 'isAdmin' => false,
-                'backUrl' => '/commandes',
+                'backUrl' => $returnUrl,
             ]);
             return;
         }
 
         Flight::render('commande/detail', [
-            'title' => 'Détail de la commande #' . (int) $commande['id'],
+            'title' => 'Détail de la commande',
             'commande' => $commande,
             'message' => $this->takeFlash('message'),
             'isAdmin' => false,
-            'backUrl' => '/commandes',
+            'backUrl' => $returnUrl,
         ]);
     }
 
@@ -111,6 +124,7 @@ class CommandeController
             return;
         }
 
+        $returnUrl = $this->safeReturnUrl(Flight::request()->query->retour ?? null, '/admin/commandes');
         $commande = $this->commande->getForAdminById((int) $id);
         if ($commande === null) {
             Flight::response()->status(404);
@@ -119,17 +133,17 @@ class CommandeController
                 'commande' => null,
                 'message' => $this->takeFlash('message'),
                 'isAdmin' => true,
-                'backUrl' => '/admin/commandes',
+                'backUrl' => $returnUrl,
             ]);
             return;
         }
 
         Flight::render('commande/detail', [
-            'title' => 'Détail de la commande #' . (int) $commande['id'],
+            'title' => 'Détail de la commande',
             'commande' => $commande,
             'message' => $this->takeFlash('message'),
             'isAdmin' => true,
-            'backUrl' => '/admin/commandes',
+            'backUrl' => $returnUrl,
         ]);
     }
 
@@ -140,9 +154,10 @@ class CommandeController
         }
 
         $orderId = (int) $id;
+        $returnUrl = $this->safeReturnUrl(Flight::request()->data->retour ?? null, '/commandes');
         if (!$this->validCsrfToken()) {
             $_SESSION['message'] = 'Le formulaire a expiré. Rechargez la page puis réessayez.';
-            Flight::redirect('/commandes/' . $orderId);
+            Flight::redirect('/commandes/' . $orderId . '?' . http_build_query(['retour' => $returnUrl]));
             return;
         }
 
@@ -155,7 +170,9 @@ class CommandeController
             ? 'Votre demande a été retirée avant validation.'
             : 'Cette commande est introuvable ou ne peut plus être annulée.';
 
-        Flight::redirect($cancelled ? '/commandes/' . $orderId : '/commandes');
+        Flight::redirect($cancelled
+            ? '/commandes/' . $orderId . '?' . http_build_query(['retour' => $returnUrl])
+            : $returnUrl);
     }
 
     public function validateDraft(string $id): void
@@ -175,9 +192,10 @@ class CommandeController
         }
 
         $orderId = (int) $id;
+        $returnUrl = $this->safeReturnUrl(Flight::request()->data->retour ?? null, '/admin/commandes');
         if (!$this->validCsrfToken()) {
             $_SESSION['message'] = 'Le formulaire a expiré. Rechargez la page puis réessayez.';
-            Flight::redirect('/admin/commandes/' . $orderId);
+            Flight::redirect('/admin/commandes/' . $orderId . '?' . http_build_query(['retour' => $returnUrl]));
             return;
         }
 
@@ -189,7 +207,7 @@ class CommandeController
             ? 'La commande a été marquée comme livrée.'
             : 'Cette commande est introuvable ou n’est pas validée.';
 
-        Flight::redirect('/admin/commandes/' . $orderId);
+        Flight::redirect('/admin/commandes/' . $orderId . '?' . http_build_query(['retour' => $returnUrl]));
     }
 
     private function decideDraft(int $orderId, string $status): void
@@ -198,9 +216,10 @@ class CommandeController
             return;
         }
 
+        $returnUrl = $this->safeReturnUrl(Flight::request()->data->retour ?? null, '/admin/commandes');
         if (!$this->validCsrfToken()) {
             $_SESSION['message'] = 'Le formulaire a expiré. Rechargez la page puis réessayez.';
-            Flight::redirect('/admin/commandes/' . $orderId);
+            Flight::redirect('/admin/commandes/' . $orderId . '?' . http_build_query(['retour' => $returnUrl]));
             return;
         }
 
@@ -217,7 +236,7 @@ class CommandeController
                 ? 'Cette commande est introuvable, a déjà reçu une décision ou le stock est insuffisant.'
                 : 'Cette commande est introuvable ou a déjà reçu une décision.');
 
-        Flight::redirect('/admin/commandes/' . $orderId);
+        Flight::redirect('/admin/commandes/' . $orderId . '?' . http_build_query(['retour' => $returnUrl]));
     }
 
     public function editForm(string $id): void
@@ -226,6 +245,7 @@ class CommandeController
             return;
         }
 
+        $returnUrl = $this->safeReturnUrl(Flight::request()->query->retour ?? null, '/commandes');
         $commande = $this->commande->getForMemberById(
             (int) $_SESSION['auth_user']['id'],
             (int) $id
@@ -238,14 +258,17 @@ class CommandeController
                 'commande' => null,
                 'message' => null,
                 'isAdmin' => false,
-                'backUrl' => '/commandes',
+                'backUrl' => $returnUrl,
             ]);
             return;
         }
 
         if ($commande['statut'] !== 'draft') {
             $_SESSION['message'] = 'Seules les commandes en brouillon peuvent être modifiées.';
-            Flight::redirect('/commandes/' . (int) $commande['id']);
+            Flight::redirect(
+                '/commandes/' . (int) $commande['id']
+                . '?' . http_build_query(['retour' => $returnUrl])
+            );
             return;
         }
 
@@ -263,7 +286,8 @@ class CommandeController
             null,
             null,
             200,
-            (int) $commande['id']
+            (int) $commande['id'],
+            $returnUrl
         );
     }
 
@@ -284,6 +308,10 @@ class CommandeController
         }
 
         $memberId = (int) $_SESSION['auth_user']['id'];
+        $returnUrl = $this->safeReturnUrl(
+            Flight::request()->data->retour ?? null,
+            $orderId === null ? '/livres' : '/commandes'
+        );
         if (!isset($_SESSION['commande_submissions']) || !is_array($_SESSION['commande_submissions'])) {
             $_SESSION['commande_submissions'] = [];
         }
@@ -297,13 +325,15 @@ class CommandeController
                     'commande' => null,
                     'message' => null,
                     'isAdmin' => false,
-                    'backUrl' => '/commandes',
+                    'backUrl' => $returnUrl,
                 ]);
                 return;
             }
             if ($commande['statut'] !== 'draft') {
                 $_SESSION['message'] = 'Seules les commandes en brouillon peuvent être modifiées.';
-                Flight::redirect('/commandes/' . $orderId);
+                Flight::redirect(
+                    '/commandes/' . $orderId . '?' . http_build_query(['retour' => $returnUrl])
+                );
                 return;
             }
         }
@@ -326,8 +356,11 @@ class CommandeController
                     && (int) ($previousSubmission['member_id'] ?? 0) === $memberId
                     && (int) ($previousSubmission['order_id'] ?? 0) > 0
                 ) {
-                    $_SESSION['message'] = 'Votre commande #' . (int) $previousSubmission['order_id'] . ' a déjà été envoyée.';
-                    Flight::redirect('/commandes');
+                    $_SESSION['message'] = 'Cette commande a déjà été envoyée.';
+                    Flight::redirect(
+                        '/commandes/' . (int) $previousSubmission['order_id']
+                        . '?' . http_build_query(['retour' => $returnUrl])
+                    );
                     return;
                 }
             }
@@ -415,7 +448,8 @@ class CommandeController
                 $error,
                 $idempotencyKey,
                 422,
-                $orderId
+                $orderId,
+                $returnUrl
             );
             return;
         }
@@ -430,7 +464,7 @@ class CommandeController
             }
         } catch (InvalidArgumentException $exception) {
             $lineErrors[0]['livre_id'] = $exception->getMessage();
-            $this->renderForm($lines, $lineErrors, null, $idempotencyKey, 422, $orderId);
+            $this->renderForm($lines, $lineErrors, null, $idempotencyKey, 422, $orderId, $returnUrl);
             return;
         }
 
@@ -443,8 +477,10 @@ class CommandeController
 
         $_SESSION['message'] = $idempotencyKey === null
             ? 'Votre brouillon a été modifié.'
-            : 'Votre commande #' . $orderId . ' a été envoyée.';
-        Flight::redirect($idempotencyKey === null ? '/commandes/' . $orderId : '/commandes');
+            : 'Votre commande a été envoyée.';
+        Flight::redirect(
+            '/commandes/' . $orderId . '?' . http_build_query(['retour' => $returnUrl])
+        );
     }
 
     private function renderForm(
@@ -453,7 +489,8 @@ class CommandeController
         ?string $error,
         ?string $idempotencyKey,
         int $status,
-        ?int $orderId = null
+        ?int $orderId = null,
+        string $returnUrl = '/commandes'
     ): void
     {
         Flight::response()->status($status);
@@ -468,6 +505,7 @@ class CommandeController
                 ? '/commandes'
                 : '/commandes/' . $orderId . '/modifier',
             'allowEmptyLines' => $orderId !== null,
+            'returnUrl' => $returnUrl,
         ]);
     }
 
@@ -477,6 +515,106 @@ class CommandeController
         unset($_SESSION[$key]);
 
         return is_string($message) ? $message : null;
+    }
+
+    private function parseOrderFilters(array $query): array
+    {
+        $search = $query['q'] ?? '';
+        $status = $query['statut'] ?? '';
+        $from = $this->validOrderDate($query['du'] ?? null);
+        $to = $this->validOrderDate($query['au'] ?? null);
+        if ($from !== null && $to !== null && $from > $to) {
+            $from = null;
+            $to = null;
+        }
+
+        return [
+            'q' => is_string($search) ? trim(substr($search, 0, 100)) : '',
+            'statut' => is_string($status)
+                && in_array($status, ['draft', 'validated', 'delivered', 'cancelled', 'rejected'], true)
+                    ? $status
+                    : '',
+            'du' => $from ?? '',
+            'au' => $to ?? '',
+        ];
+    }
+
+    private function validOrderDate(mixed $value): ?string
+    {
+        if (!is_string($value)) {
+            return null;
+        }
+
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value, new DateTimeZone(APP_TIMEZONE));
+        return $date !== false && $date->format('Y-m-d') === $value ? $value : null;
+    }
+
+    private function orderListUrl(string $path, array $filters, bool $lateOnly = false): string
+    {
+        $parameters = array_filter($filters, static fn (string $value): bool => $value !== '');
+        if ($lateOnly) {
+            $parameters['en_retard'] = '1';
+        }
+
+        return $path . ($parameters === [] ? '' : '?' . http_build_query($parameters));
+    }
+
+    private function safeReturnUrl(mixed $value, string $fallback): string
+    {
+        if (!is_string($value) || str_contains($value, '\\')) {
+            return $fallback;
+        }
+
+        $parts = parse_url($value);
+        if (
+            $parts === false
+            || isset($parts['scheme'])
+            || isset($parts['host'])
+            || isset($parts['user'])
+            || isset($parts['pass'])
+            || isset($parts['fragment'])
+        ) {
+            return $fallback;
+        }
+
+        $path = $parts['path'] ?? '';
+        parse_str($parts['query'] ?? '', $query);
+        $isAdmin = ($_SESSION['auth_user']['role'] ?? null) === 'admin';
+        if ($isAdmin && $path === '/admin/commandes') {
+            return $this->orderListUrl(
+                '/admin/commandes',
+                $this->parseOrderFilters($query),
+                ($query['en_retard'] ?? null) === '1'
+            );
+        }
+        if (!$isAdmin && $path === '/commandes') {
+            return $this->orderListUrl('/commandes', $this->parseOrderFilters($query));
+        }
+        if (!$isAdmin && $path === '/livres') {
+            $safeQuery = [];
+            if (isset($query['q']) && is_string($query['q'])) {
+                $safeQuery['q'] = substr($query['q'], 0, 200);
+            }
+            foreach (['category', 'page'] as $key) {
+                $number = filter_var($query[$key] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+                if ($number !== false) {
+                    $safeQuery[$key] = $number;
+                }
+            }
+            if (in_array($query['sort'] ?? null, ['titre', 'auteur', 'categorie', 'prix'], true)) {
+                $safeQuery['sort'] = $query['sort'];
+            }
+            if (in_array($query['direction'] ?? null, ['asc', 'desc'], true)) {
+                $safeQuery['direction'] = $query['direction'];
+            }
+            if (($query['stock_bas'] ?? null) === '1') {
+                $safeQuery['stock_bas'] = '1';
+            }
+
+            return '/livres' . ($safeQuery === [] ? '' : '?' . http_build_query($safeQuery));
+        }
+
+        return $fallback;
     }
 
     private function validCsrfToken(): bool

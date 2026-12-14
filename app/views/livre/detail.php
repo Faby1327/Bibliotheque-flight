@@ -11,9 +11,16 @@
     <?php require __DIR__ . '/../partials/nav.php'; ?>
     <div class="content">
     <main>
+        <?php
+        $breadcrumbs = [
+            ['label' => 'Catalogue', 'url' => $returnUrl],
+            ['label' => $title],
+        ];
+        require __DIR__ . '/../partials/breadcrumbs.php';
+        ?>
         <header class="book-detail-head">
             <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
-            <a class="button button-secondary back-btn" href="/livres">
+            <a class="button button-secondary back-btn" href="<?= htmlspecialchars($returnUrl, ENT_QUOTES, 'UTF-8') ?>">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
                 Retour au catalogue
             </a>
@@ -73,16 +80,17 @@
 
                     <?php if (($_SESSION['auth_user']['role'] ?? null) === 'admin'): ?>
                         <div class="actions">
-                            <a class="button button-secondary" href="/livres/<?= (int) $livre['id'] ?>/modifier">Modifier</a>
+                            <a class="button button-secondary" href="/livres/<?= (int) $livre['id'] ?>/modifier?<?= htmlspecialchars(http_build_query(['retour' => $returnUrl]), ENT_QUOTES, 'UTF-8') ?>">Modifier</a>
                             <form method="post" action="/livres/<?= (int) $livre['id'] ?>/supprimer"
                                   onsubmit="return confirm('Retirer ce livre du catalogue ? Il restera dans l’historique des commandes.');">
                                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                                <input type="hidden" name="retour" value="<?= htmlspecialchars($returnUrl, ENT_QUOTES, 'UTF-8') ?>">
                                 <button class="button button-danger" type="submit">Retirer du catalogue</button>
                             </form>
                         </div>
                     <?php elseif (($_SESSION['auth_user']['role'] ?? null) === 'membre' && (int) $livre['stock'] > 0): ?>
                         <div class="actions">
-                            <a class="button button-primary" href="/commandes/nouvelle?livre_id=<?= (int) $livre['id'] ?>">
+                            <a class="button button-primary" href="/commandes/nouvelle?<?= htmlspecialchars(http_build_query(['livre_id' => (int) $livre['id'], 'retour' => $returnUrl]), ENT_QUOTES, 'UTF-8') ?>">
                                 <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h2.5l2.8 12.1a1.5 1.5 0 0 0 1.5 1.1h8.8a1.5 1.5 0 0 0 1.5-1.2L21 8H5"/></svg>Commander ce livre
                             </a>
                         </div>

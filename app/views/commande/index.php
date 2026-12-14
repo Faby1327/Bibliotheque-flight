@@ -24,10 +24,11 @@ $statusIcons = [
     'rejected' => '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>',
 ];
 
-$fq = trim((string) ($_GET['q'] ?? ''));
-$fstatut = (string) ($_GET['statut'] ?? '');
-$fdu = (string) ($_GET['du'] ?? '');
-$fau = (string) ($_GET['au'] ?? '');
+$filters = $filters ?? [];
+$fq = $filters['q'] ?? '';
+$fstatut = $filters['statut'] ?? '';
+$fdu = $filters['du'] ?? '';
+$fau = $filters['au'] ?? '';
 $lateOnly = $lateOnly ?? false;
 ?>
 <div class="layout">
@@ -87,7 +88,7 @@ $lateOnly = $lateOnly ?? false;
                 <?php
                 $id = (int) $commande['id'];
                 $statut = (string) $commande['statut'];
-                $detailUrl = htmlspecialchars($detailBase, ENT_QUOTES, 'UTF-8') . '/' . $id;
+                $detailUrl = $detailBase . '/' . $id . '?' . http_build_query(['retour' => $listUrl]);
                 $nb = isset($commande['nb_articles']) ? (int) $commande['nb_articles'] : null;
                 $createdAt = appDateTimeFromUtc($commande['created_at']);
                 ?>
@@ -96,11 +97,11 @@ $lateOnly = $lateOnly ?? false;
 
                     <div class="order-main">
                         <h2 id="commande-<?= $id ?>">
-                            <a class="order-link" href="<?= $detailUrl ?>">Commande #<?= $id ?></a>
+                            <a class="order-link" href="<?= htmlspecialchars($detailUrl, ENT_QUOTES, 'UTF-8') ?>">Commande du <?= htmlspecialchars($createdAt->format('d/m/Y'), ENT_QUOTES, 'UTF-8') ?></a>
                         </h2>
                         <p class="order-meta">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
-                            <time datetime="<?= htmlspecialchars($createdAt->format(DateTimeInterface::ATOM), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($createdAt->format('d/m/Y \à H:i'), ENT_QUOTES, 'UTF-8') ?></time>
+                            <time datetime="<?= htmlspecialchars($createdAt->format(DateTimeInterface::ATOM), ENT_QUOTES, 'UTF-8') ?>">à <?= htmlspecialchars($createdAt->format('H:i'), ENT_QUOTES, 'UTF-8') ?></time>
                         </p>
                         <?php if ($nb !== null): ?>
                             <p class="order-meta">
@@ -121,7 +122,7 @@ $lateOnly = $lateOnly ?? false;
 
                     <p class="total">Total : <?= number_format((int) $commande['total_ar'], 0, ',', ' ') ?> Ar</p>
 
-                    <a class="button detail-btn" href="<?= $detailUrl ?>" aria-label="Voir le détail de la commande #<?= $id ?>">
+                    <a class="button detail-btn" href="<?= htmlspecialchars($detailUrl, ENT_QUOTES, 'UTF-8') ?>" aria-label="Voir le détail de la commande">
                         Voir le détail
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
                     </a>

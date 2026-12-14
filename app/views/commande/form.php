@@ -11,11 +11,18 @@
     <?php require __DIR__ . '/../partials/nav.php'; ?>
     <div class="content">
     <main class="form-page">
+        <?php
+        $breadcrumbs = [[
+            'label' => str_starts_with($returnUrl, '/livres') ? 'Catalogue' : 'Mes commandes',
+            'url' => $returnUrl,
+        ], ['label' => $title]];
+        require __DIR__ . '/../partials/breadcrumbs.php';
+        ?>
         <header class="form-head order-form-head">
             <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
-            <a class="button button-secondary back-btn" href="/livres">
+            <a class="button button-secondary back-btn" href="<?= htmlspecialchars($returnUrl, ENT_QUOTES, 'UTF-8') ?>">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-                Retour au catalogue
+                <?= str_starts_with($returnUrl, '/livres') ? 'Retour au catalogue' : 'Retour à mes commandes' ?>
             </a>
         </header>
 
@@ -30,6 +37,7 @@
                 <p>Vous pouvez ajouter, modifier ou retirer des lignes. Les lignes retirées seront supprimées définitivement à l’enregistrement.</p>
             <?php endif; ?>
             <form method="post" action="<?= htmlspecialchars($formAction, ENT_QUOTES, 'UTF-8') ?>" id="order-form">
+                <input type="hidden" name="retour" value="<?= htmlspecialchars($returnUrl, ENT_QUOTES, 'UTF-8') ?>">
                 <?php if ($idempotencyKey !== null): ?>
                     <input type="hidden" name="cle_idempotence"
                            value="<?= htmlspecialchars($idempotencyKey, ENT_QUOTES, 'UTF-8') ?>">
@@ -80,7 +88,7 @@
                 <div class="actions">
                     <button class="button button-secondary" id="add-line" type="button">+ Ajouter un livre</button>
                     <button class="button button-primary" id="submit-order" type="submit">Envoyer la commande</button>
-                    <a class="button button-secondary" href="/livres">Annuler</a>
+                    <a class="button button-secondary" href="<?= htmlspecialchars($returnUrl, ENT_QUOTES, 'UTF-8') ?>">Annuler</a>
                 </div>
             </form>
 

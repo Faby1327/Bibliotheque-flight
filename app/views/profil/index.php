@@ -11,6 +11,13 @@
     <?php require __DIR__ . '/../partials/nav.php'; ?>
     <div class="content">
         <main class="wide">
+            <?php
+            $breadcrumbs = [
+                ['label' => 'Catalogue', 'url' => '/livres'],
+                ['label' => 'Mon profil'],
+            ];
+            require __DIR__ . '/../partials/breadcrumbs.php';
+            ?>
             <header class="page-head">
                 <div class="page-head-title">
                     <span class="page-head-icon" aria-hidden="true">👤</span>
