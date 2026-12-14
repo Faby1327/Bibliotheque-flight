@@ -46,9 +46,9 @@
                         <span class="dashboard-alert-icon" aria-hidden="true">⏰</span>
                         <span><strong><?= htmlspecialchars(appText('Commandes en attente de validation'), ENT_QUOTES, 'UTF-8') ?></strong> —
                             <?php if (appLanguage() === 'en'): ?>
-                                <?= (int) $alerts['late_orders'] ?> <?= $alerts['late_orders'] > 1 ? 'orders have' : 'order has' ?> been waiting for at least <?= LATE_ORDER_MINUTES ?> minutes.
+                                <?= (int) $alerts['late_orders'] ?> <?= $alerts['late_orders'] > 1 ? 'orders have' : 'order has' ?> been waiting for at least <?= lateOrderMinutes() ?> minutes.
                             <?php else: ?>
-                                <?= (int) $alerts['late_orders'] ?> commande<?= $alerts['late_orders'] > 1 ? 's' : '' ?> attend<?= $alerts['late_orders'] > 1 ? 'ent' : '' ?> depuis au moins <?= LATE_ORDER_MINUTES ?> minutes.
+                                <?= (int) $alerts['late_orders'] ?> commande<?= $alerts['late_orders'] > 1 ? 's' : '' ?> attend<?= $alerts['late_orders'] > 1 ? 'ent' : '' ?> depuis au moins <?= lateOrderMinutes() ?> minutes.
                             <?php endif; ?>
                             <?= htmlspecialchars(appText('Voir les commandes en retard.'), ENT_QUOTES, 'UTF-8') ?>
                         </span>
@@ -57,9 +57,9 @@
                 <?php if ($alerts['low_stock_books'] === 0 && $alerts['late_orders'] === 0): ?>
                     <p class="dashboard-alert dashboard-alert-clear"><span aria-hidden="true">✅</span>
                         <?php if (appLanguage() === 'en'): ?>
-                            No alerts: stock is sufficient and no order has been waiting for more than <?= LATE_ORDER_MINUTES ?> minutes.
+                            No alerts: stock is sufficient and no order has been waiting for more than <?= lateOrderMinutes() ?> minutes.
                         <?php else: ?>
-                            Aucune alerte : le stock est suffisant et aucune commande n’attend depuis plus de <?= LATE_ORDER_MINUTES ?> minutes.
+                            Aucune alerte : le stock est suffisant et aucune commande n’attend depuis plus de <?= lateOrderMinutes() ?> minutes.
                         <?php endif; ?>
                     </p>
                 <?php endif; ?>

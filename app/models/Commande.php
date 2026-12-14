@@ -30,7 +30,7 @@ class Commande
         if ($lateOnly) {
             $conditions[] = "commandes.statut = 'draft'
                 AND commandes.created_at <= datetime('now', :late_order_age)";
-            $parameters['late_order_age'] = '-' . LATE_ORDER_MINUTES . ' minutes';
+            $parameters['late_order_age'] = '-' . lateOrderMinutes() . ' minutes';
         }
         $where = $conditions === [] ? '' : 'WHERE ' . implode(' AND ', $conditions);
         $sql =

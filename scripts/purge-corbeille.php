@@ -11,7 +11,7 @@ require_once __DIR__ . '/../app/models/Livre.php';
 
 $retentionValue = getenv('TRASH_RETENTION_MINUTES');
 $retentionMinutes = $retentionValue === false
-    ? 5
+    ? appSettingInt('trash_retention_minutes', 43200)
     : filter_var($retentionValue, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 
 if (!is_int($retentionMinutes) || $retentionMinutes < 1) {

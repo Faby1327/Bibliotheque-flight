@@ -83,16 +83,37 @@ démonstration sont dans `database/schema.sql` et `database/seed.sql`.
 
 ## Nettoyage automatique de la corbeille
 
-Pour supprimer automatiquement les livres conservés plus de 30 jours dans la
-corbeille, configurez une tâche planifiée avec cette commande :
+La durée de conservation des livres est enregistrée dans la base SQLite dans la
+table `parametres`, sous la clé `trash_retention_minutes`. La valeur initiale est
+43200 minutes, soit 30 jours. Pour la modifier :
+
+```bash
+sqlite3 database/app.sqlite
+sqlite> UPDATE parametres SET valeur = '43200', updated_at = CURRENT_TIMESTAMP
+        WHERE cle = 'trash_retention_minutes';
+```
+
+Le délai de retard des commandes est également enregistré dans cette table sous
+la clé `late_order_minutes`. Sa valeur initiale est 5 minutes :
+
+```sql
+UPDATE parametres SET valeur = '30', updated_at = CURRENT_TIMESTAMP
+WHERE cle = 'late_order_minutes';
+```
+
+Après chaque modification, rechargez la page de l'application ou relancez la
+commande concernée. Pour supprimer automatiquement les livres conservés plus de
+30 jours dans la corbeille, configurez une tâche planifiée avec cette commande :
 
 ```cron
-0 2 * * * cd /chemin/absolu/vers/Bibliotheque-flight && TRASH_RETENTION_MINUTES=43200 /usr/bin/php scripts/purge-corbeille.php >> storage/trash-purge.log 2>&1
+0 2 * * * cd /chemin/absolu/vers/Bibliotheque-flight && /usr/bin/php scripts/purge-corbeille.php >> storage/trash-purge.log 2>&1
 ```
 
 Remplacez le chemin du projet et celui de PHP par les chemins absolus de votre
 machine. Les suppressions sont définitives ; la tâche doit rester active pour
 que le nettoyage continue.
+Une variable d’environnement `TRASH_RETENTION_MINUTES` peut temporairement
+surcharger la valeur de la base lors d’un test du script.
 
 Pour ouvrir la base avec la CLI SQLite :
 

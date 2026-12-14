@@ -73,7 +73,7 @@ $lateOnly = $lateOnly ?? false;
         </form>
 
         <?php if ($lateOnly): ?>
-            <p class="message" role="status"><?= htmlspecialchars(appText('Affichage des commandes en brouillon attendant une validation depuis au moins'), ENT_QUOTES, 'UTF-8') ?> <?= LATE_ORDER_MINUTES ?> <?= htmlspecialchars(appText('minutes.'), ENT_QUOTES, 'UTF-8') ?></p>
+            <p class="message" role="status"><?= htmlspecialchars(appText('Affichage des commandes en brouillon attendant une validation depuis au moins'), ENT_QUOTES, 'UTF-8') ?> <?= lateOrderMinutes() ?> <?= htmlspecialchars(appText('minutes.'), ENT_QUOTES, 'UTF-8') ?></p>
             <p><a class="button button-secondary" href="/admin/commandes"><?= htmlspecialchars(appText('Afficher toutes les commandes'), ENT_QUOTES, 'UTF-8') ?></a></p>
         <?php endif; ?>
 
