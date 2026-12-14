@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="<?= htmlspecialchars(appLanguage(), ENT_QUOTES, 'UTF-8') ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,8 +15,8 @@
             <div class="page-head-title">
                 <span class="page-head-icon" aria-hidden="true">🗑️</span>
                 <div>
-                    <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
-                    <p class="page-sub">Les livres supprimés restent ici jusqu’à leur restauration ou leur suppression définitive.</p>
+                    <h1><?= htmlspecialchars(appText($title), ENT_QUOTES, 'UTF-8') ?></h1>
+                    <p class="page-sub"><?= htmlspecialchars(appText('Les livres supprimés restent ici jusqu’à leur restauration ou leur suppression définitive.'), ENT_QUOTES, 'UTF-8') ?></p>
                 </div>
             </div>
         </header>
@@ -29,18 +29,18 @@
         <?php endif; ?>
 
         <?php if ($livres === []): ?>
-            <p class="audit-empty">La corbeille est vide.</p>
+            <p class="audit-empty"><?= htmlspecialchars(appText('La corbeille est vide.'), ENT_QUOTES, 'UTF-8') ?></p>
         <?php else: ?>
             <div class="table-wrap">
                 <table class="audit-table">
                     <thead>
                     <tr>
-                        <th scope="col">Livre</th>
-                        <th scope="col">Auteur</th>
-                        <th scope="col">Catégorie</th>
-                        <th scope="col">Prix</th>
-                        <th scope="col">Supprimé le</th>
-                        <th scope="col">Actions</th>
+                        <th scope="col"><?= htmlspecialchars(appText('Livre'), ENT_QUOTES, 'UTF-8') ?></th>
+                        <th scope="col"><?= htmlspecialchars(appText('Auteur'), ENT_QUOTES, 'UTF-8') ?></th>
+                        <th scope="col"><?= htmlspecialchars(appText('Catégorie'), ENT_QUOTES, 'UTF-8') ?></th>
+                        <th scope="col"><?= htmlspecialchars(appText('Prix'), ENT_QUOTES, 'UTF-8') ?></th>
+                        <th scope="col"><?= htmlspecialchars(appText('Supprimé le'), ENT_QUOTES, 'UTF-8') ?></th>
+                        <th scope="col"><?= htmlspecialchars(appText('Actions'), ENT_QUOTES, 'UTF-8') ?></th>
                     </tr>
                     </thead>
                     <tbody>
@@ -60,12 +60,12 @@
                                 <div class="actions trash-actions">
                                     <form method="post" action="/admin/corbeille/<?= (int) $livre['id'] ?>/restaurer">
                                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
-                                        <button class="button button-secondary" type="submit">Restaurer</button>
+                                        <button class="button button-secondary" type="submit"><?= htmlspecialchars(appText('Restaurer'), ENT_QUOTES, 'UTF-8') ?></button>
                                     </form>
                                     <form method="post" action="/admin/corbeille/<?= (int) $livre['id'] ?>/supprimer-definitivement"
                                           onsubmit="return confirm('Supprimer définitivement ce livre ? Cette action est irréversible. Les lignes de commande garderont leurs informations historiques.');">
                                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
-                                        <button class="button button-danger" type="submit">Supprimer définitivement</button>
+                                        <button class="button button-danger" type="submit"><?= htmlspecialchars(appText('Supprimer définitivement'), ENT_QUOTES, 'UTF-8') ?></button>
                                     </form>
                                 </div>
                             </td>

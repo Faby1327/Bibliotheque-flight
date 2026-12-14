@@ -47,5 +47,6 @@ Flight::route('GET /inscription', [$authController, 'registerForm']);
 Flight::route('POST /inscription', [$authController, 'register']);
 Flight::route('GET /profil', [$authController, 'profile']);
 Flight::route('POST /profil', [$authController, 'updateProfile']);
+Flight::route('POST /profil/preferences', [$authController, 'updatePreferences']);
 Flight::route('POST /profil/mot-de-passe', [$authController, 'updatePassword']);
 Flight::route('POST /deconnexion', [$authController, 'logout']);

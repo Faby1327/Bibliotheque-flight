@@ -65,6 +65,9 @@ changez le mot de passe avant tout déploiement.
 Les utilisateurs connectés peuvent consulter leur profil et modifier leur nom
 ou leur adresse e-mail depuis **Mon profil**. Le changement de mot de passe
 demande l'ancien mot de passe et la confirmation du nouveau.
+Chaque utilisateur peut également choisir la langue de l'interface (français ou
+anglais) et activer ou masquer les alertes du tableau de bord. Ces préférences
+sont liées à son compte et sont conservées après déconnexion.
 Depuis la connexion, **Mot de passe oublié ?** ouvre une demande de
 réinitialisation. Pour l'instant, l'envoi est simulé : le lien est écrit dans
 `storage/password-reset.log`, hors du dossier public.
@@ -128,40 +131,7 @@ l'initialisation de la base.
 
 La base SQLite locale se trouve dans `database/app.sqlite`. Le schéma de base
 est défini dans `database/schema.sql`, les données de départ dans
-`database/seed.sql`. Pour une base existante qui n'a pas encore le journal,
-appliquez `database/migrate_audit_log.sql` une fois.
-Pour une base existante, appliquez aussi une seule fois la migration de
-vérification des adresses :
-
-```bash
-sqlite3 database/app.sqlite < database/migrate_email_verification.sql
-```
-
-Les comptes déjà présents devront vérifier leur adresse après cette migration.
-Pour ajouter le stock à une base existante, appliquez une fois :
-
-```bash
-sqlite3 database/app.sqlite < database/migrate_stock.sql
-```
-
-Les livres déjà présents sont initialisés à zéro exemplaire, car l’application
-n’avait pas de quantités enregistrées. Renseignez leur stock dans le formulaire
-de modification du livre avant de prendre des commandes. Les quantités du jeu de
-données de démonstration sont fictives et servent à tester les ruptures et les
-alertes de stock bas.
-Pour activer les événements de restauration et de suppression définitive sur
-une base qui possède déjà le journal, appliquez une fois :
-
-```bash
-sqlite3 database/app.sqlite < database/migrate_audit_log_trash_actions.sql
-```
-
-La suppression d'un livre est logique : il est retiré du catalogue avec
-`deleted_at`, tandis que ses lignes de commande et leurs informations
-historiques sont conservées. La suppression définitive d'un livre dans la
-corbeille met à `NULL` la référence optionnelle de ses lignes de commande ;
-leurs titres et prix historiques restent conservés.
-Les dates stockées en UTC sont affichées en heure locale d'Antananarivo.
+`database/seed.sql`.
 
 ### Vidage automatique de la corbeille
 

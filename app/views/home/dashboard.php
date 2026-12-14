@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="fr">
+<html lang="<?= htmlspecialchars(appLanguage(), ENT_QUOTES, 'UTF-8') ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?> - Librairie</title>
+    <title><?= htmlspecialchars(appText($title), ENT_QUOTES, 'UTF-8') ?> - <?= htmlspecialchars(appText('Librairie'), ENT_QUOTES, 'UTF-8') ?></title>
     <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
@@ -15,61 +15,83 @@
                 <div class="dashboard-title">
                     <span class="dashboard-heading-icon" aria-hidden="true">📊</span>
                     <div>
-                        <h1>Tableau de bord</h1>
-                        <p>Vue d’ensemble de votre activité librairie</p>
+                        <h1><?= htmlspecialchars(appText('Tableau de bord'), ENT_QUOTES, 'UTF-8') ?></h1>
+                        <p><?= htmlspecialchars(appText('Vue d’ensemble de votre activité librairie'), ENT_QUOTES, 'UTF-8') ?></p>
                     </div>
                 </div>
                 <form class="dashboard-dates" method="get" action="/admin/dashboard">
-                    <label>Du <input type="date" name="du" value="<?= htmlspecialchars($from, ENT_QUOTES, 'UTF-8') ?>"></label>
-                    <label>Au <input type="date" name="au" value="<?= htmlspecialchars($to, ENT_QUOTES, 'UTF-8') ?>"></label>
-                    <button class="button button-dashboard" type="submit"><span aria-hidden="true">✓</span> Appliquer</button>
+                    <label><?= htmlspecialchars(appText('Du'), ENT_QUOTES, 'UTF-8') ?> <input type="date" name="du" value="<?= htmlspecialchars($from, ENT_QUOTES, 'UTF-8') ?>"></label>
+                    <label><?= htmlspecialchars(appText('Au'), ENT_QUOTES, 'UTF-8') ?> <input type="date" name="au" value="<?= htmlspecialchars($to, ENT_QUOTES, 'UTF-8') ?>"></label>
+                    <button class="button button-dashboard" type="submit"><span aria-hidden="true">✓</span> <?= htmlspecialchars(appText('Appliquer'), ENT_QUOTES, 'UTF-8') ?></button>
                 </form>
             </header>
 
-            <section class="dashboard-alerts" aria-label="Alertes">
+            <?php if ($alertsEnabled): ?>
+            <section class="dashboard-alerts" aria-label="<?= htmlspecialchars(appText('Alertes'), ENT_QUOTES, 'UTF-8') ?>">
                 <?php if ($alerts['low_stock_books'] > 0): ?>
                     <a class="dashboard-alert dashboard-alert-stock" href="/livres?stock_bas=1">
                         <span class="dashboard-alert-icon" aria-hidden="true">📦</span>
-                        <span><strong>Alerte de stock bas</strong> — <?= (int) $alerts['low_stock_books'] ?> livre<?= $alerts['low_stock_books'] > 1 ? 's' : '' ?> à <?= LOW_STOCK_THRESHOLD ?> exemplaires ou moins. Voir les stocks concernés.</span>
+                        <span><strong><?= htmlspecialchars(appText('Alerte de stock bas'), ENT_QUOTES, 'UTF-8') ?></strong> —
+                            <?php if (appLanguage() === 'en'): ?>
+                                <?= (int) $alerts['low_stock_books'] ?> <?= $alerts['low_stock_books'] > 1 ? 'books' : 'book' ?> at <?= LOW_STOCK_THRESHOLD ?> copies or fewer.
+                            <?php else: ?>
+                                <?= (int) $alerts['low_stock_books'] ?> livre<?= $alerts['low_stock_books'] > 1 ? 's' : '' ?> à <?= LOW_STOCK_THRESHOLD ?> exemplaires ou moins.
+                            <?php endif; ?>
+                            <?= htmlspecialchars(appText('Voir les stocks concernés.'), ENT_QUOTES, 'UTF-8') ?>
+                        </span>
                     </a>
                 <?php endif; ?>
                 <?php if ($alerts['late_orders'] > 0): ?>
                     <a class="dashboard-alert dashboard-alert-orders" href="/admin/commandes?en_retard=1">
                         <span class="dashboard-alert-icon" aria-hidden="true">⏰</span>
-                        <span><strong>Commandes en attente de validation</strong> — <?= (int) $alerts['late_orders'] ?> commande<?= $alerts['late_orders'] > 1 ? 's' : '' ?> attend<?= $alerts['late_orders'] > 1 ? 'ent' : '' ?> depuis au moins <?= LATE_ORDER_MINUTES ?> minutes. Voir les commandes en retard.</span>
+                        <span><strong><?= htmlspecialchars(appText('Commandes en attente de validation'), ENT_QUOTES, 'UTF-8') ?></strong> —
+                            <?php if (appLanguage() === 'en'): ?>
+                                <?= (int) $alerts['late_orders'] ?> <?= $alerts['late_orders'] > 1 ? 'orders have' : 'order has' ?> been waiting for at least <?= LATE_ORDER_MINUTES ?> minutes.
+                            <?php else: ?>
+                                <?= (int) $alerts['late_orders'] ?> commande<?= $alerts['late_orders'] > 1 ? 's' : '' ?> attend<?= $alerts['late_orders'] > 1 ? 'ent' : '' ?> depuis au moins <?= LATE_ORDER_MINUTES ?> minutes.
+                            <?php endif; ?>
+                            <?= htmlspecialchars(appText('Voir les commandes en retard.'), ENT_QUOTES, 'UTF-8') ?>
+                        </span>
                     </a>
                 <?php endif; ?>
                 <?php if ($alerts['low_stock_books'] === 0 && $alerts['late_orders'] === 0): ?>
-                    <p class="dashboard-alert dashboard-alert-clear"><span aria-hidden="true">✅</span> Aucune alerte : le stock est suffisant et aucune commande n’attend depuis plus de <?= LATE_ORDER_MINUTES ?> minutes.</p>
+                    <p class="dashboard-alert dashboard-alert-clear"><span aria-hidden="true">✅</span>
+                        <?php if (appLanguage() === 'en'): ?>
+                            No alerts: stock is sufficient and no order has been waiting for more than <?= LATE_ORDER_MINUTES ?> minutes.
+                        <?php else: ?>
+                            Aucune alerte : le stock est suffisant et aucune commande n’attend depuis plus de <?= LATE_ORDER_MINUTES ?> minutes.
+                        <?php endif; ?>
+                    </p>
                 <?php endif; ?>
             </section>
+            <?php endif; ?>
 
             <section class="dashboard-stats" aria-label="Indicateurs principaux">
                 <article class="dashboard-stat">
                     <span class="dashboard-stat-icon" aria-hidden="true">🛒</span>
-                    <div><h2>Commandes du jour</h2><strong><?= number_format($summary['orders_today'], 0, ',', ' ') ?></strong></div>
+                    <div><h2><?= htmlspecialchars(appText('Commandes du jour'), ENT_QUOTES, 'UTF-8') ?></h2><strong><?= number_format($summary['orders_today'], 0, ',', ' ') ?></strong></div>
                 </article>
                 <article class="dashboard-stat">
                     <span class="dashboard-stat-icon" aria-hidden="true">💰</span>
-                    <div><h2>Chiffre d’affaires</h2><strong><?= number_format($summary['revenue'], 0, ',', ' ') ?> Ar</strong></div>
+                    <div><h2><?= htmlspecialchars(appText('Chiffre d’affaires'), ENT_QUOTES, 'UTF-8') ?></h2><strong><?= number_format($summary['revenue'], 0, ',', ' ') ?> Ar</strong></div>
                 </article>
                 <article class="dashboard-stat">
                     <span class="dashboard-stat-icon" aria-hidden="true">⏳</span>
-                    <div><h2>Commandes en attente</h2><strong><?= number_format($summary['pending_orders'], 0, ',', ' ') ?></strong></div>
+                    <div><h2><?= htmlspecialchars(appText('Commandes en attente'), ENT_QUOTES, 'UTF-8') ?></h2><strong><?= number_format($summary['pending_orders'], 0, ',', ' ') ?></strong></div>
                 </article>
                 <article class="dashboard-stat">
                     <span class="dashboard-stat-icon" aria-hidden="true">📚</span>
-                    <div><h2>Livres disponibles</h2><strong><?= number_format($summary['available_books'], 0, ',', ' ') ?></strong></div>
+                    <div><h2><?= htmlspecialchars(appText('Livres disponibles'), ENT_QUOTES, 'UTF-8') ?></h2><strong><?= number_format($summary['available_books'], 0, ',', ' ') ?></strong></div>
                 </article>
                 <article class="dashboard-stat">
                     <span class="dashboard-stat-icon" aria-hidden="true">👥</span>
-                    <div><h2>Clients ayant commandé</h2><strong><?= number_format($summary['clients'], 0, ',', ' ') ?></strong></div>
+                    <div><h2><?= htmlspecialchars(appText('Clients ayant commandé'), ENT_QUOTES, 'UTF-8') ?></h2><strong><?= number_format($summary['clients'], 0, ',', ' ') ?></strong></div>
                 </article>
             </section>
 
             <section class="dashboard-panels">
                 <article class="dashboard-panel sales-panel">
-                    <h2><span aria-hidden="true">📈</span> Évolution des ventes</h2>
+                    <h2><span aria-hidden="true">📈</span> <?= htmlspecialchars(appText('Évolution des ventes'), ENT_QUOTES, 'UTF-8') ?></h2>
                     <?php
                     $chartWidth = 900;
                     $chartHeight = 320;

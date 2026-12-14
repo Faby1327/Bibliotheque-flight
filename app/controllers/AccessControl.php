@@ -19,11 +19,13 @@ class AccessControl
                 && $user['email_verified_at'] !== null
                 && strcasecmp($sessionEmail, $user['email']) === 0
             ) {
+                $preferences = (new Utilisateur())->getPreferences($userId);
                 $_SESSION['auth_user'] = [
                     'id' => (int) $user['id'],
                     'nom' => $user['nom'],
                     'email' => $user['email'],
                     'role' => $user['role'],
+                    'preferences' => $preferences,
                 ];
 
                 return true;

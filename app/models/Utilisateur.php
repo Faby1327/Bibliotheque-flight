@@ -35,6 +35,54 @@ class Utilisateur
         return $utilisateur === false ? null : $utilisateur;
     }
 
+    public function getPreferences(int $userId): array
+    {
+        $insertStatement = $this->connection->prepare(
+            'INSERT OR IGNORE INTO user_preferences (utilisateur_id) VALUES (:utilisateur_id)'
+        );
+        $insertStatement->execute(['utilisateur_id' => $userId]);
+
+        $statement = $this->connection->prepare(
+            'SELECT language, dashboard_notifications_enabled
+             FROM user_preferences
+             WHERE utilisateur_id = :utilisateur_id'
+        );
+        $statement->execute(['utilisateur_id' => $userId]);
+        $preferences = $statement->fetch();
+
+        if ($preferences === false) {
+            throw new RuntimeException('Les préférences du compte sont introuvables.');
+        }
+
+        return [
+            'language' => $preferences['language'],
+            'dashboard_notifications_enabled' => (bool) $preferences['dashboard_notifications_enabled'],
+        ];
+    }
+
+    public function updatePreferences(int $userId, string $language, bool $notificationsEnabled): void
+    {
+        if (!in_array($language, ['fr', 'en'], true)) {
+            throw new InvalidArgumentException('La langue sélectionnée est invalide.');
+        }
+
+        $statement = $this->connection->prepare(
+            'INSERT INTO user_preferences
+                (utilisateur_id, language, dashboard_notifications_enabled, updated_at)
+             VALUES
+                (:utilisateur_id, :language, :notifications_enabled, CURRENT_TIMESTAMP)
+             ON CONFLICT(utilisateur_id) DO UPDATE SET
+                language = excluded.language,
+                dashboard_notifications_enabled = excluded.dashboard_notifications_enabled,
+                updated_at = CURRENT_TIMESTAMP'
+        );
+        $statement->execute([
+            'utilisateur_id' => $userId,
+            'language' => $language,
+            'notifications_enabled' => $notificationsEnabled ? 1 : 0,
+        ]);
+    }
+
     public function create(string $nom, string $email, string $passwordHash): int
     {
         $statement = $this->connection->prepare(

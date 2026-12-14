@@ -22,6 +22,7 @@ class HomeController
             'title' => 'Tableau de bord',
             'from' => $from,
             'to' => $to,
+            'alertsEnabled' => (bool) ($_SESSION['auth_user']['preferences']['dashboard_notifications_enabled'] ?? true),
             'summary' => $dashboard->getSummary($from, $to),
             'alerts' => $dashboard->getAlerts(),
             'sales' => $dashboard->getSalesByDay($from, $to),
