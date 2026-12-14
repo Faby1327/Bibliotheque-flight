@@ -11,6 +11,17 @@
     <?php require __DIR__ . '/../partials/nav.php'; ?>
     <div class="content">
     <main class="wide">
+        <?php
+        $listQuery = array_filter([
+            'q' => $search,
+            'category' => $categoryId,
+            'sort' => $sort,
+            'direction' => $direction,
+            'page' => $page,
+            'stock_bas' => $lowStockOnly ? '1' : null,
+        ], static fn ($value): bool => $value !== null && $value !== '');
+        $listUrl = '/livres?' . http_build_query($listQuery);
+        ?>
         <header class="catalogue-head">
             <span class="catalogue-icon" aria-hidden="true">📚</span>
             <div><h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
@@ -75,7 +86,7 @@
                 <a class="button button-secondary" href="<?= $lowStockOnly ? '/livres' : '/livres?stock_bas=1' ?>">
                     <?= $lowStockOnly ? 'Voir tout le catalogue' : 'Voir les stocks bas' ?>
                 </a>
-                <a class="button button-primary" href="/livres/nouveau">
+                <a class="button button-primary" href="/livres/nouveau?<?= htmlspecialchars(http_build_query(['retour' => $listUrl]), ENT_QUOTES, 'UTF-8') ?>">
                     <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
                     Ajouter un livre
                 </a>
@@ -107,7 +118,7 @@
                             <?php endif; ?>
                         </div>
                         <h2 class="book-title">
-                            <a class="book-card-link" href="/livres/<?= (int) $livre['id'] ?>"><?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?></a>
+                            <a class="book-card-link" href="/livres/<?= (int) $livre['id'] ?>?<?= htmlspecialchars(http_build_query(['retour' => $listUrl]), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?></a>
                         </h2>
                         <p class="book-author"><?= htmlspecialchars($livre['auteur'], ENT_QUOTES, 'UTF-8') ?></p>
                         <span class="book-cat"><?= htmlspecialchars($livre['categorie'], ENT_QUOTES, 'UTF-8') ?></span>
@@ -125,7 +136,7 @@
                         </p>
                         <div class="book-actions">
                             <?php if (($_SESSION['auth_user']['role'] ?? null) === 'membre' && (int) $livre['stock'] > 0): ?>
-                                <a class="button button-primary" href="/commandes/nouvelle?livre_id=<?= (int) $livre['id'] ?>">
+                                <a class="button button-primary" href="/commandes/nouvelle?<?= htmlspecialchars(http_build_query(['livre_id' => (int) $livre['id'], 'retour' => $listUrl]), ENT_QUOTES, 'UTF-8') ?>">
                                     <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h2.5l2.8 12.1a1.5 1.5 0 0 0 1.5 1.1h8.8a1.5 1.5 0 0 0 1.5-1.2L21 8H5"/></svg>Commander
                                 </a>
                             <?php endif; ?>

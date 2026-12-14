@@ -46,6 +46,12 @@ php -S 127.0.0.1:8000 -t public
 Ouvrez ensuite [http://localhost:8000](http://localhost:8000). Arrêtez le serveur
 avec `Ctrl+C`.
 
+## Maquette et charte graphique
+
+La maquette HTML autonome se trouve dans [`docs/maquette.html`](docs/maquette.html).
+Les couleurs, règles d’interface et mesures de contraste sont décrites dans
+[`docs/charte-graphique.md`](docs/charte-graphique.md).
+
 ## Compte de démonstration
 
 Après l'initialisation, le compte administrateur est :

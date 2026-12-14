@@ -79,3 +79,4 @@ $navCurrent = static function (string $prefix) use ($navPath): string {
         </div>
     <?php endif; ?>
 </aside>
+<script src="/js/app.js" defer></script>

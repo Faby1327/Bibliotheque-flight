@@ -88,7 +88,9 @@
                             <td><?= htmlspecialchars($entry['acteur_nom'] ?? 'Visiteur non connecté', ENT_QUOTES, 'UTF-8') ?></td>
                             <td>
                                 <?= htmlspecialchars($entry['cible_type'], ENT_QUOTES, 'UTF-8') ?>
-                                <?= $entry['cible_id'] === null ? '' : '#' . (int) $entry['cible_id'] ?>
+                                <?= $entry['cible_id'] === null || in_array($entry['cible_type'], ['commande', 'ligne de commande'], true)
+                                    ? ''
+                                    : '#' . (int) $entry['cible_id'] ?>
                             </td>
                             <td><?= htmlspecialchars($entry['details'], ENT_QUOTES, 'UTF-8') ?></td>
                         </tr>

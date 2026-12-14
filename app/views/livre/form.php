@@ -11,6 +11,17 @@
     <?php require __DIR__ . '/../partials/nav.php'; ?>
     <div class="content">
     <main class="form-page">
+        <?php
+        $detailUrl = $livre === null
+            ? $returnUrl
+            : '/livres/' . (int) $livre['id'] . '?' . http_build_query(['retour' => $returnUrl]);
+        $breadcrumbs = [['label' => 'Catalogue', 'url' => $returnUrl]];
+        if ($livre !== null) {
+            $breadcrumbs[] = ['label' => $livre['titre'], 'url' => $detailUrl];
+        }
+        $breadcrumbs[] = ['label' => $title];
+        require __DIR__ . '/../partials/breadcrumbs.php';
+        ?>
         <header class="form-head">
             <div class="form-head-title">
                 <span class="form-head-icon" aria-hidden="true">📚</span>
@@ -21,7 +32,7 @@
                         : 'Modifiez les informations de ce livre.' ?></p>
                 </div>
             </div>
-            <a class="button button-secondary back-btn" href="/livres">
+            <a class="button button-secondary back-btn" href="<?= htmlspecialchars($detailUrl, ENT_QUOTES, 'UTF-8') ?>">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
                 Retour au catalogue
             </a>
@@ -46,6 +57,7 @@
 
         <form class="panel book-form" method="post" enctype="multipart/form-data" action="<?= $action ?>"
               onsubmit="return confirm('<?= htmlspecialchars($confirmation, ENT_QUOTES, 'UTF-8') ?>');">
+            <input type="hidden" name="retour" value="<?= htmlspecialchars($returnUrl, ENT_QUOTES, 'UTF-8') ?>">
 
             <div class="form-row">
                 <span class="form-icon" aria-hidden="true">📖</span>
@@ -150,7 +162,7 @@
                     <?php endif; ?>
                     <?= $livre === null ? 'Ajouter' : 'Modifier' ?>
                 </button>
-                <a class="button button-secondary" href="/livres">
+                <a class="button button-secondary" href="<?= htmlspecialchars($detailUrl, ENT_QUOTES, 'UTF-8') ?>">
                     Annuler
                 </a>
             </div>

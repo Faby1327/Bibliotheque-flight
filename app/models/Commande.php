@@ -9,39 +9,94 @@ class Commande
         $this->connection = Database::getInstance()->getConnection();
     }
 
-    public function getAllForMember(int $memberId): array
+    public function getAllForMember(int $memberId, array $filters = []): array
     {
+        [$filterConditions, $parameters] = $this->buildOrderFilters($filters, false);
         $statement = $this->connection->prepare(
-            'SELECT id, statut, total_ar, created_at
+            'SELECT commandes.id, commandes.statut, commandes.total_ar, commandes.created_at
              FROM commandes
-             WHERE commandes.membre_id = :membre_id
-             ORDER BY created_at DESC, id DESC'
+             WHERE commandes.membre_id = :membre_id'
+                . ($filterConditions === [] ? '' : ' AND ' . implode(' AND ', $filterConditions)) . '
+             ORDER BY commandes.created_at DESC, commandes.id DESC'
         );
-        $statement->execute(['membre_id' => $memberId]);
+        $statement->execute(['membre_id' => $memberId] + $parameters);
 
         return $statement->fetchAll();
     }
 
-    public function getAllForAdmin(bool $lateOnly = false): array
+    public function getAllForAdmin(bool $lateOnly = false, array $filters = []): array
     {
+        [$conditions, $parameters] = $this->buildOrderFilters($filters, true);
+        if ($lateOnly) {
+            $conditions[] = "commandes.statut = 'draft'
+                AND commandes.created_at <= datetime('now', :late_order_age)";
+            $parameters['late_order_age'] = '-' . LATE_ORDER_MINUTES . ' minutes';
+        }
+        $where = $conditions === [] ? '' : 'WHERE ' . implode(' AND ', $conditions);
         $sql =
             'SELECT commandes.id, commandes.statut, commandes.total_ar, commandes.created_at,
                     utilisateurs.nom AS membre_nom, utilisateurs.email AS membre_email
              FROM commandes
-             JOIN utilisateurs ON utilisateurs.id = commandes.membre_id
-             ' . ($lateOnly
-                ? "WHERE commandes.statut = 'draft'
-                     AND commandes.created_at <= datetime('now', :late_order_age) "
-                : '') .
-            'ORDER BY commandes.created_at DESC, commandes.id DESC';
+             JOIN utilisateurs ON utilisateurs.id = commandes.membre_id'
+            . ($where === '' ? '' : ' ' . $where)
+            . ' ORDER BY commandes.created_at DESC, commandes.id DESC';
         $statement = $this->connection->prepare($sql);
-        if ($lateOnly) {
-            $statement->execute(['late_order_age' => '-' . LATE_ORDER_MINUTES . ' minutes']);
-        } else {
-            $statement->execute();
-        }
+        $statement->execute($parameters);
 
         return $statement->fetchAll();
+    }
+
+    private function buildOrderFilters(array $filters, bool $admin): array
+    {
+        $conditions = [];
+        $parameters = [];
+
+        $search = trim((string) ($filters['q'] ?? ''));
+        if ($search !== '') {
+            $search = strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']);
+            $titleCondition = "EXISTS (
+                SELECT 1 FROM commande_lignes AS lignes_recherche
+                WHERE lignes_recherche.commande_id = commandes.id
+                  AND lignes_recherche.titre_livre LIKE :search ESCAPE '!'
+            )";
+            $conditions[] = $admin
+                ? '(' . $titleCondition . " OR utilisateurs.nom LIKE :member_name_search ESCAPE '!'
+                    OR utilisateurs.email LIKE :member_email_search ESCAPE '!')"
+                : $titleCondition;
+            $parameters['search'] = '%' . $search . '%';
+            if ($admin) {
+                $parameters['member_name_search'] = '%' . $search . '%';
+                $parameters['member_email_search'] = '%' . $search . '%';
+            }
+        }
+
+        $status = (string) ($filters['statut'] ?? '');
+        if (in_array($status, ['draft', 'validated', 'delivered', 'cancelled', 'rejected'], true)) {
+            $conditions[] = 'commandes.statut = :status';
+            $parameters['status'] = $status;
+        }
+
+        $timezone = new DateTimeZone(APP_TIMEZONE);
+        $utc = new DateTimeZone('UTC');
+        foreach (['du' => 'created_from', 'au' => 'created_before'] as $dateKey => $parameter) {
+            $date = $filters[$dateKey] ?? '';
+            if (!is_string($date) || $date === '') {
+                continue;
+            }
+            $localDate = DateTimeImmutable::createFromFormat('!Y-m-d', $date, $timezone);
+            if ($localDate === false || $localDate->format('Y-m-d') !== $date) {
+                continue;
+            }
+            if ($dateKey === 'au') {
+                $localDate = $localDate->modify('+1 day');
+                $conditions[] = 'commandes.created_at < :' . $parameter;
+            } else {
+                $conditions[] = 'commandes.created_at >= :' . $parameter;
+            }
+            $parameters[$parameter] = $localDate->setTimezone($utc)->format('Y-m-d H:i:s');
+        }
+
+        return [$conditions, $parameters];
     }
 
     public function getForMemberById(int $memberId, int $orderId): ?array
@@ -201,7 +256,7 @@ class Commande
                     'order_line_deleted',
                     'ligne de commande',
                     (int) $existingLine['id'],
-                    'Ligne retirée de la commande #' . $orderId . ' : ' . $existingLine['titre_livre']
+                    'Ligne retirée : ' . $existingLine['titre_livre']
                 );
             }
 

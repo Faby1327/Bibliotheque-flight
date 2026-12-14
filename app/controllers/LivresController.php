@@ -68,6 +68,7 @@ class LivresController
             return;
         }
 
+        $returnUrl = $this->safeReturnUrl(Flight::request()->query->retour ?? null, '/livres');
         $livre = $this->livre->getById((int) $id);
 
         if ($livre === null) {
@@ -77,6 +78,7 @@ class LivresController
         Flight::render('livre/detail', [
             'title' => $livre === null ? 'Livre introuvable' : $livre['titre'],
             'livre' => $livre,
+            'returnUrl' => $returnUrl,
             'message' => $this->takeFlash('message'),
             'error' => $this->takeFlash('error'),
         ]);
@@ -88,9 +90,11 @@ class LivresController
             return;
         }
 
+        $returnUrl = $this->safeReturnUrl(Flight::request()->query->retour ?? null, '/livres');
         Flight::render('livre/form', [
             'title' => 'Ajouter un livre',
             'livre' => null,
+            'returnUrl' => $returnUrl,
             'categories' => $this->livre->getCategories(),
             'errors' => $this->takeFlash('errors') ?? [],
             'old' => $this->takeFlash('old') ?? [],
@@ -104,6 +108,7 @@ class LivresController
             return;
         }
 
+        $returnUrl = $this->safeReturnUrl(Flight::request()->query->retour ?? null, '/livres');
         $livre = $this->livre->getById((int) $id);
 
         if ($livre === null) {
@@ -111,6 +116,7 @@ class LivresController
             Flight::render('livre/detail', [
                 'title' => 'Livre introuvable',
                 'livre' => null,
+                'returnUrl' => $returnUrl,
                 'message' => null,
                 'error' => null,
             ]);
@@ -120,6 +126,7 @@ class LivresController
         Flight::render('livre/form', [
             'title' => 'Modifier ' . $livre['titre'],
             'livre' => $livre,
+            'returnUrl' => $returnUrl,
             'categories' => $this->livre->getCategories(),
             'errors' => $this->takeFlash('errors') ?? [],
             'old' => $this->takeFlash('old') ?? $livre,
@@ -133,6 +140,7 @@ class LivresController
             return;
         }
 
+        $returnUrl = $this->safeReturnUrl(Flight::request()->data->retour ?? null, '/livres');
         $data = $this->readForm();
         $errors = $this->validate($data);
         $upload = $this->inspectCoverUpload();
@@ -143,7 +151,7 @@ class LivresController
         if ($errors !== []) {
             $this->setFlash('errors', $errors);
             $this->setFlash('old', $data);
-            Flight::redirect('/livres/nouveau');
+            Flight::redirect('/livres/nouveau?' . http_build_query(['retour' => $returnUrl]));
             return;
         }
 
@@ -151,13 +159,13 @@ class LivresController
         if ($upload['tmp_name'] !== null && $data['couverture'] === null) {
             $this->setFlash('errors', ['couverture' => 'La photo n’a pas pu être enregistrée.']);
             $this->setFlash('old', $data);
-            Flight::redirect('/livres/nouveau');
+            Flight::redirect('/livres/nouveau?' . http_build_query(['retour' => $returnUrl]));
             return;
         }
 
         $id = $this->livre->create($data);
         $this->setFlash('message', 'Le livre a ete ajoute avec succes.');
-        Flight::redirect('/livres/' . $id);
+        Flight::redirect('/livres/' . $id . '?' . http_build_query(['retour' => $returnUrl]));
     }
 
     public function update(string $id): void
@@ -167,6 +175,7 @@ class LivresController
         }
 
         $livreId = (int) $id;
+        $returnUrl = $this->safeReturnUrl(Flight::request()->data->retour ?? null, '/livres');
         $livre = $this->livre->getById($livreId);
         if ($livre === null) {
             Flight::response()->status(404);
@@ -184,7 +193,7 @@ class LivresController
         if ($errors !== []) {
             $this->setFlash('errors', $errors);
             $this->setFlash('old', $data);
-            Flight::redirect('/livres/' . $livreId . '/modifier');
+            Flight::redirect('/livres/' . $livreId . '/modifier?' . http_build_query(['retour' => $returnUrl]));
             return;
         }
 
@@ -193,7 +202,7 @@ class LivresController
             if ($newCover === null) {
                 $this->setFlash('errors', ['couverture' => 'La photo n’a pas pu être enregistrée.']);
                 $this->setFlash('old', $data);
-                Flight::redirect('/livres/' . $livreId . '/modifier');
+                Flight::redirect('/livres/' . $livreId . '/modifier?' . http_build_query(['retour' => $returnUrl]));
                 return;
             }
             $data['couverture'] = $newCover;
@@ -205,7 +214,7 @@ class LivresController
             $this->setFlash('message', 'Le livre a ete modifie avec succes.');
         }
 
-        Flight::redirect('/livres/' . $livreId);
+        Flight::redirect('/livres/' . $livreId . '?' . http_build_query(['retour' => $returnUrl]));
     }
 
     public function delete(string $id): void
@@ -214,9 +223,10 @@ class LivresController
             return;
         }
 
+        $returnUrl = $this->safeReturnUrl(Flight::request()->data->retour ?? null, '/livres');
         if (!$this->validCsrfToken()) {
             $this->setFlash('error', 'La demande a expiré. Réessayez.');
-            Flight::redirect('/livres');
+            Flight::redirect($returnUrl);
             return;
         }
 
@@ -226,7 +236,7 @@ class LivresController
             $this->setFlash('error', 'Ce livre est introuvable ou a deja ete retire du catalogue.');
         }
 
-        Flight::redirect('/livres');
+        Flight::redirect($returnUrl);
     }
 
     public function trash(): void
@@ -372,6 +382,49 @@ class LivresController
     private function formString(mixed $value): string
     {
         return is_string($value) ? trim($value) : '';
+    }
+
+    private function safeReturnUrl(mixed $value, string $fallback): string
+    {
+        if (!is_string($value) || str_contains($value, '\\')) {
+            return $fallback;
+        }
+
+        $parts = parse_url($value);
+        if (
+            $parts === false
+            || ($parts['path'] ?? '') !== '/livres'
+            || isset($parts['scheme'])
+            || isset($parts['host'])
+            || isset($parts['user'])
+            || isset($parts['pass'])
+            || isset($parts['fragment'])
+        ) {
+            return $fallback;
+        }
+
+        parse_str($parts['query'] ?? '', $query);
+        $safeQuery = [];
+        if (isset($query['q']) && is_string($query['q'])) {
+            $safeQuery['q'] = substr($query['q'], 0, 200);
+        }
+        foreach (['category', 'page'] as $key) {
+            $number = filter_var($query[$key] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            if ($number !== false) {
+                $safeQuery[$key] = $number;
+            }
+        }
+        if (in_array($query['sort'] ?? null, ['titre', 'auteur', 'categorie', 'prix'], true)) {
+            $safeQuery['sort'] = $query['sort'];
+        }
+        if (in_array($query['direction'] ?? null, ['asc', 'desc'], true)) {
+            $safeQuery['direction'] = $query['direction'];
+        }
+        if (($query['stock_bas'] ?? null) === '1') {
+            $safeQuery['stock_bas'] = '1';
+        }
+
+        return '/livres' . ($safeQuery === [] ? '' : '?' . http_build_query($safeQuery));
     }
 
     private function validate(array $data): array

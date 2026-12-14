@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Maquette HTML de l'application Librairie Flight.">
+    <title>Maquette — Librairie</title>
+    <link rel="stylesheet" href="../public/css/app.css">
+    <style>
+        .mockup-page { max-width: 1500px; margin: 28px auto; padding: 0 24px; scroll-margin-top: 20px; }
+        .mockup-page + .mockup-page { margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--line); }
+        .mockup-note { margin: 16px 0 24px; padding: 12px 16px; border-left: 4px solid var(--orange); border-radius: 10px; background: #fff; }
+        .mockup-nav a { min-height: 42px; }
+        .mockup-page .button-primary { color: #fff; background: var(--orange-dark); border-color: var(--orange-dark); }
+        .mockup-page .button-primary:hover { color: #fff; background: var(--orange-hover); border-color: var(--orange-hover); }
+        .mockup-page .catalogue-apply { color: #fff; background: var(--green-800); border-color: var(--green-800); }
+        .mockup-page .catalogue-apply:hover { background: var(--green-900); border-color: var(--green-900); }
+        .mockup-book-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+        .mockup-book-grid .book-card { min-width: 0; }
+        .mockup-book-grid .cover { max-width: 150px; }
+        .mockup-order-form { display: grid; gap: 16px; }
+        .mockup-order-form .line { margin: 0; }
+        .mockup-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+        .mockup-stat { padding: 18px; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+        .mockup-stat strong { display: block; color: var(--green-900); font-size: 1.6rem; }
+        .mockup-pages { display: grid; gap: 20px; }
+        .mockup-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+        .mockup-actions .button { margin-top: 0; }
+        @media (max-width: 1000px) {
+            .mockup-book-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .mockup-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 600px) {
+            .mockup-page { padding: 0 16px; }
+            .mockup-book-grid, .mockup-stats { grid-template-columns: minmax(0, 1fr); }
+        }
+    </style>
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <a class="brand" href="#catalogue" aria-label="Librairie, catalogue">
+            <span class="brand-icon" aria-hidden="true">📖</span>
+            <span>Librairie</span>
+        </a>
+        <nav class="side-nav mockup-nav" aria-label="Navigation de la maquette">
+            <a href="#catalogue">📚 Catalogue</a>
+            <a href="#livre-detail">ℹ️ Détail d’un livre</a>
+            <a href="#ajout-livre">＋ Ajouter un livre</a>
+            <a href="#mes-commandes">🛒 Mes commandes</a>
+            <a href="#nouvelle-commande">🧾 Passer une commande</a>
+            <a href="#commande-detail">📦 Détail commande</a>
+            <a href="#profil">👤 Profil</a>
+        </nav>
+        <div class="side-user"><strong>Compte démo</strong><span>Membre / administrateur</span></div>
+    </aside>
+
+    <div class="content">
+        <main class="wide">
+            <p class="mockup-note">Maquette statique : les liens naviguent entre les écrans. Les formulaires et filtres sont des exemples visuels.</p>
+        </main>
+
+        <section class="mockup-page" id="catalogue">
+            <header class="catalogue-head">
+                <span class="catalogue-icon" aria-hidden="true">📚</span>
+                <div><h1>Catalogue de la librairie</h1><p class="page-sub">Découvrez notre collection de livres</p></div>
+            </header>
+            <div class="filters catalogue-filters" aria-label="Filtres de démonstration">
+                <label class="search"><span class="sr-only">Recherche</span><input type="search" placeholder="Rechercher un livre, un auteur…" disabled></label>
+                <label><span class="sr-only">Catégorie</span><select disabled><option>Toutes les catégories</option><option>Roman</option><option>Science-Fiction</option></select></label>
+                <label><span class="sr-only">Tri</span><select disabled><option>Trier par : Titre</option><option>Auteur</option><option>Prix</option></select></label>
+                <label><span class="sr-only">Ordre</span><select disabled><option>Croissant</option><option>Décroissant</option></select></label>
+                <div class="filter-actions"><a class="button button-primary catalogue-apply" href="#catalogue">Appliquer</a><a class="button button-secondary" href="#catalogue">Réinitialiser</a></div>
+            </div>
+            <div class="toolbar"><span>2 pages · 10 livres</span><a class="button button-primary" href="#ajout-livre">＋ Ajouter un livre</a></div>
+            <div class="mockup-book-grid">
+                <article class="book-card"><div class="cover cover-0"><img src="../public/images/livres/flashlight.jpg" alt="Couverture de Flashlight"></div><h2 class="book-title"><a href="#livre-detail">Flashlight</a></h2><p class="book-author">Susan Choi</p><span class="book-cat">Littérature étrangère</span><p class="book-price">50 000 Ar</p><div class="book-actions"><a class="button button-primary" href="#nouvelle-commande">🛒 Commander</a></div></article>
+                <article class="book-card"><div class="cover cover-1"><img src="../public/images/livres/lepetitprince.jpg" alt="Couverture du Petit Prince"></div><h2 class="book-title"><a href="#livre-detail">Le Petit Prince</a></h2><p class="book-author">Antoine de Saint-Exupéry</p><span class="book-cat">Roman</span><p class="book-price">40 000 Ar</p><div class="book-actions"><a class="button button-primary" href="#nouvelle-commande">🛒 Commander</a></div></article>
+                <article class="book-card"><div class="cover cover-2"><img src="../public/images/livres/dune.jpg" alt="Couverture de Dune"></div><h2 class="book-title"><a href="#livre-detail">Dune</a></h2><p class="book-author">Frank Herbert</p><span class="book-cat">Science-Fiction</span><p class="book-price">60 000 Ar</p><div class="book-actions"><a class="button button-primary" href="#nouvelle-commande">🛒 Commander</a></div></article>
+                <article class="book-card"><div class="cover cover-3"><img src="../public/images/livres/Foundation.jpg" alt="Couverture de Fondation"></div><h2 class="book-title"><a href="#livre-detail">Fondation</a></h2><p class="book-author">Isaac Asimov</p><span class="book-cat">Science-Fiction</span><p class="book-price">55 000 Ar</p><div class="book-actions"><a class="button button-primary" href="#nouvelle-commande">🛒 Commander</a></div></article>
+                <article class="book-card"><div class="cover cover-4"><img src="../public/images/livres/lehobbit.png" alt="Couverture du Hobbit"></div><h2 class="book-title"><a href="#livre-detail">Le Hobbit</a></h2><p class="book-author">J. R. R. Tolkien</p><span class="book-cat">Littérature étrangère</span><p class="book-price">50 000 Ar</p><div class="book-actions"><a class="button button-primary" href="#nouvelle-commande">🛒 Commander</a></div></article>
+            </div>
+        </section>
+
+        <section class="mockup-page" id="livre-detail">
+            <nav class="breadcrumbs" aria-label="Fil d’Ariane"><ol><li><a href="#catalogue">Catalogue</a></li><li><span aria-current="page">Flashlight</span></li></ol></nav>
+            <header class="book-detail-head"><h1>Flashlight</h1><a class="button button-secondary back-btn" href="#catalogue">← Retour au catalogue</a></header>
+            <section class="panel book-detail">
+                <div class="cover cover-0"><img src="../public/images/livres/flashlight.jpg" alt="Couverture de Flashlight"></div>
+                <div><dl><dt>Auteur</dt><dd>Susan Choi</dd><dt>Catégorie</dt><dd>Littérature étrangère</dd><dt>Prix</dt><dd class="total">50 000 Ar</dd><dt>Disponibilité</dt><dd>Disponible</dd><dt>Description</dt><dd>Roman contemporain.</dd></dl>
+                    <div class="mockup-actions"><a class="button button-primary" href="#nouvelle-commande">Commander ce livre</a><a class="button button-secondary" href="#catalogue">Retour au catalogue</a></div>
+                </div>
+            </section>
+        </section>
+
+        <section class="mockup-page" id="ajout-livre">
+            <nav class="breadcrumbs" aria-label="Fil d’Ariane"><ol><li><a href="#catalogue">Catalogue</a></li><li><span aria-current="page">Ajouter un livre</span></li></ol></nav>
+            <header class="form-head"><div class="form-head-title"><span class="form-head-icon" aria-hidden="true">📚</span><div><h1>Ajouter un livre</h1><p class="page-sub">Renseignez les informations du livre à ajouter à votre collection.</p></div></div><a class="button button-secondary back-btn" href="#catalogue">← Retour</a></header>
+            <div class="panel book-form">
+                <div class="form-row"><span class="form-icon" aria-hidden="true">📖</span><label>Titre<input placeholder="Entrez le titre du livre..."></label></div>
+                <div class="form-row"><span class="form-icon" aria-hidden="true">👤</span><label>Auteur<input placeholder="Entrez le nom de l'auteur..."></label></div>
+                <div class="form-row"><span class="form-icon" aria-hidden="true">🏷️</span><label>Prix (Ar)<input type="number" min="0" placeholder="0"></label></div>
+                <div class="form-row"><span class="form-icon" aria-hidden="true">📦</span><label>Stock<input type="number" min="0" placeholder="0"></label></div>
+                <div class="form-row"><span class="form-icon" aria-hidden="true">📁</span><label>Catégorie<select><option>Choisir une catégorie</option><option>Roman</option><option>Science-Fiction</option></select></label></div>
+                <div class="form-row"><span class="form-icon" aria-hidden="true">📄</span><label>Description<textarea placeholder="Décrivez brièvement le livre..."></textarea></label></div>
+                <div class="form-row"><span class="form-icon" aria-hidden="true">📷</span><label>Photo de couverture<input type="file" accept="image/jpeg,image/png,image/webp"></label></div>
+                <div class="actions"><a class="button button-primary" href="#catalogue">＋ Ajouter</a><a class="button button-secondary" href="#catalogue">Annuler</a></div>
+            </div>
+        </section>
+
+        <section class="mockup-page orders-page" id="mes-commandes">
+            <header class="page-head"><div class="page-head-title"><span class="page-head-icon" aria-hidden="true">🛍️</span><div><h1>Mes commandes</h1><p class="page-sub">Suivez vos commandes et consultez leur statut</p></div></div><a class="button back-btn" href="#catalogue">← Retour au catalogue</a></header>
+            <div class="orders-filters"><label class="search"><span class="sr-only">Recherche</span><input type="search" placeholder="Rechercher une commande…" disabled></label><label class="select"><select disabled><option>Tous les statuts</option></select></label><button class="button button-dark" type="button" disabled>Appliquer</button></div>
+            <section class="order"><span class="order-thumb" aria-hidden="true">🛒</span><div class="order-main"><h2><a class="order-link" href="#commande-detail">Commande du 10/12/2026</a></h2><p class="order-meta">10/12/2026 à 15:48</p><p class="order-meta">5 articles</p></div><span class="status status-validated">Validée</span><p class="total">Total : 235 000 Ar</p><a class="button detail-btn" href="#commande-detail">Voir le détail →</a></section>
+            <section class="order"><span class="order-thumb" aria-hidden="true">🛒</span><div class="order-main"><h2><a class="order-link" href="#commande-detail">Commande du 09/12/2026</a></h2><p class="order-meta">09/12/2026 à 11:20</p><p class="order-meta">2 articles</p></div><span class="status status-draft">Brouillon</span><p class="total">Total : 85 000 Ar</p><a class="button detail-btn" href="#commande-detail">Voir le détail →</a></section>
+            <section class="order"><span class="order-thumb" aria-hidden="true">🛒</span><div class="order-main"><h2><a class="order-link" href="#commande-detail">Commande du 08/12/2026</a></h2><p class="order-meta">08/12/2026 à 09:35</p><p class="order-meta">3 articles</p></div><span class="status status-delivered">Livrée</span><p class="total">Total : 135 000 Ar</p><a class="button detail-btn" href="#commande-detail">Voir le détail →</a></section>
+            <section class="order"><span class="order-thumb" aria-hidden="true">🛒</span><div class="order-main"><h2><a class="order-link" href="#commande-detail">Commande du 07/12/2026</a></h2><p class="order-meta">07/12/2026 à 14:10</p><p class="order-meta">1 article</p></div><span class="status status-cancelled">Annulée</span><p class="total">Total : 45 000 Ar</p><a class="button detail-btn" href="#commande-detail">Voir le détail →</a></section>
+            <section class="order"><span class="order-thumb" aria-hidden="true">🛒</span><div class="order-main"><h2><a class="order-link" href="#commande-detail">Commande du 06/12/2026</a></h2><p class="order-meta">06/12/2026 à 16:45</p><p class="order-meta">1 article</p></div><span class="status status-rejected">Refusée par l’admin</span><p class="total">Total : 50 000 Ar</p><a class="button detail-btn" href="#commande-detail">Voir le détail →</a></section>
+        </section>
+
+        <section class="mockup-page" id="nouvelle-commande">
+            <nav class="breadcrumbs" aria-label="Fil d’Ariane"><ol><li><a href="#catalogue">Catalogue</a></li><li><span aria-current="page">Passer une commande</span></li></ol></nav>
+            <header class="page-head"><h1>Passer une commande</h1><a class="button back-btn" href="#catalogue">← Retour au catalogue</a></header>
+            <p class="mockup-note">Exemple de formulaire. Les valeurs ne sont pas enregistrées.</p>
+            <div class="mockup-order-form">
+                <div class="line"><label>Livre<select><option>Le Petit Prince — 40 000 Ar</option><option>Flashlight — 50 000 Ar</option></select></label><label>Quantité<input type="number" min="1" value="1"></label></div>
+                <div class="line"><label>Livre<select><option>Dune — 60 000 Ar</option><option>Fondation — 55 000 Ar</option></select></label><label>Quantité<input type="number" min="1" value="1"></label></div>
+                <div class="line"><label>Livre<select><option>Flashlight — 50 000 Ar</option><option>Le Hobbit — 50 000 Ar</option></select></label><label>Quantité<input type="number" min="1" value="1"></label></div>
+                <div class="actions"><a class="button button-secondary" href="#nouvelle-commande">＋ Ajouter un livre</a><a class="button button-primary" href="#mes-commandes">Envoyer la commande</a><a class="button button-secondary" href="#catalogue">Annuler</a></div>
+            </div>
+        </section>
+
+        <section class="mockup-page orders-page" id="commande-detail">
+            <header class="page-head"><div class="page-head-title"><span class="page-head-icon" aria-hidden="true">🛍️</span><h1>Détail de la commande</h1></div><a class="button back-btn" href="#mes-commandes">← Retour à mes commandes</a></header>
+            <div class="summary"><span class="status status-validated">Validée</span><time>Passée le 10/12/2026 à 15:48</time></div>
+            <div class="table-wrap"><table><thead><tr><th>Livre</th><th>Quantité</th><th>Prix unitaire</th><th>Sous-total</th></tr></thead><tbody>
+                <tr><td>Le Petit Prince</td><td>1</td><td>40 000 Ar</td><td>40 000 Ar</td></tr>
+                <tr><td>1984</td><td>1</td><td>45 000 Ar</td><td>45 000 Ar</td></tr>
+                <tr><td>Dune</td><td>1</td><td>60 000 Ar</td><td>60 000 Ar</td></tr>
+                <tr><td>Flashlight</td><td>1</td><td>50 000 Ar</td><td>50 000 Ar</td></tr>
+                <tr><td>L’Étranger</td><td>1</td><td>40 000 Ar</td><td>40 000 Ar</td></tr>
+            </tbody></table></div>
+            <p class="total order-detail-total">Total : 235 000 Ar</p>
+            <div class="mockup-actions"><a class="button button-primary" href="#commande-livree">Livrer la commande (admin)</a><a class="button button-secondary" href="#mes-commandes">Retour à mes commandes</a></div>
+        </section>
+
+        <section class="mockup-page" id="profil">
+            <nav class="breadcrumbs" aria-label="Fil d’Ariane"><ol><li><a href="#catalogue">Catalogue</a></li><li><span aria-current="page">Mon profil</span></li></ol></nav>
+            <header class="page-head"><div class="page-head-title"><span class="page-head-icon" aria-hidden="true">👤</span><h1>Mon profil</h1></div></header>
+            <section class="panel"><p>Type de compte : <strong>Membre</strong></p><label>Nom<input value="Membre démo" readonly></label><label>Adresse e-mail<input type="email" value="demo@librairie.test" readonly></label><div class="actions"><a class="button button-secondary" href="#catalogue">Retour au catalogue</a></div></section>
+        </section>
+    </div>
+</div>
+</body>
+</html>

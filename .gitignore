@@ -11,6 +11,7 @@
 .env.*
 !.env.example
 *.log
+vendor/
 
 # Operating system and editor files
 .DS_Store
