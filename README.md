@@ -94,7 +94,7 @@ sqlite> UPDATE parametres SET valeur = '43200', updated_at = CURRENT_TIMESTAMP
 ```
 
 Le délai de retard des commandes est également enregistré dans cette table sous
-la clé `late_order_minutes`. Sa valeur initiale est 5 minutes :
+la clé `late_order_minutes`. Sa valeur initiale est 30 minutes :
 
 ```sql
 UPDATE parametres SET valeur = '30', updated_at = CURRENT_TIMESTAMP

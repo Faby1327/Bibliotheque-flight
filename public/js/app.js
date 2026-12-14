@@ -26,6 +26,17 @@ document.addEventListener('submit', (event) => {
     }
 });
 
+const accountMobileNavigation = document.querySelector('.account-mobile-nav');
+if (accountMobileNavigation instanceof HTMLDetailsElement) {
+    const mobileViewport = window.matchMedia('(max-width: 800px)');
+    const syncNavigation = () => {
+        accountMobileNavigation.open = !mobileViewport.matches;
+    };
+
+    syncNavigation();
+    mobileViewport.addEventListener('change', syncNavigation);
+}
+
 window.addEventListener('pageshow', () => {
     document.querySelectorAll('form[aria-busy="true"]').forEach((form) => {
         form.removeAttribute('aria-busy');

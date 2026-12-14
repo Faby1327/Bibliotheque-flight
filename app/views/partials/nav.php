@@ -12,6 +12,13 @@ $navCurrent = static function (string $prefix) use ($navPath): string {
         <span class="brand-icon" aria-hidden="true">📖</span>
         <span>Librairie</span>
     </a>
+    <?php if (in_array($role, ['membre', 'admin'], true)): ?>
+        <details class="account-mobile-nav">
+            <summary aria-label="<?= htmlspecialchars(appText('Menu'), ENT_QUOTES, 'UTF-8') ?>">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                <span class="sr-only"><?= htmlspecialchars(appText('Menu'), ENT_QUOTES, 'UTF-8') ?></span>
+            </summary>
+    <?php endif; ?>
     <nav class="side-nav" aria-label="Navigation principale">
         <?php if ($role === 'admin'): ?>
         <a href="/admin/dashboard"<?= $navCurrent('/admin/dashboard') ?>>
@@ -71,6 +78,9 @@ $navCurrent = static function (string $prefix) use ($navPath): string {
             </a>
         <?php endif; ?>
     </nav>
+    <?php if (in_array($role, ['membre', 'admin'], true)): ?>
+        </details>
+    <?php endif; ?>
 
     <?php if ($authUser): ?>
         <div class="side-user">
