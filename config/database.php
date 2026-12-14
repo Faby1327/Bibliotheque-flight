@@ -19,6 +19,7 @@ class Database
             $this->connection = new PDO('sqlite:' . DB_PATH);
             $this->connection->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
             $this->connection->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+            $this->connection->exec('PRAGMA foreign_keys = ON');
         } catch (PDOException $e) {
             throw new RuntimeException('Erreur de connexion SQLite : ' . $e->getMessage());
         }
