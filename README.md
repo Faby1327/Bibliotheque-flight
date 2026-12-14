@@ -94,6 +94,9 @@ livre, ajouter plusieurs livres et quantités, puis envoyer sa commande. Elle es
 créée au statut `draft`. Les prix sont relus depuis la base au moment de l'envoi ;
 le total en ariary est calculé par les déclencheurs SQLite. Le membre peut
 consulter l'historique de ses commandes depuis **Mes commandes**.
+Si l'envoi ne reçoit pas de réponse, le formulaire conserve la commande dans le
+navigateur et permet de réessayer. Une clé enregistrée dans SQLite garantit
+qu'une nouvelle tentative de la même commande ne crée pas de doublon.
 La liste affiche les commandes principales ; chaque commande ouvre une page
 séparée avec ses lignes détaillées. Tant qu'une commande est en brouillon, son
 membre peut modifier ses lignes, en ajouter ou en retirer ; les lignes retirées
@@ -122,33 +125,8 @@ l'initialisation de la base.
 
 La base SQLite locale se trouve dans `database/app.sqlite`. Le schéma de base
 est défini dans `database/schema.sql`, les données de départ dans
-`database/seed.sql`. Pour une base existante qui n'a pas encore le journal,
-appliquez `database/migrate_audit_log.sql` une fois.
-Pour une base existante, appliquez aussi une seule fois la migration de
-vérification des adresses :
-
-```bash
-sqlite3 database/app.sqlite < database/migrate_email_verification.sql
-```
-
-Les comptes déjà présents devront vérifier leur adresse après cette migration.
-Pour ajouter le stock à une base existante, appliquez une fois :
-
-```bash
-sqlite3 database/app.sqlite < database/migrate_stock.sql
-```
-
-Les livres déjà présents sont initialisés à zéro exemplaire, car l’application
-n’avait pas de quantités enregistrées. Renseignez leur stock dans le formulaire
-de modification du livre avant de prendre des commandes. Les quantités du jeu de
-données de démonstration sont fictives et servent à tester les ruptures et les
-alertes de stock bas.
-Pour activer les événements de restauration et de suppression définitive sur
-une base qui possède déjà le journal, appliquez une fois :
-
-```bash
-sqlite3 database/app.sqlite < database/migrate_audit_log_trash_actions.sql
-```
+`database/seed.sql`. Pour créer la base et charger les données de démonstration,
+suivez les commandes de la section **Initialiser la base de données**.
 
 La suppression d'un livre est logique : il est retiré du catalogue avec
 `deleted_at`, tandis que ses lignes de commande et leurs informations

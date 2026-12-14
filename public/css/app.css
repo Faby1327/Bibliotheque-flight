@@ -162,6 +162,9 @@ tbody tr:last-child td { border-bottom: 0; }
     border: 1px solid #eaefec; border-radius: 14px; box-shadow: 0 4px 14px rgba(10, 61, 36, .05);
 }
 .line .button { margin-top: 0; }
+.network-message { margin: 0 0 18px; }
+.network-message[hidden] { display: none; }
+.line select:disabled, .line input:disabled, .line button:disabled { opacity: .7; cursor: not-allowed; }
 label { display: grid; gap: 6px; font-weight: 700; font-size: .95rem; }
 select, input {
     width: 100%; min-height: var(--control-height); padding: 8px 12px; color: var(--ink);

@@ -132,11 +132,33 @@ class Commande
         return $commande;
     }
 
-    public function createDraft(int $memberId, array $lines): int
+    public function getIdempotentOrderId(int $memberId, string $idempotencyKey): ?int
+    {
+        $statement = $this->connection->prepare(
+            'SELECT commande_id
+             FROM commande_idempotence
+             WHERE utilisateur_id = :utilisateur_id AND cle_hash = :cle_hash'
+        );
+        $statement->execute([
+            'utilisateur_id' => $memberId,
+            'cle_hash' => hash('sha256', $idempotencyKey),
+        ]);
+        $orderId = $statement->fetchColumn();
+
+        return $orderId === false ? null : (int) $orderId;
+    }
+
+    public function createDraft(int $memberId, array $lines, string $idempotencyKey): int
     {
         $this->connection->beginTransaction();
 
         try {
+            $existingOrderId = $this->getIdempotentOrderId($memberId, $idempotencyKey);
+            if ($existingOrderId !== null) {
+                $this->connection->commit();
+                return $existingOrderId;
+            }
+
             $statement = $this->connection->prepare(
                 "INSERT INTO commandes (membre_id, statut) VALUES (:membre_id, 'draft')"
             );
@@ -146,12 +168,29 @@ class Commande
             $this->recordStatusChange($orderId, null, 'draft', $memberId);
             $this->insertLines($orderId, $lines);
 
+            $idempotencyStatement = $this->connection->prepare(
+                'INSERT INTO commande_idempotence (utilisateur_id, cle_hash, commande_id)
+                 VALUES (:utilisateur_id, :cle_hash, :commande_id)'
+            );
+            $idempotencyStatement->execute([
+                'utilisateur_id' => $memberId,
+                'cle_hash' => hash('sha256', $idempotencyKey),
+                'commande_id' => $orderId,
+            ]);
+
             $this->connection->commit();
 
             return $orderId;
         } catch (Throwable $exception) {
             if ($this->connection->inTransaction()) {
                 $this->connection->rollBack();
+            }
+
+            if ($exception instanceof PDOException) {
+                $existingOrderId = $this->getIdempotentOrderId($memberId, $idempotencyKey);
+                if ($existingOrderId !== null) {
+                    return $existingOrderId;
+                }
             }
 
             throw $exception;

@@ -320,6 +320,13 @@ class CommandeController
                 $idempotencyKey = bin2hex(random_bytes(32));
                 $error = 'Le formulaire a expiré. Vérifiez les informations puis réessayez.';
             } else {
+                $existingOrderId = $this->commande->getIdempotentOrderId($memberId, $idempotencyKey);
+                if ($existingOrderId !== null) {
+                    $_SESSION['message'] = 'Cette commande a déjà été reçue. Aucun doublon n’a été créé.';
+                    Flight::redirect('/commandes');
+                    return;
+                }
+
                 $previousSubmission = $_SESSION['commande_submissions'][$idempotencyKey] ?? null;
                 if (
                     is_array($previousSubmission)
@@ -422,7 +429,7 @@ class CommandeController
 
         try {
             if ($orderId === null) {
-                $orderId = $this->commande->createDraft($memberId, $lines);
+                $orderId = $this->commande->createDraft($memberId, $lines, $idempotencyKey);
             } elseif (!$this->commande->replaceDraftLines($memberId, $orderId, $lines)) {
                 $_SESSION['message'] = 'Le brouillon n’existe plus ou n’est plus modifiable.';
                 Flight::redirect('/commandes');
