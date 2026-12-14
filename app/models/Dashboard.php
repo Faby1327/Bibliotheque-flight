@@ -52,7 +52,7 @@ class Dashboard
         );
         $statement->execute([
             'stock_threshold' => LOW_STOCK_THRESHOLD,
-            'late_order_age' => '-' . LATE_ORDER_MINUTES . ' minutes',
+            'late_order_age' => '-' . lateOrderMinutes() . ' minutes',
         ]);
         $row = $statement->fetch() ?: [];
 

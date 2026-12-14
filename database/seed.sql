@@ -1,3 +1,7 @@
+INSERT OR IGNORE INTO parametres (cle, valeur, description) VALUES
+    ('late_order_minutes', '5', 'Délai, en minutes, avant qu’une commande brouillon soit considérée en retard'),
+    ('trash_retention_minutes', '43200', 'Durée de conservation, en minutes, des livres dans la corbeille');
+
 INSERT OR IGNORE INTO categories (nom) VALUES
     ('Littérature étrangère'),
     ('Roman'),
