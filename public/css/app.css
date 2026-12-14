@@ -180,6 +180,16 @@ tbody tr:last-child td { border-bottom: 0; }
     border: 1px solid #eaefec; border-radius: 14px; box-shadow: 0 4px 14px rgba(10, 61, 36, .05);
 }
 .line .button { margin-top: 0; }
+.preferences-form { max-width: 720px; }
+.preferences-form .preference-toggle {
+    display: flex; grid-template-columns: auto 1fr; align-items: flex-start; gap: 12px;
+    padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff;
+}
+.preferences-form .preference-toggle input {
+    width: 20px; min-height: 20px; margin: 3px 0 0; accent-color: var(--green-700);
+}
+.preferences-form .preference-toggle span { display: grid; gap: 4px; }
+.preferences-form .preference-toggle small { color: var(--muted); font-size: .9rem; font-weight: 400; }
 label { display: grid; gap: 6px; font-weight: 700; font-size: .95rem; }
 select, input {
     width: 100%; min-height: var(--control-height); padding: 8px 12px; color: var(--ink);

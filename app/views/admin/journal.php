@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="<?= htmlspecialchars(appLanguage(), ENT_QUOTES, 'UTF-8') ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,29 +15,29 @@
             <div class="page-head-title">
                 <span class="page-head-icon" aria-hidden="true">🛡️</span>
                 <div>
-                    <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
-                    <p class="page-sub">Consultez les connexions échouées, retraits, restaurations et suppressions définitives de livres, ainsi que les suppressions de lignes de commande.</p>
+                    <h1><?= htmlspecialchars(appText($title), ENT_QUOTES, 'UTF-8') ?></h1>
+                    <p class="page-sub"><?= htmlspecialchars(appText('Consultez les connexions échouées, retraits, restaurations et suppressions définitives de livres, ainsi que les suppressions de lignes de commande.'), ENT_QUOTES, 'UTF-8') ?></p>
                 </div>
             </div>
         </header>
 
         <form class="audit-filters" method="get" action="/admin/journal">
             <label>
-                <span>Action</span>
+                <span><?= htmlspecialchars(appText('Action'), ENT_QUOTES, 'UTF-8') ?></span>
                 <select name="action">
-                    <option value="">Toutes les actions</option>
+                    <option value=""><?= htmlspecialchars(appText('Toutes les actions'), ENT_QUOTES, 'UTF-8') ?></option>
                     <?php foreach (AuditLog::ACTIONS as $key => $label): ?>
                         <option value="<?= htmlspecialchars($key, ENT_QUOTES, 'UTF-8') ?>"
                             <?= $filters['action'] === $key ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>
+                            <?= htmlspecialchars(appText($label), ENT_QUOTES, 'UTF-8') ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
             </label>
             <label>
-                <span>Utilisateur</span>
+                <span><?= htmlspecialchars(appText('Utilisateur'), ENT_QUOTES, 'UTF-8') ?></span>
                 <select name="utilisateur_id">
-                    <option value="">Tous les utilisateurs</option>
+                    <option value=""><?= htmlspecialchars(appText('Tous les utilisateurs'), ENT_QUOTES, 'UTF-8') ?></option>
                     <?php foreach ($actors as $actor): ?>
                         <option value="<?= (int) $actor['utilisateur_id'] ?>"
                             <?= (int) ($filters['utilisateur_id'] ?? 0) === (int) $actor['utilisateur_id'] ? 'selected' : '' ?>>
@@ -54,7 +54,7 @@
                 <span>Au</span>
                 <input type="date" name="au" value="<?= htmlspecialchars($filters['au'], ENT_QUOTES, 'UTF-8') ?>">
             </label>
-            <button class="button button-dark" type="submit">Filtrer</button>
+            <button class="button button-dark" type="submit"><?= htmlspecialchars(appText('Filtrer'), ENT_QUOTES, 'UTF-8') ?></button>
         </form>
 
         <?php if ($filterError !== null): ?>
@@ -62,17 +62,17 @@
         <?php endif; ?>
 
         <?php if ($entries === []): ?>
-            <p class="audit-empty">Aucune action ne correspond aux filtres sélectionnés.</p>
+            <p class="audit-empty"><?= htmlspecialchars(appText('Aucune action ne correspond aux filtres sélectionnés.'), ENT_QUOTES, 'UTF-8') ?></p>
         <?php else: ?>
             <div class="table-wrap">
                 <table class="audit-table">
                     <thead>
                     <tr>
-                        <th scope="col">Date et heure</th>
-                        <th scope="col">Action</th>
-                        <th scope="col">Utilisateur</th>
-                        <th scope="col">Élément concerné</th>
-                        <th scope="col">Détail</th>
+                        <th scope="col"><?= htmlspecialchars(appText('Date et heure'), ENT_QUOTES, 'UTF-8') ?></th>
+                        <th scope="col"><?= htmlspecialchars(appText('Action'), ENT_QUOTES, 'UTF-8') ?></th>
+                        <th scope="col"><?= htmlspecialchars(appText('Utilisateur'), ENT_QUOTES, 'UTF-8') ?></th>
+                        <th scope="col"><?= htmlspecialchars(appText('Élément concerné'), ENT_QUOTES, 'UTF-8') ?></th>
+                        <th scope="col"><?= htmlspecialchars(appText('Détail'), ENT_QUOTES, 'UTF-8') ?></th>
                     </tr>
                     </thead>
                     <tbody>
@@ -84,8 +84,8 @@
                                     <?= htmlspecialchars($createdAt->format('d/m/Y H:i:s'), ENT_QUOTES, 'UTF-8') ?>
                                 </time>
                             </td>
-                            <td><?= htmlspecialchars(AuditLog::ACTIONS[$entry['action']], ENT_QUOTES, 'UTF-8') ?></td>
-                            <td><?= htmlspecialchars($entry['acteur_nom'] ?? 'Visiteur non connecté', ENT_QUOTES, 'UTF-8') ?></td>
+                            <td><?= htmlspecialchars(appText(AuditLog::ACTIONS[$entry['action']]), ENT_QUOTES, 'UTF-8') ?></td>
+                            <td><?= htmlspecialchars(appText($entry['acteur_nom'] ?? 'Visiteur non connecté'), ENT_QUOTES, 'UTF-8') ?></td>
                             <td>
                                 <?= htmlspecialchars($entry['cible_type'], ENT_QUOTES, 'UTF-8') ?>
                                 <?= $entry['cible_id'] === null || in_array($entry['cible_type'], ['commande', 'ligne de commande'], true)

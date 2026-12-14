@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="<?= htmlspecialchars(appLanguage(), ENT_QUOTES, 'UTF-8') ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,8 +24,8 @@
         ?>
         <header class="catalogue-head">
             <span class="catalogue-icon" aria-hidden="true">📚</span>
-            <div><h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
-                <p class="page-sub">Découvrez notre collection de livres</p></div>
+            <div><h1><?= htmlspecialchars(appText($title), ENT_QUOTES, 'UTF-8') ?></h1>
+                <p class="page-sub"><?= htmlspecialchars(appText('Découvrez notre collection de livres'), ENT_QUOTES, 'UTF-8') ?></p></div>
         </header>
 
         <?php if (!empty($message)): ?>
@@ -35,7 +35,7 @@
             <p class="error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
         <?php endif; ?>
         <?php if ($lowStockOnly): ?>
-            <p class="message" role="status">Affichage des livres à <?= LOW_STOCK_THRESHOLD ?> exemplaires ou moins.</p>
+            <p class="message" role="status"><?= htmlspecialchars(appText('Affichage des livres à'), ENT_QUOTES, 'UTF-8') ?> <?= LOW_STOCK_THRESHOLD ?> <?= htmlspecialchars(appText('exemplaires ou moins.'), ENT_QUOTES, 'UTF-8') ?></p>
         <?php endif; ?>
 
         <form class="filters catalogue-filters" method="get" action="/livres">
@@ -43,14 +43,14 @@
                 <input type="hidden" name="stock_bas" value="1">
             <?php endif; ?>
             <label class="search">
-                <span class="sr-only">Recherche</span>
+                <span class="sr-only"><?= htmlspecialchars(appText('Recherche'), ENT_QUOTES, 'UTF-8') ?></span>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-                <input type="search" name="q" value="<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>" placeholder="Rechercher un livre, un auteur…">
+                <input type="search" name="q" value="<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>" placeholder="<?= htmlspecialchars(appText('Rechercher un livre, un auteur…'), ENT_QUOTES, 'UTF-8') ?>">
             </label>
             <label>
-                <span class="sr-only">Catégorie</span>
+                <span class="sr-only"><?= htmlspecialchars(appText('Catégorie'), ENT_QUOTES, 'UTF-8') ?></span>
                 <select name="category">
-                    <option value="">Toutes les catégories</option>
+                    <option value=""><?= htmlspecialchars(appText('Toutes les catégories'), ENT_QUOTES, 'UTF-8') ?></option>
                     <?php foreach ($categories as $category): ?>
                         <option value="<?= (int) $category['id'] ?>" <?= $categoryId === (int) $category['id'] ? 'selected' : '' ?>>
                             <?= htmlspecialchars($category['nom'], ENT_QUOTES, 'UTF-8') ?>
@@ -59,36 +59,36 @@
                 </select>
             </label>
             <label>
-                <span class="sr-only">Trier par</span>
+                <span class="sr-only"><?= htmlspecialchars(appText('Trier par'), ENT_QUOTES, 'UTF-8') ?></span>
                 <select name="sort">
-                    <option value="titre" <?= $sort === 'titre' ? 'selected' : '' ?>>Trier par : Titre</option>
-                    <option value="auteur" <?= $sort === 'auteur' ? 'selected' : '' ?>>Trier par : Auteur</option>
-                    <option value="categorie" <?= $sort === 'categorie' ? 'selected' : '' ?>>Trier par : Catégorie</option>
-                    <option value="prix" <?= $sort === 'prix' ? 'selected' : '' ?>>Trier par : Prix</option>
+                    <option value="titre" <?= $sort === 'titre' ? 'selected' : '' ?>><?= htmlspecialchars(appText('Trier par : Titre'), ENT_QUOTES, 'UTF-8') ?></option>
+                    <option value="auteur" <?= $sort === 'auteur' ? 'selected' : '' ?>><?= htmlspecialchars(appText('Trier par : Auteur'), ENT_QUOTES, 'UTF-8') ?></option>
+                    <option value="categorie" <?= $sort === 'categorie' ? 'selected' : '' ?>><?= htmlspecialchars(appText('Trier par : Catégorie'), ENT_QUOTES, 'UTF-8') ?></option>
+                    <option value="prix" <?= $sort === 'prix' ? 'selected' : '' ?>><?= htmlspecialchars(appText('Trier par : Prix'), ENT_QUOTES, 'UTF-8') ?></option>
                 </select>
             </label>
             <label>
-                <span class="sr-only">Ordre</span>
+                <span class="sr-only"><?= htmlspecialchars(appText('Ordre'), ENT_QUOTES, 'UTF-8') ?></span>
                 <select name="direction">
-                    <option value="asc" <?= $direction === 'asc' ? 'selected' : '' ?>>Croissant</option>
-                    <option value="desc" <?= $direction === 'desc' ? 'selected' : '' ?>>Décroissant</option>
+                    <option value="asc" <?= $direction === 'asc' ? 'selected' : '' ?>><?= htmlspecialchars(appText('Croissant'), ENT_QUOTES, 'UTF-8') ?></option>
+                    <option value="desc" <?= $direction === 'desc' ? 'selected' : '' ?>><?= htmlspecialchars(appText('Décroissant'), ENT_QUOTES, 'UTF-8') ?></option>
                 </select>
             </label>
             <div class="filter-actions">
-                <button class="button button-primary catalogue-apply" type="submit">Appliquer</button>
-                <a class="button button-secondary" href="/livres">Réinitialiser</a>
+                <button class="button button-primary catalogue-apply" type="submit"><?= htmlspecialchars(appText('Appliquer'), ENT_QUOTES, 'UTF-8') ?></button>
+                <a class="button button-secondary" href="/livres"><?= htmlspecialchars(appText('Réinitialiser'), ENT_QUOTES, 'UTF-8') ?></a>
             </div>
         </form>
 
         <div class="toolbar">
-            <span><?= (int) $nombrePages ?> page<?= $nombrePages > 1 ? 's' : '' ?></span>
+            <span><?= (int) $nombrePages ?> <?= htmlspecialchars(appText($nombrePages > 1 ? 'pages' : 'page'), ENT_QUOTES, 'UTF-8') ?></span>
             <?php if (($_SESSION['auth_user']['role'] ?? null) === 'admin'): ?>
                 <a class="button button-secondary" href="<?= $lowStockOnly ? '/livres' : '/livres?stock_bas=1' ?>">
-                    <?= $lowStockOnly ? 'Voir tout le catalogue' : 'Voir les stocks bas' ?>
+                    <?= htmlspecialchars(appText($lowStockOnly ? 'Voir tout le catalogue' : 'Voir les stocks bas'), ENT_QUOTES, 'UTF-8') ?>
                 </a>
                 <a class="button button-primary" href="/livres/nouveau?<?= htmlspecialchars(http_build_query(['retour' => $listUrl]), ENT_QUOTES, 'UTF-8') ?>">
                     <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
-                    Ajouter un livre
+                    <?= htmlspecialchars(appText('Ajouter un livre'), ENT_QUOTES, 'UTF-8') ?>
                 </a>
             <?php endif; ?>
         </div>
@@ -96,7 +96,7 @@
         <?php if ($livres === []): ?>
             <p><?= $lowStockOnly
                 ? 'Aucun livre ne se trouve actuellement sous le seuil de stock bas.'
-                : 'Aucun livre ne correspond à ces critères.' ?></p>
+                : appText('Aucun livre ne correspond à ces critères.') ?></p>
         <?php else: ?>
             <div class="book-grid" style="--book-columns: <?= (int) $bookColumns ?>;">
                 <?php foreach ($livres as $livre): ?>
@@ -128,16 +128,16 @@
                             : $availability['class'] ?>">
                             <?php if ($isAdmin): ?>
                                 <span aria-hidden="true">📦</span>
-                                <?= $stock ?> exemplaire<?= $stock > 1 ? 's' : '' ?>
+                                <?= $stock ?> <?= htmlspecialchars(appText($stock === 1 ? 'exemplaire en stock' : 'exemplaires en stock'), ENT_QUOTES, 'UTF-8') ?>
                             <?php else: ?>
                                 <span aria-hidden="true"><?= $availability['icon'] ?></span>
-                                <?= htmlspecialchars($availability['label'], ENT_QUOTES, 'UTF-8') ?>
+                                <?= htmlspecialchars(appText($availability['label']), ENT_QUOTES, 'UTF-8') ?>
                             <?php endif; ?>
                         </p>
                         <div class="book-actions">
                             <?php if (($_SESSION['auth_user']['role'] ?? null) === 'membre' && (int) $livre['stock'] > 0): ?>
                                 <a class="button button-primary" href="/commandes/nouvelle?<?= htmlspecialchars(http_build_query(['livre_id' => (int) $livre['id'], 'retour' => $listUrl]), ENT_QUOTES, 'UTF-8') ?>">
-                                    <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h2.5l2.8 12.1a1.5 1.5 0 0 0 1.5 1.1h8.8a1.5 1.5 0 0 0 1.5-1.2L21 8H5"/></svg>Commander
+                                    <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h2.5l2.8 12.1a1.5 1.5 0 0 0 1.5 1.1h8.8a1.5 1.5 0 0 0 1.5-1.2L21 8H5"/></svg><?= htmlspecialchars(appText('Commander'), ENT_QUOTES, 'UTF-8') ?>
                                 </a>
                             <?php endif; ?>
                         </div>

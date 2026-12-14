@@ -95,6 +95,7 @@ class AuthController
             'nom' => $utilisateur['nom'],
             'email' => $utilisateur['email'],
             'role' => $utilisateur['role'],
+            'preferences' => $this->utilisateur->getPreferences((int) $utilisateur['id']),
         ];
         Flight::redirect('/livres');
     }
@@ -471,6 +472,39 @@ class AuthController
         Flight::redirect('/profil');
     }
 
+    public function updatePreferences(): void
+    {
+        if (!AccessControl::requireAuthenticated()) {
+            return;
+        }
+
+        if (!$this->validCsrfToken()) {
+            $_SESSION['profile_error'] = 'Le formulaire a expiré. Rechargez la page puis réessayez.';
+            Flight::redirect('/profil');
+            return;
+        }
+
+        $request = Flight::request()->data;
+        $language = $request->language;
+        $isAdmin = ($_SESSION['auth_user']['role'] ?? null) === 'admin';
+        $notificationsEnabled = $isAdmin
+            ? $request->dashboard_notifications_enabled === '1'
+            : $_SESSION['auth_user']['preferences']['dashboard_notifications_enabled'];
+
+        if (!is_string($language) || !in_array($language, ['fr', 'en'], true)) {
+            $_SESSION['profile_error'] = 'Choisissez une langue valide.';
+            Flight::redirect('/profil');
+            return;
+        }
+
+        $userId = (int) $_SESSION['auth_user']['id'];
+        $this->utilisateur->updatePreferences($userId, $language, $notificationsEnabled);
+        $_SESSION['auth_user']['preferences'] = $this->utilisateur->getPreferences($userId);
+        $_SESSION['profile_message'] = 'Les préférences ont été enregistrées.';
+
+        Flight::redirect('/profil');
+    }
+
     public function updatePassword(): void
     {
         if (!AccessControl::requireAuthenticated()) {
@@ -581,6 +615,7 @@ class AuthController
             'passwordError' => $passwordError,
             'passwordMessage' => $passwordMessage,
             'pendingEmail' => $this->utilisateur->getPendingEmailVerification((int) $user['id']),
+            'preferences' => $this->utilisateur->getPreferences((int) $user['id']),
             'csrfToken' => $this->csrfToken(),
         ]);
     }

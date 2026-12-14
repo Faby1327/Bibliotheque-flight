@@ -6,6 +6,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 require_once __DIR__ . '/../vendor/autoload.php';
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/I18n.php';
 
 require_once __DIR__ . '/controllers/AccessControl.php';
 require_once __DIR__ . '/controllers/HomeController.php';
