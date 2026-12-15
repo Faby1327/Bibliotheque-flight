@@ -20,6 +20,19 @@ class Commande
         return $statement->fetchAll();
     }
 
+    public function getPublicById(int $orderId): ?array
+    {
+        $statement = $this->connection->prepare(
+            'SELECT id, membre_id, statut, total_ar, created_at
+             FROM commandes
+             WHERE id = :id'
+        );
+        $statement->execute(['id' => $orderId]);
+        $commande = $statement->fetch();
+
+        return $commande === false ? null : $commande;
+    }
+
     public function getAllForMember(int $memberId, array $filters = []): array
     {
         [$filterConditions, $parameters] = $this->buildOrderFilters($filters, false);
