@@ -7,12 +7,18 @@ les pages du site.
 
 | Méthode | Route | Description | Réponses |
 |---|---|---|---|
-| `GET` | `/api/v1/commandes` | Liste les commandes sans authentification. | `200` |
-| `GET` | `/api/v1/commandes/{id}` | Lit le résumé public d'une commande, sans authentification. | `200`, `404` |
+| `GET` | `/api/v1/commandes` | Liste les commandes. | `200` |
+| `GET` | `/api/v1/commandes/{id}` | Lit une commande. | `200`, `404` |
+| `POST` | `/api/v1/commandes` | Crée une commande. | `201`, `400` |
+| `PUT` | `/api/v1/commandes/{id}` | Modifie `statut` et/ou `total_ar`. | `200`, `400`, `404` |
+| `DELETE` | `/api/v1/commandes/{id}` | Supprime une commande. | `204`, `404` |
 
-Les deux routes publiques renvoient uniquement l'identifiant de commande,
-l'identifiant du membre, le statut, le total et la date. Elles n'exposent pas
-les lignes de commande, les coordonnées du membre ni l'historique détaillé.
+L'API utilise les colonnes existantes de `commandes` : `membre_id`, `statut`,
+`total_ar` et `created_at`. À la création, `membre_id` est obligatoire,
+`statut` vaut `draft` par défaut et `total_ar` vaut `0` par défaut. La date est
+générée par la base. Les statuts acceptés sont `draft`, `validated`,
+`delivered`, `cancelled` et `rejected`. `total_ar` doit être un entier positif
+ou nul.
 
 ## Exemples
 
@@ -27,6 +33,25 @@ Une commande précise est également accessible directement :
 ```bash
 curl -i http://localhost:8000/api/v1/commandes/1
 ```
+
+Les exemples suivants supposent que le membre `1` existe. Remplacez les IDs
+par ceux de votre base. La création renvoie `201` et l'en-tête `Location`.
+
+```bash
+curl -i -X POST http://localhost:8000/api/v1/commandes \
+  -H "Content-Type: application/json" \
+  -d '{"membre_id":1,"statut":"draft","total_ar":15000}'
+
+curl -i -X PUT http://localhost:8000/api/v1/commandes/1 \
+  -H "Content-Type: application/json" \
+  -d '{"statut":"validated","total_ar":18000}'
+
+curl -i -X DELETE http://localhost:8000/api/v1/commandes/1
+```
+
+La réponse `PUT` renvoie `200`. La suppression réussie renvoie `204` sans
+corps. Les champs `client`, `montant` et `date_cmd` ne font pas partie du
+schéma : utilisez `membre_id`, `total_ar` et la date `created_at` générée.
 
 Exemple de liste :
 
