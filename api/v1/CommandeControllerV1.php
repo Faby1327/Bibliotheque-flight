@@ -2,13 +2,9 @@
 
 class CommandeControllerV1
 {
-    private PDO $connection;
-
     public function __construct(
         private Commande $commande
-    ) {
-        $this->connection = Database::getInstance()->getConnection();
-    }
+    ) {}
 
     public function lister(): void
     {
@@ -51,16 +47,7 @@ class CommandeControllerV1
         }
 
         try {
-            $statement = $this->connection->prepare(
-                'INSERT INTO commandes (membre_id, statut, total_ar)
-                 VALUES (:membre_id, :statut, :total_ar)'
-            );
-            $statement->execute([
-                'membre_id' => (int) $membreId,
-                'statut' => $statut,
-                'total_ar' => (int) $totalAr,
-            ]);
-            $id = (int) $this->connection->lastInsertId();
+            $id = $this->commande->createFromApi((int) $membreId, $statut, (int) $totalAr);
         } catch (PDOException $exception) {
             Reponse::erreur('Membre introuvable ou données invalides', 400);
             return;
@@ -92,23 +79,7 @@ class CommandeControllerV1
             Reponse::erreur('total_ar doit être un entier positif ou nul', 400);
             return;
         }
-        $fields = [];
-        $parameters = ['id' => (int) $orderId];
-        foreach (['statut', 'total_ar'] as $field) {
-            if (array_key_exists($field, $data)) {
-                $fields[] = $field . ' = :' . $field;
-                $parameters[$field] = $data[$field];
-            }
-        }
-        if ($fields !== []) {
-            $statement = $this->connection->prepare(
-                'UPDATE commandes SET ' . implode(', ', $fields) . ' WHERE id = :id'
-            );
-            $statement->execute($parameters);
-        }
-        $statement = $this->connection->prepare('SELECT 1 FROM commandes WHERE id = :id');
-        $statement->execute(['id' => (int) $orderId]);
-        if ($statement->fetchColumn() === false) {
+        if (!$this->commande->updateFromApi((int) $orderId, $data)) {
             Reponse::erreur('Commande introuvable', 404);
             return;
         }
@@ -122,9 +93,7 @@ class CommandeControllerV1
             Reponse::erreur('Commande introuvable', 404);
             return;
         }
-        $statement = $this->connection->prepare('DELETE FROM commandes WHERE id = :id');
-        $statement->execute(['id' => (int) $orderId]);
-        if ($statement->rowCount() === 0) {
+        if (!$this->commande->deleteFromApi((int) $orderId)) {
             Reponse::erreur('Commande introuvable', 404);
             return;
         }

@@ -33,6 +33,50 @@ class Commande
         return $commande === false ? null : $commande;
     }
 
+    public function createFromApi(int $memberId, string $status, int $totalAr): int
+    {
+        $statement = $this->connection->prepare(
+            'INSERT INTO commandes (membre_id, statut, total_ar)
+             VALUES (:membre_id, :statut, :total_ar)'
+        );
+        $statement->execute([
+            'membre_id' => $memberId,
+            'statut' => $status,
+            'total_ar' => $totalAr,
+        ]);
+
+        return (int) $this->connection->lastInsertId();
+    }
+
+    public function updateFromApi(int $orderId, array $data): bool
+    {
+        $fields = [];
+        $parameters = ['id' => $orderId];
+        foreach (['statut', 'total_ar'] as $field) {
+            if (array_key_exists($field, $data)) {
+                $fields[] = $field . ' = :' . $field;
+                $parameters[$field] = $data[$field];
+            }
+        }
+
+        if ($fields !== []) {
+            $statement = $this->connection->prepare(
+                'UPDATE commandes SET ' . implode(', ', $fields) . ' WHERE id = :id'
+            );
+            $statement->execute($parameters);
+        }
+
+        return $this->getPublicById($orderId) !== null;
+    }
+
+    public function deleteFromApi(int $orderId): bool
+    {
+        $statement = $this->connection->prepare('DELETE FROM commandes WHERE id = :id');
+        $statement->execute(['id' => $orderId]);
+
+        return $statement->rowCount() > 0;
+    }
+
     public function getAllForMember(int $memberId, array $filters = []): array
     {
         [$filterConditions, $parameters] = $this->buildOrderFilters($filters, false);
