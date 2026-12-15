@@ -8,11 +8,11 @@ les pages du site.
 | Méthode | Route | Description | Réponses |
 |---|---|---|---|
 | `GET` | `/api/v1/commandes` | Liste les commandes sans authentification. | `200` |
-| `GET` | `/api/v1/commandes/{id}` | Lit une commande accessible au compte connecté. | `200`, `401`, `403`, `404` |
+| `GET` | `/api/v1/commandes/{id}` | Lit le résumé public d'une commande, sans authentification. | `200`, `404` |
 
-La liste publique contient uniquement l'identifiant de commande, l'identifiant
-du membre, le statut, le total et la date. La lecture détaillée reste réservée
-aux comptes connectés : elle peut contenir des informations supplémentaires.
+Les deux routes publiques renvoient uniquement l'identifiant de commande,
+l'identifiant du membre, le statut, le total et la date. Elles n'exposent pas
+les lignes de commande, les coordonnées du membre ni l'historique détaillé.
 
 ## Exemples
 
@@ -22,10 +22,10 @@ La liste est accessible sans cookie :
 curl -i http://localhost:8000/api/v1/commandes
 ```
 
-La lecture détaillée nécessite le cookie de session du navigateur connecté :
+Une commande précise est également accessible directement :
 
 ```bash
-curl -i -b cookies.txt http://localhost:8000/api/v1/commandes/1
+curl -i http://localhost:8000/api/v1/commandes/1
 ```
 
 Exemple de liste :
@@ -46,10 +46,10 @@ La réponse est une liste JSON sans enveloppe supplémentaire.
 
 ## Erreurs
 
-Les erreurs des routes protégées utilisent un objet JSON avec un message :
+Une commande inexistante renvoie `404` avec un objet JSON :
 
 ```json
-{ "erreur": "Authentification requise" }
+{ "erreur": "Commande introuvable" }
 ```
 
 Les chemins inconnus sous `/api` renvoient `404` en JSON.
