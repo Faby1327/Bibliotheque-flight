@@ -9,6 +9,17 @@ class Commande
         $this->connection = Database::getInstance()->getConnection();
     }
 
+    public function getAll(): array
+    {
+        $statement = $this->connection->query(
+            'SELECT id, membre_id, statut, total_ar, created_at
+             FROM commandes
+             ORDER BY id'
+        );
+
+        return $statement->fetchAll();
+    }
+
     public function getAllForMember(int $memberId, array $filters = []): array
     {
         [$filterConditions, $parameters] = $this->buildOrderFilters($filters, false);
