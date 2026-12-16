@@ -37,17 +37,19 @@ class CommandeControllerV1
         if ($data === null) {
             return;
         }
-        $membreId = filter_var($data['membre_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        $statut = $data['statut'] ?? 'draft';
-        $totalAr = $data['total_ar'] ?? 0;
-        if ($membreId === false || !is_string($statut) || !in_array($statut, ['draft', 'validated', 'delivered', 'cancelled', 'rejected'], true)
-            || filter_var($totalAr, FILTER_VALIDATE_INT) === false || (int) $totalAr < 0) {
-            Reponse::erreur('Données de commande invalides', 400);
+
+        $errors = $this->commande->valider($data);
+        if ($errors !== []) {
+            Reponse::erreur(reset($errors), 400);
             return;
         }
 
+        $membreId = (int) $data['membre_id'];
+        $statut = $data['statut'] ?? 'draft';
+        $totalAr = $data['total_ar'] ?? 0;
+
         try {
-            $id = $this->commande->createFromApi((int) $membreId, $statut, (int) $totalAr);
+            $id = $this->commande->createFromApi($membreId, $statut, (int) $totalAr);
         } catch (PDOException $exception) {
             Reponse::erreur('Membre introuvable ou données invalides', 400);
             return;
@@ -71,14 +73,19 @@ class CommandeControllerV1
             Reponse::erreur('Seuls statut et total_ar peuvent être modifiés', 400);
             return;
         }
-        if (isset($data['statut']) && (!is_string($data['statut']) || !in_array($data['statut'], ['draft', 'validated', 'delivered', 'cancelled', 'rejected'], true))) {
-            Reponse::erreur('Statut invalide', 400);
+
+        $commande = $this->commande->getPublicById((int) $orderId);
+        if ($commande === null) {
+            Reponse::erreur('Commande introuvable', 404);
             return;
         }
-        if (array_key_exists('total_ar', $data) && (filter_var($data['total_ar'], FILTER_VALIDATE_INT) === false || (int) $data['total_ar'] < 0)) {
-            Reponse::erreur('total_ar doit être un entier positif ou nul', 400);
+
+        $errors = $this->commande->valider(['membre_id' => $commande['membre_id']] + $data);
+        if ($errors !== []) {
+            Reponse::erreur(reset($errors), 400);
             return;
         }
+
         if (!$this->commande->updateFromApi((int) $orderId, $data)) {
             Reponse::erreur('Commande introuvable', 404);
             return;

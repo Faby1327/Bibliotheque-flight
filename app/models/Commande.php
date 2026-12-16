@@ -33,6 +33,52 @@ class Commande
         return $commande === false ? null : $commande;
     }
 
+    public function valider(array $data): array
+    {
+        $errors = [];
+        $allowedFields = ['membre_id', 'statut', 'total_ar'];
+        $unknownFields = array_diff(array_keys($data), $allowedFields);
+
+        if ($unknownFields !== []) {
+            $errors['champs'] = 'Champs inconnus : ' . implode(', ', $unknownFields);
+        }
+
+        $memberId = filter_var(
+            $data['membre_id'] ?? null,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
+        if ($memberId === false) {
+            $errors['membre_id'] = 'Un identifiant de membre valide est obligatoire.';
+        } else {
+            $statement = $this->connection->prepare(
+                'SELECT 1 FROM utilisateurs WHERE id = :id'
+            );
+            $statement->execute(['id' => $memberId]);
+            if ($statement->fetchColumn() === false) {
+                $errors['membre_id'] = 'Le membre indiqué est introuvable.';
+            }
+        }
+
+        if (
+            array_key_exists('statut', $data)
+            && (!is_string($data['statut'])
+                || !in_array($data['statut'], ['draft', 'validated', 'delivered', 'cancelled', 'rejected'], true))
+        ) {
+            $errors['statut'] = 'Le statut est invalide.';
+        }
+
+        if (
+            array_key_exists('total_ar', $data)
+            && (filter_var($data['total_ar'], FILTER_VALIDATE_INT) === false
+                || (int) $data['total_ar'] < 0)
+        ) {
+            $errors['total_ar'] = 'Le total doit être un entier positif ou nul.';
+        }
+
+        return $errors;
+    }
+
     public function createFromApi(int $memberId, string $status, int $totalAr): int
     {
         $statement = $this->connection->prepare(
