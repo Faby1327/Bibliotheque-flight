@@ -20,40 +20,24 @@ générée par la base. Les statuts acceptés sont `draft`, `validated`,
 `delivered`, `cancelled` et `rejected`. `total_ar` doit être un entier positif
 ou nul.
 
-## Exemples
+## Exemples de requête et réponse — v1
 
-La liste est accessible sans cookie :
+Les réponses ci-dessous illustrent le corps JSON; les réponses v1 incluent
+aussi les en-têtes de dépréciation listés plus bas. Les IDs sont des exemples :
+remplacez-les par des IDs présents dans votre base. La création suppose que le
+membre `1` existe. Les colonnes de la base sont `membre_id`, `statut`,
+`total_ar` et `created_at`; les champs pédagogiques `client`, `montant` et
+`date_cmd` ne font pas partie du schéma.
+
+### Lister les commandes — `GET /api/v1/commandes`
 
 ```bash
 curl -i http://localhost:8000/api/v1/commandes
 ```
 
-Une commande précise est également accessible directement :
-
-```bash
-curl -i http://localhost:8000/api/v1/commandes/1
+```http
+HTTP/1.1 200 OK
 ```
-
-Les exemples suivants supposent que le membre `1` existe. Remplacez les IDs
-par ceux de votre base. La création renvoie `201` et l'en-tête `Location`.
-
-```bash
-curl -i -X POST http://localhost:8000/api/v1/commandes \
-  -H "Content-Type: application/json" \
-  -d '{"membre_id":1,"statut":"draft","total_ar":15000}'
-
-curl -i -X PUT http://localhost:8000/api/v1/commandes/1 \
-  -H "Content-Type: application/json" \
-  -d '{"statut":"validated","total_ar":18000}'
-
-curl -i -X DELETE http://localhost:8000/api/v1/commandes/1
-```
-
-La réponse `PUT` renvoie `200`. La suppression réussie renvoie `204` sans
-corps. Les champs `client`, `montant` et `date_cmd` ne font pas partie du
-schéma : utilisez `membre_id`, `total_ar` et la date `created_at` générée.
-
-Exemple de liste :
 
 ```json
 [
@@ -67,17 +51,85 @@ Exemple de liste :
 ]
 ```
 
-La réponse est une liste JSON sans enveloppe supplémentaire.
+Si aucune commande n'existe, le corps est `[]`.
 
-## Erreurs
+### Lire une commande — `GET /api/v1/commandes/{id}`
 
-Une commande inexistante renvoie `404` avec un objet JSON :
-
-```json
-{ "erreur": "Commande introuvable" }
+```bash
+curl -i http://localhost:8000/api/v1/commandes/1
 ```
 
-Les chemins inconnus sous `/api` renvoient `404` en JSON.
+```http
+HTTP/1.1 200 OK
+```
+
+```json
+{
+  "id": 1,
+  "membre_id": 2,
+  "statut": "validated",
+  "total_ar": 15000,
+  "created_at": "2026-12-15 07:00:00"
+}
+```
+
+### Créer une commande — `POST /api/v1/commandes`
+
+```bash
+curl -i -X POST http://localhost:8000/api/v1/commandes \
+  -H "Content-Type: application/json" \
+  -d '{"membre_id":1,"statut":"draft","total_ar":15000}'
+```
+
+```http
+HTTP/1.1 201 Created
+Location: /api/v1/commandes/5
+Content-Type: application/json
+
+{"id":5}
+```
+
+L'ID et le chemin `Location` sont attribués par la base et peuvent différer.
+
+### Modifier une commande — `PUT /api/v1/commandes/{id}`
+
+```bash
+curl -i -X PUT http://localhost:8000/api/v1/commandes/1 \
+  -H "Content-Type: application/json" \
+  -d '{"statut":"validated","total_ar":18000}'
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"id":1}
+```
+
+### Supprimer une commande — `DELETE /api/v1/commandes/{id}`
+
+```bash
+curl -i -X DELETE http://localhost:8000/api/v1/commandes/1
+```
+
+```http
+HTTP/1.1 204 No Content
+```
+
+La réponse n'a pas de corps. Une commande inexistante renvoie `404` :
+
+```bash
+curl -i http://localhost:8000/api/v1/commandes/99999
+```
+
+```http
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{"erreur":"Commande introuvable"}
+```
+
+Les chemins inconnus sous `/api` renvoient également `404` en JSON.
 
 ### Dépréciation de la v1
 
@@ -92,6 +144,9 @@ Link: </api/v2>; rel="successor-version"
 
 Ces en-têtes annoncent le retrait prévu; ils ne changent pas le corps JSON ni
 les codes de statut existants de la v1. La v2 n'est pas marquée comme dépréciée.
+
+**Calendrier :** dépréciation annoncée le 17 décembre 2026; retrait prévu le
+30 juin 2027 à 23:59:59 GMT (`Sunset`).
 
 ## API v2
 
@@ -112,12 +167,18 @@ Une commande en v2 utilise `montant: {"valeur": ..., "devise": "MGA"}` et
 `membre_id` reste l'identifiant du membre associé : le schéma de l'application
 ne contient pas de champ `client`.
 
+### Exemples de requête et réponse — v2
+
+### Lister avec pagination et filtre — `GET /api/v2/commandes`
+
 ```bash
 curl -i "http://localhost:8000/api/v2/commandes?page=1&limite=5&statut=draft"
-curl -i http://localhost:8000/api/v2/commandes/1
 ```
 
-La liste est enveloppée dans `data` et `meta` :
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+```
 
 ```json
 {
@@ -134,8 +195,84 @@ La liste est enveloppée dans `data` et `meta` :
 }
 ```
 
-Les erreurs v2 utilisent un objet structuré, avec le détail des champs quand
-il s'agit d'une validation :
+### Lire une commande — `GET /api/v2/commandes/{id}`
+
+```bash
+curl -i http://localhost:8000/api/v2/commandes/1
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+```
+
+```json
+{
+  "id": 1,
+  "membre_id": 1,
+  "montant": {"valeur": 15000, "devise": "MGA"},
+  "statut": "draft",
+  "date_commande": "2026-12-15 07:00:00"
+}
+```
+
+### Créer une commande — `POST /api/v2/commandes`
+
+```bash
+curl -i -X POST http://localhost:8000/api/v2/commandes \
+  -H "Content-Type: application/json" \
+  -d '{"membre_id":1,"statut":"draft","total_ar":15000}'
+```
+
+```http
+HTTP/1.1 201 Created
+Location: /api/v2/commandes/5
+Content-Type: application/json
+
+{"id":5}
+```
+
+La requête utilise les champs d'entrée réels de l'application; la v2 transforme
+le format de présentation des réponses.
+
+### Modifier une commande — `PUT /api/v2/commandes/{id}`
+
+```bash
+curl -i -X PUT http://localhost:8000/api/v2/commandes/1 \
+  -H "Content-Type: application/json" \
+  -d '{"statut":"validated","total_ar":18000}'
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"id":1}
+```
+
+### Supprimer une commande — `DELETE /api/v2/commandes/{id}`
+
+```bash
+curl -i -X DELETE http://localhost:8000/api/v2/commandes/1
+```
+
+```http
+HTTP/1.1 204 No Content
+```
+
+La réponse n'a pas de corps. En v2, les erreurs utilisent un objet structuré;
+une validation invalide renvoie par exemple :
+
+```bash
+curl -i -X POST http://localhost:8000/api/v2/commandes \
+  -H "Content-Type: application/json" \
+  -d '{"membre_id":1,"statut":"invalide","total_ar":15000}'
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+```
 
 ```json
 {
@@ -146,6 +283,40 @@ il s'agit d'une validation :
   }
 }
 ```
+
+Une ressource inexistante renvoie `404` avec le même format structuré :
+
+```json
+{
+  "erreur": {
+    "code": "NOT_FOUND",
+    "message": "Commande introuvable",
+    "champs": {}
+  }
+}
+```
+
+## Différences entre v1 et v2
+
+| Changement | v1 | v2 |
+|---|---|---|
+| Enveloppe de la liste | Tableau JSON direct : `[ ... ]` | Objet avec `data` et `meta` |
+| Champ date | `created_at` | `date_commande` |
+| Montant | Entier `total_ar` | Objet `montant` avec `valeur` et `devise: "MGA"` |
+| Pagination | Aucune | Paramètres `page` et `limite`, métadonnées incluses |
+| Filtre | Aucun | Paramètre facultatif `statut` |
+| Erreurs | `{ "erreur": "message" }` | `{ "erreur": { "code": "...", "message": "...", "champs": { ... } } }` |
+
+Le nom `client` de l'exemple du sujet est représenté par `membre_id` dans
+l'application réelle; la base ne stocke pas un champ `client`.
+
+## Conseil de migration
+
+1. Changez les URL `/api/v1` en `/api/v2`.
+2. Adaptez la lecture des listes à l'enveloppe `data` et `meta`.
+3. Lisez le montant dans `montant.valeur` et sa devise dans `montant.devise`.
+4. Remplacez `created_at` par `date_commande`.
+5. Traitez les erreurs via `erreur.code`, `erreur.message` et `erreur.champs`.
 
 Un exemple de script de vérification est disponible dans
 [`tests/v2.sh`](../tests/v2.sh).
