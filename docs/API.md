@@ -79,6 +79,20 @@ Une commande inexistante renvoie `404` avec un objet JSON :
 
 Les chemins inconnus sous `/api` renvoient `404` en JSON.
 
+### Dépréciation de la v1
+
+La v1 reste disponible pendant la période de migration. Toutes les requêtes sous
+`/api/v1` reçoivent les en-têtes `Deprecation`, `Sunset` et `Link` :
+
+```http
+Deprecation: true
+Sunset: Wed, 30 Jun 2027 23:59:59 GMT
+Link: </api/v2>; rel="successor-version"
+```
+
+Ces en-têtes annoncent le retrait prévu; ils ne changent pas le corps JSON ni
+les codes de statut existants de la v1. La v2 n'est pas marquée comme dépréciée.
+
 ## API v2
 
 La v2 conserve la ressource et les règles de validation de la v1, tout en

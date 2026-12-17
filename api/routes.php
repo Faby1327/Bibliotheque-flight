@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/Reponse.php';
+require_once __DIR__ . '/DeprecationMiddleware.php';
 require_once __DIR__ . '/v1/CommandePresenterV1.php';
 require_once __DIR__ . '/v1/CommandeControllerV1.php';
 require_once __DIR__ . '/v2/CommandePresenterV2.php';
@@ -8,6 +9,8 @@ require_once __DIR__ . '/v2/CommandeControllerV2.php';
 
 $commandeApiV1 = new CommandeControllerV1(new Commande());
 $commandeApiV2 = new CommandeControllerV2(new Commande());
+
+Flight::before('start', [new DeprecationMiddleware(), 'before']);
 
 Flight::route('POST /api/v1/commandes', [$commandeApiV1, 'creer']);
 Flight::route('GET /api/v1/commandes', [$commandeApiV1, 'lister']);
