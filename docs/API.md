@@ -78,3 +78,60 @@ Une commande inexistante renvoie `404` avec un objet JSON :
 ```
 
 Les chemins inconnus sous `/api` renvoient `404` en JSON.
+
+## API v2
+
+La v2 conserve la ressource et les règles de validation de la v1, tout en
+présentant les données avec un format versionné. Elle utilise toujours les
+colonnes existantes : `membre_id`, `total_ar`, `statut` et `created_at`.
+
+| Méthode | Route | Description | Réponses |
+|---|---|---|---|
+| `GET` | `/api/v2/commandes?page=1&limite=10&statut=draft` | Liste paginée, avec filtre facultatif par statut. | `200`, `400` |
+| `GET` | `/api/v2/commandes/{id}` | Lit une commande. | `200`, `404` |
+| `POST` | `/api/v2/commandes` | Crée une commande. | `201`, `400` |
+| `PUT` | `/api/v2/commandes/{id}` | Modifie `statut` et/ou `total_ar`. | `200`, `400`, `404` |
+| `DELETE` | `/api/v2/commandes/{id}` | Supprime une commande. | `204`, `404` |
+
+Une commande en v2 utilise `montant: {"valeur": ..., "devise": "MGA"}` et
+`date_commande` à la place des champs `total_ar` et `created_at` de la v1.
+`membre_id` reste l'identifiant du membre associé : le schéma de l'application
+ne contient pas de champ `client`.
+
+```bash
+curl -i "http://localhost:8000/api/v2/commandes?page=1&limite=5&statut=draft"
+curl -i http://localhost:8000/api/v2/commandes/1
+```
+
+La liste est enveloppée dans `data` et `meta` :
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "membre_id": 1,
+      "montant": {"valeur": 15000, "devise": "MGA"},
+      "statut": "draft",
+      "date_commande": "2026-12-15 07:00:00"
+    }
+  ],
+  "meta": {"page": 1, "limite": 5, "total": 1}
+}
+```
+
+Les erreurs v2 utilisent un objet structuré, avec le détail des champs quand
+il s'agit d'une validation :
+
+```json
+{
+  "erreur": {
+    "code": "VALIDATION",
+    "message": "Les données envoyées sont invalides.",
+    "champs": {"statut": "Le statut est invalide."}
+  }
+}
+```
+
+Un exemple de script de vérification est disponible dans
+[`tests/v2.sh`](../tests/v2.sh).
