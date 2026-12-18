@@ -2,6 +2,8 @@
 
 class Commande
 {
+    public const STATUTS = ['draft', 'validated', 'delivered', 'cancelled', 'rejected'];
+
     private PDO $connection;
 
     public function __construct()
@@ -9,15 +11,56 @@ class Commande
         $this->connection = Database::getInstance()->getConnection();
     }
 
-    public function getAll(): array
+    public function getAll(?string $status = null, ?int $limit = null, int $offset = 0): array
     {
-        $statement = $this->connection->query(
-            'SELECT id, membre_id, statut, total_ar, created_at
-             FROM commandes
-             ORDER BY id'
-        );
+        if ($limit !== null && ($limit < 1 || $offset < 0)) {
+            throw new InvalidArgumentException('La limite et le décalage doivent être valides.');
+        }
+
+        if ($status === null && $limit === null) {
+            $statement = $this->connection->query(
+                'SELECT id, membre_id, statut, total_ar, created_at
+                 FROM commandes
+                 ORDER BY id'
+            );
+        } else {
+            $sql = 'SELECT id, membre_id, statut, total_ar, created_at FROM commandes';
+            $parameters = [];
+            if ($status !== null) {
+                $sql .= ' WHERE statut = :statut';
+                $parameters['statut'] = $status;
+            }
+            $sql .= ' ORDER BY id';
+            if ($limit !== null) {
+                $sql .= ' LIMIT :limite OFFSET :decalage';
+            }
+
+            $statement = $this->connection->prepare($sql);
+            foreach ($parameters as $name => $value) {
+                $statement->bindValue(':' . $name, $value, PDO::PARAM_STR);
+            }
+            if ($limit !== null) {
+                $statement->bindValue(':limite', $limit, PDO::PARAM_INT);
+                $statement->bindValue(':decalage', $offset, PDO::PARAM_INT);
+            }
+            $statement->execute();
+        }
 
         return $statement->fetchAll();
+    }
+
+    public function countAll(?string $status = null): int
+    {
+        if ($status === null) {
+            return (int) $this->connection->query('SELECT COUNT(*) FROM commandes')->fetchColumn();
+        }
+
+        $statement = $this->connection->prepare(
+            'SELECT COUNT(*) FROM commandes WHERE statut = :statut'
+        );
+        $statement->execute(['statut' => $status]);
+
+        return (int) $statement->fetchColumn();
     }
 
     public function getPublicById(int $orderId): ?array
@@ -63,7 +106,7 @@ class Commande
         if (
             array_key_exists('statut', $data)
             && (!is_string($data['statut'])
-                || !in_array($data['statut'], ['draft', 'validated', 'delivered', 'cancelled', 'rejected'], true))
+                || !in_array($data['statut'], self::STATUTS, true))
         ) {
             $errors['statut'] = 'Le statut est invalide.';
         }
